@@ -12,6 +12,8 @@ status: draft
 
 # Audit complet V2 : la méthode en vigueur
 
+Depuis SEOKB2 2.7.0, le livrable est un rapport Word et chaque analyse sort de son skill appliqué en entier par l'agent `audit-analyse`. Ce que cette page dit des onglets du dashboard décrit la version 2.6.0 ; les références à jour sont dans `.claude/skills/audit-complet-v2/references/` (`specification.md`, `livrables.md`, `controles.md`).
+
 Méthode arrêtée par Tim le 2026-11-11, après l'audit de son propre skill. Cette page porte la méthode de l'audit telle qu'elle s'applique. Le skill `.claude/skills/audit-complet-v2/` l'exécute, piloté par `team-audit` ; il ne la définit pas. Voir aussi [[methodes/opportunites-business]] et [[methodes/rapport-audit-seo-format]].
 
 ## Où vit quoi

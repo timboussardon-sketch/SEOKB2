@@ -2,12 +2,13 @@
   "team": "audit",
   "phases": [
     {"id": "demande", "titre": "Demande enregistrée (demande.json)", "role": "pilote", "etapes": [1], "depend": [], "validation": false},
-    {"id": "collecte", "titre": "Collecte, mesures, Keyword Planner, SERP France, relevé business", "role": "audit-collecte", "etapes": [2], "depend": ["demande"], "validation": false},
-    {"id": "citations-questions", "titre": "Cinq questions IA et coût du relevé", "role": "audit-citations-ia", "etapes": [3], "depend": ["collecte"], "validation": true, "optionnelle": true, "accord": "le go sur les cinq questions et leur coût (ou « pas de relevé » : sans-objet)"},
-    {"id": "citations-releve", "titre": "Relevé des citations IA", "role": "audit-citations-ia", "etapes": [3], "depend": ["citations-questions"], "validation": false, "optionnelle": true},
-    {"id": "redaction", "titre": "Angles, contrat, onglets, texte d'accompagnement, rapport, note Keyword Planner", "role": "audit-redaction", "etapes": [4], "depend": ["collecte", "citations-releve"], "validation": false},
-    {"id": "assemblage", "titre": "Assemblage du dashboard", "role": "pilote", "etapes": [5], "depend": ["redaction"], "validation": false},
-    {"id": "controles", "titre": "Contrôles de references/controles.md", "role": "audit-qualite", "etapes": [6], "depend": ["assemblage"], "validation": true, "accord": "le dashboard vu en local et le rapport de contrôle"},
-    {"id": "archivage", "titre": "Rapport, note, journal, index, commit", "role": "pilote", "etapes": [7], "depend": ["controles"], "validation": false}
+    {"id": "collecte", "titre": "Collecte, couverture, mesures, Search Console, Keyword Planner, SERP fournies, relevé business, accès des moteurs", "role": "audit-collecte", "etapes": [2], "depend": ["demande"], "validation": false},
+    {"id": "analyses", "titre": "Analyses par skill : chaque skill appliqué en entier (analyses/<skill>.md)", "role": "audit-analyse", "etapes": [3], "depend": ["collecte"], "validation": false},
+    {"id": "citations-questions", "titre": "Questions IA, surfaces et devis du relevé", "role": "audit-citations-ia", "etapes": [4], "depend": ["collecte"], "validation": true, "optionnelle": true, "accord": "Accord 1 : le go sur les questions exactes, les surfaces, les répétitions, le total et le plafond (ou « pas de relevé » : sans-objet)"},
+    {"id": "citations-releve", "titre": "Relevé des citations IA", "role": "audit-citations-ia", "etapes": [4], "depend": ["citations-questions"], "validation": false, "optionnelle": true},
+    {"id": "redaction", "titre": "rapport.json construit depuis les analyses, fiches d'action, note mots-clés", "role": "audit-redaction", "etapes": [5], "depend": ["analyses", "citations-releve"], "validation": false},
+    {"id": "assemblage", "titre": "Rapport Word versionné et manifeste", "role": "pilote", "etapes": [6], "depend": ["redaction"], "validation": false},
+    {"id": "controles", "titre": "Contrôles de references/controles.md sur le fichier Word et sur les analyses", "role": "audit-qualite", "etapes": [7], "depend": ["assemblage"], "validation": true, "accord": "Accord 2 : le rapport Word vérifié (version, empreinte) et le rapport de contrôle"},
+    {"id": "archivage", "titre": "Remise enregistrée, rapport, note, journal, index, commit", "role": "pilote", "etapes": [8], "depend": ["controles"], "validation": false}
   ]
 }

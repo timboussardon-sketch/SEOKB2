@@ -1,0 +1,30 @@
+{
+  "fichier": "audit-seo-geo-lumaverre-fr-2026-12-02.docx",
+  "sha256": "a2ea5019627313ab11ae1abd2bae16a9f0954b9df2b2178077ed9288700a0c06",
+  "rapport_json_sha256": "990f2840266a6f45beae445d48de4f94ecac4190288d408abe1a2de173d4c35b",
+  "gabarit_sha256": "d0d82256cf23762d612f1bc1af914458760504e893cf39d044a20f35994389c8",
+  "site": "lumaverre.fr",
+  "mode": "entrant",
+  "version": 1,
+  "date_rapport": "2026-12-02",
+  "genere_le": "2026-12-02T20:44:23",
+  "parties": [
+    "synthese",
+    "offre-acquisition",
+    "diagnostic-seo",
+    "diagnostic-geo",
+    "plan-action",
+    "annexes"
+  ],
+  "titres": [
+    "Synthèse",
+    "Offre et acquisition",
+    "Diagnostic SEO",
+    "Diagnostic GEO",
+    "Plan d’action et mesure",
+    "Annexes et sources"
+  ],
+  "tableaux": 24,
+  "mots": 2958,
+  "formulations_interdites": []
+}

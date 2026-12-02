@@ -1,71 +1,105 @@
-# Contrôles avant de montrer le dashboard
+# Contrôles avant de remettre
 
-Faits par `audit-qualite` (sections 2 à 7) et par le pilote (sections 1, 8 et 9), sur le fichier assemblé. Les commandes se lancent depuis la racine du coffre.
+Ils portent sur la version à remettre : le fichier Word dont l'empreinte est dans son manifeste. Les sections 2 à 8 sont à `audit-qualite`, les sections 1, 9 et 10 au pilote. Les commandes se lancent depuis la racine du coffre ; sous Windows, `python -X utf8` remplace `python3`.
 
-## 1. L'assemblage a réussi
-
-```bash
-python3 -B .claude/skills/audit-complet-v2/assemble.py <site> <dossier>/vues.py <dossier>/dashboard.html
-```
-
-Lire le retour. Si le module casse, l'assemblage échoue sans rien écrire et on livrerait l'ancien fichier. Avec le contrat business, un `dashboard.html.business.json` est écrit à côté : il atteste les fichiers chargés, pas la collecte.
-
-## 2. Les greps, tous à 0 sauf le dernier
+## 1. La génération a réussi
 
 ```bash
-H=<dossier>/dashboard.html
-grep -c ', mais ' $H                                               # motif « X, mais Y »
-grep -cE 'class="tag">(mesuré|déduit|hypothèse|non testable)' $H    # étiquettes de statut
-grep -c 'point de mesure' $H
-grep -ci 'laboratoire' $H
-grep -c 'Score SEO' $H                                             # c'est « Santé technique et on-page du périmètre audité »
-grep -ciE 'depuis les États-Unis|point de lecture' $H              # les SERP se lisent depuis la France
-grep -c 'Note /10' $H                                              # plus de note /10 au top 20
-grep -o 'class="minis"' $H | wc -l                                 # 8 : onglets 0 à 7 ; 9 avec l'onglet Analyse
+python3 .claude/skills/audit-complet-v2/rapport_word.py generer <dossier>/rapport.json [--remplace]
 ```
 
-Le grep nu sur `class="tag"` ne rendra jamais 0 : la classe sert aux variantes de mots-clés du top 20.
+Lire le retour. Une structure refusée ne produit aucun fichier : livrer alors l'ancien serait une faute. Un code 1 avec « formulations interdites » renvoie `rapport.json` au rédacteur.
 
-## 3. slop.mjs
+## 2. Le fichier
 
 ```bash
-node .claude/skills/redaction-anti-ia/slop.mjs <dossier>/dashboard.html <rapport.md>
+python3 .claude/skills/audit-complet-v2/rapport_word.py verifier <fichier.docx>
+bash .claude/skills/audit-complet-v2/rendu_pages.sh <fichier.docx> <dossier de contrôle>/rendu.pdf   # sur Mac avec Pages : ouvrir et lire chaque page
+pandoc -f docx -t plain <fichier.docx>                  # le texte entier du fichier, à relire
 ```
 
-Vert sur le dashboard et sur le rapport. Un vert ne vaut pas bon à livrer : il ne voit pas une phrase générique. Relire le Résumé avec la question « cette phrase resterait-elle vraie sur un autre site ? » ; si oui, elle part.
+- Le fichier se relit, ses parties sont celles du manifeste, dans l'ordre, et l'empreinte correspond.
+- Page de titre : site, marché, mode, période, version et date justes.
+- Sommaire présent, une entrée par partie.
+- Tableaux : aucune colonne vide de bout en bout, aucun en-tête répété dans les cellules, aucune variable sortie telle quelle (`{…}`, `None`, `null`, `nan`).
+- Sur le PDF du rendu : aucune ligne coupée dans une cellule, aucun mot coupé dans un en-tête, aucun titre seul en bas de page, aucun tableau plus étroit que le texte.
+- Sans Pages, l'agent écrit « rendu non vérifié par l'agent » : l'utilisateur ouvre le fichier dans Word ou LibreOffice et le relit avant toute remise.
 
-## 4. Les captures, lues
+## 3. Les constats de tête, reproduits
 
-`node .claude/skills/audit-complet-v2/collecte/shot.cjs <dossier>/dashboard.html <dossier-captures> --vues 1,2,5,9 --largeurs 1440,390` (Playwright installé à la racine du coffre ; ajouter la vue 8 en mode engagé). Chaque PNG s'ouvre et se lit ; `aeration.json` donne les marges mesurées, les paragraphes de plus de trois phrases et les variables sorties telles quelles. Sans Playwright, les captures ne sont pas faites : le dire à l'utilisateur, qui ouvre alors le dashboard dans son navigateur aux deux largeurs. Vérifier : l'aération (paragraphes séparés, pas de pavé), aucune variable Python sortie telle quelle (`{R['g_min']}` sur un audit du 29/09), aucune colonne hors écran en 390 px (le tableau de la roadmap s'empile, `table.rm-table`), les mini-cartes en bleu grainé.
+- Chaque constat qui soutient une P1 se retrouve dans une synthèse ou un export du dossier : URL, valeur, date. La commande et sa sortie font la preuve.
+- Les URL, chiffres et dates de la synthèse du rapport sont revérifiés dans la source, pas dans `rapport.json`.
+- Une action lourde (fusion, redirection, suppression, changement d'URL) a ses vérifications dans le dossier : historique, clics, liens externes, intention, destination. Sinon elle sort du plan ou devient « à vérifier ».
+- Trois lignes de « Vérifié, rien à corriger » sont rejouées.
+- Les analyses par skill : `python3 .claude/skills/audit-complet-v2/analyses.py verifier <dossier>` sans échec. Pour chaque analyse, ouvrir le SKILL.md et vérifier que toutes ses étapes figurent au tableau « Étapes du skill » et que sa sortie obligatoire est entière, titres compris.
+- Chaque partie du diagnostic du rapport se retrouve dans son fichier d'analyse. Un constat du rapport absent de l'analyse, ou une conclusion changée, est à corriger.
+- Pour chaque chute, cannibalisation ou écart GEO affirmé : une autre explication plausible a été cherchée (marque, saison, page remplacée, migration, changement de suivi, petit échantillon).
 
-## 5. Les chiffres
+## 4. Les chiffres
 
-- `python3 .claude/skills/audit-complet-v2/chiffres.py <dossier>` (30/11/2026) : chaque nombre du texte visible du dashboard est cherché dans les fichiers de la collecte ; `--dashboard <rapport.md>` contrôle le rapport de la même façon. Un « calcul à refaire » est à corriger. Chaque « chiffre sans source » se recalcule depuis une synthèse ou, par trois lignes de Python, depuis un relevé brut (jamais de Read sur `lh/`, `psi/`, `maillage/`) : la commande et sa sortie font la preuve. Celui qui ne se retrouve pas repart chez le rédacteur. Sur trois audits de Tim du 13/11, 15 à 19 valeurs sortaient par audit : comptages de mots calculés à la rédaction, poids d'images, repères Google. Au-dessous de 100, un nombre se retrouve toujours quelque part : le script ne remplace pas les points suivants.
-- Le vecteur de confiance comparé au vecteur de couverture (Tim, 29/09 : onze audits sur dix-huit sortaient à exactement 70 %). Le maillage suit la part du site crawlée ; les cinq autres dimensions nomment leur échantillon. Deux audits de sites différents avec le même vecteur : il a été recopié.
+```bash
+python3 .claude/skills/audit-complet-v2/chiffres.py <dossier> --dashboard <dossier>/rapport-texte.md
+```
+
+- Chaque nombre du rapport est cherché dans la collecte. Un « calcul à refaire » est à corriger. Un « chiffre sans source » se recalcule par trois lignes de Python depuis un relevé (jamais de Read sur `lh/`, `psi/`, `maillage/`), ou repart chez le rédacteur.
 - Chaque pourcentage nomme sa base ; deux chiffres voisins restent compatibles.
-- Le comptage de mots, les positions et les temps serveur ont la même définition dans tous les onglets.
-- La même requête, au mot près, dans tous les onglets qui la citent.
-- Une dimension non évaluée sort du total et s'affiche « non évaluée » ; un 100 par défaut est une erreur.
+- Un taux est écrit `k/n` avec le pourcentage.
+- Le comptage de mots, les positions et les temps ont la même définition dans tout le rapport.
+- La même requête, au mot près, partout où elle est citée.
+- Un zéro est une mesure ; une valeur inconnue est écrite comme inconnue, avec son motif.
+- Un volume Keyword Planner est dit estimé. Un temps Lighthouse est dit mesuré en test.
 
-## 6. Le business
+## 5. Le business et les écarts
 
-- `valider.py` sans erreur sur `data/opportunites-business.json` ; `validation` à `proposed`.
-- Chaque offre du bloc 1 a son URL ; chaque angle du bloc 2 a une preuve sur le site (URL et extrait) et une page nommée ; chaque mot-clé dit s'il est mesuré (volume, date Keyword Planner) ou en hypothèse.
-- Le bloc 3 ne cite que des pages nommées au bloc 2 ; le bloc 4 ne porte aucune date ni semaine.
-- Les termes du contrat (`investigate`, `retain`, portes, scénarios) n'apparaissent pas hors du bloc replié « Dossier business ».
-- Compter « Non estimable avec les données disponibles » dans le dashboard : chaque occurrence est dans un bloc replié ; une occurrence dans les quatre blocs est à corriger.
+- Mode, offre, recherches et conversion du rapport sont ceux de `demande.json`.
+- Chaque offre a son URL ; chaque angle a une preuve sur le site (URL et extrait) et une page nommée.
+- En `entrant`, les quatre écarts ont chacun un constat étayé ou une limite documentée.
+- « Ce qui bloque ces pages » ne cite que des pages nommées dans les angles. Le plan d'un audit entrant ne porte aucune date.
+- Trois P1 au plus. Chaque action a ses sept champs dans `actions.json`.
+- `python3 .seokb/base/wiki/methodes/opportunites-business/valider.py` sans erreur sur `data/opportunites-business.json` ; si `jsonschema` manque, le contrôle est écrit « non fait » et pourquoi.
 
-## 7. L'onglet Stratégie GEO
+## 6. Le GEO
 
-- `GEO_STATE = 'pending'` : l'onglet ouvre sur « Stratégie GEO : en attente » (assemble.py) ; le relevé de citations IA, s'il existe, donne le nombre de passages par question et le dit sous 30 ; sinon la phrase « Citations IA non relevées pour cet audit. »
-- `GEO_STATE = 'complete'` : les treize parties dans l'ordre, dossier business validé, `etat.json` avec les accords sur le panel, la roadmap et les textes.
+- Le rapport dit ce qui a été fait : accès vérifié, relevé, ou « Citations IA non relevées pour cet audit. »
+- Chaque surface est nommée par son produit et son mode de collecte.
+- Mention, recommandation et citation ont trois comptes distincts, chacun sur sa base.
+- Couverture donnée : réponses valides sur passages prévus, erreurs à part.
+- Sous 30 passages valides par couple question × surface : le mot « exploratoire » ou « premier relevé ».
+- Test de calcul de la spécification (section 5.5) : dix passages prévus, deux échecs, trois sans Aperçu IA, cinq avec sources, deux qui citent le client donnent 8/10, 5/8, 2/5 et 2/8.
+- Aucun classement GEO non étayé ne soutient une décision.
 
-## 8. Avant de montrer
+## 7. Les formulations
 
-- `_data/email.json` : `angle_1`, `angle_2`, `action`, chacun 260 caractères au plus, dans les mots du Résumé.
-- Le dashboard est servi en local (`python3 -m http.server <port> --directory <dossier>`), l'adresse répond et ouvre bien le fichier contrôlé.
-- L'utilisateur voit le lien, les décisions principales et le résultat des contrôles. Rien n'est publié ni envoyé depuis la session d'audit.
+```bash
+T=<dossier>/rapport-texte.md
+node .claude/skills/redaction-anti-ia/slop.mjs $T
+grep -c ', mais ' $T                                    # motif « X, mais Y »
+grep -ciE 'point de mesure|laboratoire|Score SEO' $T
+grep -ciE 'écart de contenu|impact non démontré|correction certaine|levier mineur' $T
+grep -ciE 'depuis les États-Unis|point de lecture' $T
+grep -ciE 'investigate|retain|\bportes?\b du contrat' $T
+grep -ciE '\b(low|medium|high)\b' $T                    # Faible, Moyen, Élevé
+grep -ciE 'visibilité' $T                               # citations, positions, demandes
+```
 
-## 9. Le coffre
+Tous à 0. Un vert ne vaut pas bon à remettre : le script ne voit pas une phrase générique. Relire la synthèse avec la question « cette phrase resterait-elle vraie sur un autre site ? » ; si oui, elle part.
 
-Rapport dans `wiki/audit/`, note Keyword Planner dans `wiki/keywords/`, entrée `## [AAAA-MM-JJ] audit | <site>` dans `wiki/log.md`, index à jour, commit limité aux chemins de l'audit, pas de push. Les relevés bruts du dossier `audits/` restent hors du commit (`.gitignore` posé par `collecte.py`).
+## 8. Cohérence et fuites
+
+- `releve-business.json`, `actions.json` et `rapport.json` portent les mêmes angles, les mêmes requêtes et les mêmes chiffres.
+- Aucune adresse email, aucun secret, aucune donnée d'un autre client, aucun nom de famille, aucun concurrent du client nommé.
+- Aucune URL avec un dièse.
+- Les annexes se limitent à ce que le destinataire peut voir.
+
+**Bloquent la présentation** : une action de tête sans preuve, un chiffre invérifiable, un écart majeur avec les données brutes, un classement GEO non étayé utilisé pour une décision, une fuite de données, un fichier qui ne correspond pas à la version vérifiée, une incohérence entre synthèse, chapitres et données. Une limite documentée peut rester visible.
+
+## 9. Remise
+
+- L'utilisateur reçoit le chemin du fichier, sa version, son empreinte, les trois premières actions et le verdict qualité. Son accord se consigne par `etat.py valide <dossier> controles`, avec ses mots.
+- Puis `rapport_word.py remettre <fichier> --a "<destinataire>"` : la version remise ne s'écrase plus.
+- Une nouvelle version après un accord repasse les sections 2 à 8 et l'accord.
+- SEOKB2 ne publie rien et ne transmet rien : l'utilisateur remet lui-même le fichier.
+
+## 10. Le coffre
+
+Rapport dans `wiki/audit/`, note Keyword Planner dans `wiki/keywords/`, entrée `## [AAAA-MM-JJ] audit | <site>` dans `wiki/log.md`, index à jour, commit limité aux chemins de l'audit, pas de push. Les relevés bruts du dossier `audits/` restent hors du commit (`.gitignore` posé par `collecte.py`). Le dossier garde `remises.json` et l'empreinte de la version remise.

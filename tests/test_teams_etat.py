@@ -77,8 +77,9 @@ class Audit(unittest.TestCase):
         agents = {p.stem for p in (self.coffre / '.claude' / 'agents').glob('audit-*.md')}
         phases = json.loads((self.coffre / '.claude/skills/team-audit/phases.json').read_text(encoding='utf-8'))['phases']
         self.assertEqual({p['role'] for p in phases} - {'pilote'}, agents)
-        self.assertEqual(len(agents), 4)
-        for f in ('SKILL.md', 'references/controles.md', 'collecte/collecte.py', 'assemble.py', 'business_public.py'):
+        self.assertEqual(len(agents), 5)
+        for f in ('SKILL.md', 'references/controles.md', 'references/livrables.md', 'references/specification.md', 'collecte/collecte.py',
+                  'business_public.py', 'rapport_word.py', 'analyses.py', 'gabarit-rapport.docx', 'exemple/rapport.json'):
             self.assertTrue((self.coffre / '.claude/skills/audit-complet-v2' / f).is_file(), f)
 
     def test_releve_payant_attend_l_accord(self):
@@ -89,7 +90,7 @@ class Audit(unittest.TestCase):
         self.assertIn('go pour 5 questions', lance(self.etat, 'pret', str(self.projet), 'citations-releve').stdout)
 
     def test_livraison_hors_ordre_refusee(self):
-        f = self.projet / 'vues.py'; f.write_text('V = {}')
+        f = self.projet / 'rapport.json'; f.write_text('{}')
         self.assertNotEqual(lance(self.etat, 'livre', str(self.projet), 'redaction', str(f), ok=False).returncode, 0)
         self.assertEqual(self.phase('redaction')['statut'], 'attente')
 
@@ -97,14 +98,18 @@ class Audit(unittest.TestCase):
         self.livre('demande'); self.livre('collecte')
         lance(self.etat, 'sans-objet', str(self.projet), 'citations-questions', '--message', 'pas de relevé, aucun outil')
         self.assertEqual(self.phase('citations-releve')['statut'], 'sans-objet')
+        # la rédaction attend les analyses par skill
+        r = lance(self.etat, 'pret', str(self.projet), 'redaction', ok=False)
+        self.assertNotEqual(r.returncode, 0); self.assertIn('analyses', r.stdout + r.stderr)
+        self.livre('analyses')
         lance(self.etat, 'pret', str(self.projet), 'redaction')
 
-    def test_archivage_apres_accord_sur_le_dashboard(self):
+    def test_archivage_apres_accord_sur_le_rapport(self):
         self.livre('demande'); self.livre('collecte')
         lance(self.etat, 'sans-objet', str(self.projet), 'citations-questions', '--message', 'pas de relevé')
-        for pid in ('redaction', 'assemblage', 'controles'): self.livre(pid)
+        for pid in ('analyses', 'redaction', 'assemblage', 'controles'): self.livre(pid)
         self.assertNotEqual(lance(self.etat, 'demarre', str(self.projet), 'archivage', ok=False).returncode, 0)
-        lance(self.etat, 'valide', str(self.projet), 'controles', '--message', 'ok pour le dashboard')
+        lance(self.etat, 'valide', str(self.projet), 'controles', '--message', 'ok pour le rapport')
         self.livre('archivage')
         self.assertIn('Toutes les phases sont terminées', lance(self.etat, 'status', str(self.projet)).stdout)
 
