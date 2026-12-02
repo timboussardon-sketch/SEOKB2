@@ -1,3 +1,15 @@
+# Vérification SEOKB2 2.7.0 — 2 décembre 2026
+
+- `python3 tests/test_teams_etat.py` : 9 tests, dont 5 pour la team audit (cinq agents et `phases.json` installés et cohérents, relevé payant refusé tant que l'accord sur le coût n'est pas enregistré, livraison hors ordre refusée, rédaction refusée tant que les analyses par skill ne sont pas livrées, archivage seulement après l'accord sur le rapport).
+- `python3 tests/test_audit.py` : 11 tests. Nouveaux : la liste des analyses attendues selon la Search Console, le refus d'une analyse absente, trop courte ou avec une étape sans état, et, avec pandoc, la chaîne `rapport.json` d'exemple → fichier Word → vérification → remise → refus d'écrasement, plus le refus d'un rapport auquel il manque une partie.
+- Suite complète : 53 tests, OK, 1 ignoré (`jsonschema` absent du poste de test : la chaîne contrat business → dashboard de la 2.6.0 n'a pas été rejouée).
+- Coffre neuf installé par l'installateur réel : `doctor.py` indique 2.7.0 et une liste `modified_or_missing` vide ; cinq fiches `audit-*` dans `.claude/agents/` ; `analyses.py attendues` liste cinq skills sans Search Console ; `rapport_word.py generer` puis `verifier` passent sur l'exemple (24 tableaux) ; `etat.py init audit` ouvre les neuf phases.
+- Coffre installé en 2.6.0 puis mis à jour en 2.7.0 : 24 fichiers changés, sauvegarde faite, aucun conflit, un agent personnel et une note personnelle conservés.
+- Rendu du fichier Word d'exemple relu page par page dans Pages sur macOS (14 pages).
+- Lignes ajoutées relues : aucun chemin du poste de l'auteur, aucun lien privé, aucun nom de client.
+
+Non fait : aucun audit complet mené par les agents sur un cas réel, aucun skill d'analyse exécuté par `audit-analyse` sur un vrai site, rien sous Windows, rendu non contrôlé dans Word ni dans LibreOffice.
+
 # Vérification SEOKB2 2.6.0 — 2 décembre 2026
 
 - `python3 tests/test_teams_etat.py` : 9 tests, dont 5 pour la team audit (quatre agents et `phases.json` installés et cohérents, relevé payant refusé tant que l'accord sur le coût n'est pas enregistré, livraison hors ordre refusée, rédaction possible quand le relevé est sans objet, archivage seulement après l'accord sur le dashboard).
