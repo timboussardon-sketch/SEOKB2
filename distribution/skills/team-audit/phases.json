@@ -1,0 +1,13 @@
+{
+  "team": "audit",
+  "phases": [
+    {"id": "demande", "titre": "Demande enregistrée (demande.json)", "role": "pilote", "etapes": [1], "depend": [], "validation": false},
+    {"id": "collecte", "titre": "Collecte, mesures, Keyword Planner, SERP France, relevé business", "role": "audit-collecte", "etapes": [2], "depend": ["demande"], "validation": false},
+    {"id": "citations-questions", "titre": "Cinq questions IA et coût du relevé", "role": "audit-citations-ia", "etapes": [3], "depend": ["collecte"], "validation": true, "optionnelle": true, "accord": "le go sur les cinq questions et leur coût (ou « pas de relevé » : sans-objet)"},
+    {"id": "citations-releve", "titre": "Relevé des citations IA", "role": "audit-citations-ia", "etapes": [3], "depend": ["citations-questions"], "validation": false, "optionnelle": true},
+    {"id": "redaction", "titre": "Angles, contrat, onglets, texte d'accompagnement, rapport, note Keyword Planner", "role": "audit-redaction", "etapes": [4], "depend": ["collecte", "citations-releve"], "validation": false},
+    {"id": "assemblage", "titre": "Assemblage du dashboard", "role": "pilote", "etapes": [5], "depend": ["redaction"], "validation": false},
+    {"id": "controles", "titre": "Contrôles de references/controles.md", "role": "audit-qualite", "etapes": [6], "depend": ["assemblage"], "validation": true, "accord": "le dashboard vu en local et le rapport de contrôle"},
+    {"id": "archivage", "titre": "Rapport, note, journal, index, commit", "role": "pilote", "etapes": [7], "depend": ["controles"], "validation": false}
+  ]
+}

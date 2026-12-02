@@ -12,7 +12,7 @@ from pathlib import Path
 
 from common import load, dump, write_output, effective_validation
 from calculer import calculate
-from rendu import value
+from rendu import value, unit
 
 INTEGRATION_VERSION = '1.0.0'
 GEO_SECTIONS = [
@@ -56,6 +56,17 @@ def esc(v):
     return html.escape('Non renseigné' if v is None else str(v), quote=True)
 
 
+def joindre(items):
+    """Une liste de phrases : « a. ; b. » devenait « a.; b. » ; une phrase déjà ponctuée se suit d'une espace."""
+    out = ''
+    for x in items:
+        x = str(x).strip()
+        if out:
+            out += ' ' if out[-1] in '.!?' else '; '
+        out += x
+    return out
+
+
 def label(v):
     return esc(LABELS.get(v, v))
 
@@ -88,15 +99,15 @@ def metric(bundle, mid):
     m = next((m for m in bundle['data']['metrics'] if m['id']==mid), None)
     if m is None:
         return 'Non estimable avec les données disponibles'
-    shown = 'Non estimable avec les données disponibles' if m['value'] is None else esc(m['value'])+' '+esc(m['unit'])
-    return shown+' — '+label(m['status'])+'<small> · '+esc(m['id'])+'</small>'
+    shown = 'Non estimable avec les données disponibles' if m['value'] is None else esc(m['value'])+' '+esc(unit(m['unit']))
+    return shown+' : '+label(m['status'])+'<small> · '+esc(m['id'])+'</small>'
 
 
 def context(bundle):
     d = bundle['data']
     rows = [[esc(s['description']),esc(', '.join(s['segments'])),esc(', '.join(s['countries'])),
-             esc(', '.join(s['languages'])),esc('; '.join(s['limitations']))] for s in d['scopes']]
-    offers = [[esc(o['name']),esc(o['commercial_objective']),esc(o['conversion']),esc('; '.join(o['constraints']))] for o in d['offers']]
+             esc(', '.join(s['languages'])),esc(joindre(s['limitations']))] for s in d['scopes']]
+    offers = [[esc(o['name']),esc(o['commercial_objective']),esc(o['conversion']),esc(joindre(o['constraints']))] for o in d['offers']]
     return '<section class="business" data-business-part="context"><h2>Contexte et périmètre business</h2><p class="notice">'+esc(d['dataset_notice'])+'</p>'+table(['Périmètre','Segments','Pays','Langues','Limites'],rows)+table(['Offre','Objectif','Conversion','Contraintes'],offers)+'</section>'
 
 
@@ -105,7 +116,7 @@ def opportunity_card(bundle, o):
     p = next(x for x in r['planning'] if x['opportunity_id']==o['id'])
     names = {x['id']:x['name'] for x in d['offers']}
     needs = {x['id']:x for x in d['needs']}
-    info = table(['Critère','Conclusion','Preuve'],[[esc(k),label(g['status'])+' — '+esc(g['rationale']),esc(', '.join(g['source_ids']))] for k,g in o['gates'].items()])
+    info = table(['Critère','Conclusion','Preuve'],[[esc(k),label(g['status'])+' : '+esc(g['rationale']),esc(', '.join(g['source_ids']))] for k,g in o['gates'].items()])
     info += '<p>Faisabilité : '+esc(o['feasibility'])+'</p><p>URLs : '+esc(', '.join(o['urls']) or 'Aucune destination arrêtée')+'</p>'
     info += '<p>Sources : '+esc(', '.join(o['source_ids']))+' · Validation : '+label(p['validation'])+'</p>'
     return ('<article data-opportunity-id="'+esc(o['id'])+'"><h3>'+esc(o['title'])+'</h3><p>'+esc(names[o['offer_id']])+' · '+label(o['decision'])+'</p>'
@@ -118,7 +129,7 @@ def demand(bundle):
     body = '<h3>Demande pertinente observée</h3><p>Le périmètre exploré ne constitue pas un marché exhaustif. Les volumes ne représentent pas des personnes uniques.</p>'
     rows = [[esc(n['text']),label(n['kind']),esc(n['date']),'<br>'.join(metric(bundle,m) for m in n['metric_ids']) or 'Aucune mesure disponible',esc(', '.join(n['source_ids']))] for n in d['needs']]
     body += table(['Besoin ou intention','Nature','Date','Mesures distinctes','Sources'],rows) if rows else '<p>Aucun besoin documenté ; cadrage et collecte à compléter.</p>'
-    body += '<h3>Client, concurrents et sources visibles</h3>'
+    body += '<h3>Acteurs et sources visibles</h3>'
     rows = [[esc(a['name']),', '.join(label(role) for role in a['roles']),esc(', '.join(a['urls'])),esc(', '.join(a['source_ids']))] for a in d['actors']]
     body += table(['Acteur','Rôles documentés','URLs','Sources'],rows) if rows else '<p>Concurrence non observée dans ce dossier. Aucune position ni absence du client ne peut en être déduite.</p>'
     return body
@@ -141,7 +152,7 @@ def summary(bundle, audience='audit'):
 
 def economics(bundle):
     r=bundle['result']
-    body='<h3>Valeur commerciale estimable</h3><p>Scénarios alternatifs, jamais additionnés. Les résultats dépendent des hypothèses et des actions indiquées.</p>'
+    body='<h3>Valeur commerciale estimable</h3><p>Les scénarios sont alternatifs : ils ne s’additionnent pas. Les résultats dépendent des hypothèses et des actions indiquées.</p>'
     if not r['scenarios']:return body+'<p>Non estimable avec les données disponibles. Collecter le trafic additionnel envisagé, les taux de qualification et de transformation, la valeur client sur un horizon défini, les coûts et la capacité.</p>'
     rows=[]
     for s in r['scenarios']:
@@ -157,11 +168,13 @@ def economics(bundle):
 
 def resources(bundle):
     d=bundle['data'];digest=bundle['result']['content_sha256']
-    body='<section class="business" data-business-part="resources"><h2>Moyens, obstacles et mesure</h2><p>Capacité de production : '+metric(bundle,d['production_capacity_id'])+'. Aucun délai de résultat ni calendrier n’est généré.</p>'
+    body='<section class="business" data-business-part="resources"><h2>Moyens, obstacles et mesure</h2>'
+    moyens='<p>Capacité de production : '+metric(bundle,d['production_capacity_id'])+'. Aucun délai de résultat ni calendrier n’est généré.</p>'
     rows=[]
     for a in d['actions']:
         rows.append([esc(a['title']),esc(a['owner']),metric(bundle,a['effort_metric_id']),metric(bundle,a['cost_metric_id']),esc(', '.join(a['dependencies']) or 'Aucune déclarée'),esc(a['planned_date']),label(effective_validation(a['validation'],digest))])
-    body+=table(['Action proposée','Responsable','Effort','Coût','Dépendances','Date justifiée','Validation'],rows)
+    # Replié : effort, coût et capacité valent souvent « Non estimable » (controles.md § 6 : chaque occurrence dans un bloc replié).
+    body+=details('Capacité, effort, coût et validation des actions',moyens+table(['Action proposée','Responsable','Effort','Coût','Dépendances','Date justifiée','Validation'],rows))
     for o in d['opportunities']:
         m=o['measurement']
         rows=[[k,esc(v)] for k,v in [('Indicateur',m['indicator']),('Formule',m['formula']),('Attribution',m['attribution']),('Responsable',m['owner']),('Prochaine revue',m['review_date']),('Poursuivre si',m['continue_if']),('Réviser si',m['revise_if']),('Arrêter si',m['stop_if'])]]
@@ -186,7 +199,7 @@ def visibility(bundle):
 
 def evidence(bundle):
     d=bundle['data']
-    rows=[[esc(s['origin']),esc(s['collected_at']),esc(s['document_date']),esc(s['locator']),esc('; '.join(s['limitations']))] for s in d['sources']]
+    rows=[[esc(s['origin']),esc(s['collected_at']),esc(s['document_date']),esc(s['locator']),esc(joindre(s['limitations']))] for s in d['sources']]
     return table(['Source','Collecte d’origine','Document','Localisation','Limites'],rows)+'<p>Les paramètres et traces ci-dessous ne sont pas des résultats commerciaux observés.</p><pre>'+esc(dump({'metrics':d['metrics'],'groups':d['groups'],'result':bundle['result']}))+'</pre>'
 
 

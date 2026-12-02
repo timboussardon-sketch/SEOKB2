@@ -637,11 +637,11 @@ view(7, r"""
 """)
 
 out = S / "audit-organikk-co-5-pages.html"
-# ── pied de barre latérale : une seule ligne, rendez-vous Cal.com + X + Substack (Tim, 29/09/2026)
+# ── pied de barre latérale : une seule ligne, bouton Système SEO (organikk.co/systeme-seo/) + X + Substack (Tim, 06/10/2026 ; avant : Call vers Cal.com)
 _PIED = ('<div class="fs-contact">'
-  '<a class="rdv" href="https://cal.com/tim-boussardon-yzrrb1/30min" target="_blank" rel="noreferrer">'
-  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.4"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>'
-  '<span><b>Call</b></span></a>'
+  '<a class="rdv" href="https://organikk.co/systeme-seo/" target="_blank" rel="noreferrer">'
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5"/></svg>'
+  '<span><b>Système SEO</b></span></a>'
   '<a class="ic" href="https://x.com/Timseo_" target="_blank" rel="noreferrer" aria-label="X"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.22-6.82-5.97 6.82H1.66l7.73-8.83L1.24 2.25h6.83l4.71 6.23 5.46-6.23zm-1.16 17.52h1.83L7.08 4.13H5.11l11.97 15.64z"/></svg></a>'
   '<a class="ic" href="https://algorithme.substack.com/" target="_blank" rel="noreferrer" aria-label="Substack"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M22.54 8.24H1.46V5.41h21.08v2.83zM1.46 10.81V24L12 18.11 22.54 24V10.81H1.46zM22.54 0H1.46v2.83h21.08V0z"/></svg></a>'
   '</div>')

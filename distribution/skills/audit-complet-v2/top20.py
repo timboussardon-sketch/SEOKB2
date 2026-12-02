@@ -13,6 +13,8 @@ Le dossier <dossier-audit>/<site>/ contient :
   Clic IA : « forte », « moyenne » ou « faible ».
 
 Note /10 = P × I × F ÷ 12,5, arrondie (5 × 5 × 5 = 10). Le volume n'entre pas dans la note. Outil de tri, pas une mesure.
+Avec le contrat business (audit-complet-v2 depuis la 2.6.0), le dashboard n'affiche plus cette note : utiliser
+build_business(<dossier>/data/opportunites-business.json), ou le marqueur <!-- business-opportunities --> dans V[7].
 """
 import json, pathlib, sys, importlib.util
 
@@ -56,6 +58,26 @@ def build(dossier, date_releve=""):
             h.append(f'<tr><td>{kw}</td><td class="num">{vol}</td><td>{why}</td></tr>')
         h.append('</tbody></table></div></details>')
     return "\n".join(h), rows
+
+def build_business(input_path):
+    """Avec le contrat business : la synthèse des opportunités du module commun, sans note /10."""
+    import os, sys as _sys
+    racine = os.environ.get("SEO_BUSINESS_ROOT")
+    if not racine:
+        for parent in pathlib.Path(__file__).resolve().parents:
+            for rel in (".seokb/base/wiki/methodes/opportunites-business", "wiki/methodes/opportunites-business"):
+                if (parent / rel / "valider.py").is_file():
+                    racine = str(parent / rel); break
+            if racine: break
+    if not racine:
+        raise RuntimeError("Module opportunites-business introuvable : définir SEO_BUSINESS_ROOT.")
+    racine = pathlib.Path(racine).resolve()
+    _sys.path.insert(0, str(racine))
+    import integration as _business
+    if pathlib.Path(_business.__file__).resolve().parent != racine:
+        raise RuntimeError("Module business inattendu : " + str(_business.__file__))
+    bundle = _business.load_bundle(input_path)
+    return _business.CSS + _business.summary(bundle), bundle["result"]["planning"]
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:

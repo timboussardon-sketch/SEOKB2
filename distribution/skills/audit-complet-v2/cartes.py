@@ -263,3 +263,11 @@ def graf_volumes(dossier, n=8):
     rows = _j.load(open(f, encoding="utf-8"))
     rows = sorted(rows, key=lambda r: -(r.get("vol") or 0))[:n]
     return barres("Recherches par mois sur Google (Keyword Planner) : les plus demandées du top 20", [(r["kw"], r.get("vol") or 0, "bleu" if r.get("n", 0) >= 8 else "tint") for r in rows], "", note="en bleu foncé, les mots-clés notés 8 ou plus ; en bleu pâle, les autres")
+
+
+def valeur_business(value, unit="", status="unavailable"):
+    """Explicit null-aware display; no volume or commercial defaults."""
+    import html
+    if value is None:
+        return "Non estimable avec les données disponibles"
+    return html.escape(str(value)) + (" " + html.escape(unit) if unit else "") + " · " + html.escape(status)

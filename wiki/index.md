@@ -146,6 +146,7 @@ Liste des notes effectivement incluses. Les liens historiques peuvent viser des 
 - [[methodes/ai-search-growth-system]]
 - [[methodes/apprentissage-continu]]
 - [[methodes/audit-complet-avec-claude]]
+- [[methodes/audit-complet-v2-methode]]
 - [[methodes/audit-gsc-mobile]]
 - [[methodes/bootcamp-5-programme-jour-par-jour]]
 - [[methodes/bootcamp-5-taches-par-jour]]

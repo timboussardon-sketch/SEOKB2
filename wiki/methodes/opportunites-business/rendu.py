@@ -16,6 +16,18 @@ def text(value):
     return html.escape(str(value)).replace('|','&#124;').replace('\n',' ')
 
 
+# unités du schéma (anglais, contrôlées par valider.py) -> libellé affiché au lecteur français
+UNITS = {'searches/month':'recherches/mois', 'clicks':'clics', 'impressions':'impressions',
+         'sessions':'sessions', 'qualified_leads/session':'leads qualifiés/session',
+         'clients/qualified_lead':'clients/lead qualifié', 'clients':'clients',
+         'hours/week':'heures/semaine', 'hours':'heures', 'questions':'questions',
+         'citations':'citations'}
+
+
+def unit(u):
+    return UNITS.get(u, u)
+
+
 def value(cell):
     if cell['value'] is None:
         return 'Non estimable avec les données disponibles'
@@ -25,14 +37,14 @@ def value(cell):
     else:
         shown=format(number,'f')
         if '.' in shown: shown=shown.rstrip('0').rstrip('.')
-    return shown.replace('.',',')+' '+text(cell['unit'])
+    return shown.replace('.',',')+' '+text(unit(cell['unit']))
 
 
 def render(result, audience):
     label='Audit V2' if audience=='audit' else 'Stratégie GEO'
-    rows=['---','type: query','title: "Synthèse des opportunités — '+label+' — '+text(result['project_id'])+'"',
+    rows=['---','type: query','title: "Synthèse des opportunités : '+label+', '+text(result['project_id'])+'"',
           'tags: [seo, geo, business, test]','created: 2026-11-05','updated: 2026-11-05','sources: 1',
-          'confidence: high','status: draft','---','', '# Synthèse des opportunités — '+label,'',
+          'confidence: high','status: draft','---','', '# Synthèse des opportunités : '+label,'',
           text(result['dataset_notice']),'',
           'Projection du résultat commun. Méthode : [[methodes/opportunites-business]]. '
           'Origine : [[sources/2026-11-05-inspection-workflows-opportunites-business]].','',
@@ -65,7 +77,7 @@ def render(result, audience):
     rows += ['', '## Visibilité sur les panels','']
     if not result['panels']: rows += ['Aucun relevé de visibilité fourni. Aucune absence de marque n’est déduite.']
     for p in result['panels']:
-        rows += ['### '+text(p['engine'])+' — '+text(p['kind']),'',
+        rows += ['### '+text(p['engine'])+' : '+text(p['kind']),'',
                  text(p['country'])+' · '+text(p['language'])+' · '+text(p['mode'])+' · '+text(p['period']['start'])+' → '+text(p['period']['end']), '',
                  '| Question | Acteur | Mention : réponses positives / évaluées | Citation : réponses positives / évaluées |', '|---|---|---|---|']
         for q in p['questions']:

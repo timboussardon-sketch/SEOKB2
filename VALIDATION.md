@@ -1,3 +1,14 @@
+# Vérification SEOKB2 2.6.0 — 2 décembre 2026
+
+- `python3 tests/test_teams_etat.py` : 9 tests, dont 5 pour la team audit (quatre agents et `phases.json` installés et cohérents, relevé payant refusé tant que l'accord sur le coût n'est pas enregistré, livraison hors ordre refusée, rédaction possible quand le relevé est sans objet, archivage seulement après l'accord sur le dashboard).
+- `python3 tests/test_audit.py` : 7 tests (lecture du sitemap, clé lue dans `.env.local`, relevés bruts hors du commit, normalisation du www, usage affiché, aucun chemin du poste de l'auteur dans les skills et agents de l'audit, et, avec `jsonschema`, la chaîne relevé business d'exemple → contrat → validation → dashboard sur un coffre installé). Sans `jsonschema`, ce dernier test est passé et le dit.
+- Suite complète : 49 tests, OK.
+- Collecte réelle sur organikk.co depuis macOS : `releve` (97 URL au sitemap, 97 pages crawlées, 188 puis 97 pages à relever après `www`), `mesures` (rendu Chrome de 2 pages), `lighthouse` (2 pages), `psi-retry` avec clé (4 relevés de 479 à 848 Ko), les sept synthèses et `digest.md` (2,6 Ko pour 4,7 Mo de relevés). Sans clé, PageSpeed a répondu 429 sur les 4 appels : le journal le dit et les fichiers font moins de 5 Ko.
+- Coffre neuf installé par l'installateur réel : `doctor.py` indique 2.6.0 et une liste `modified_or_missing` vide ; contrat business, validation, assemblage, `chiffres.py` (0 chiffre sans source) et captures `shot.cjs` en 1440 et 390 px passés sur le relevé d'exemple.
+- Coffre installé en 2.5.1 puis mis à jour en 2.6.0 : 44 fichiers changés, aucun conflit, un agent personnel et une note personnelle conservés.
+- Recherche dans les lignes ajoutées : aucun chemin `/Users/`, nom de client ou de prospect, clé ni adresse.
+- Non fait : aucun audit complet mené par les agents sur un cas réel ; rien n'a été lancé sous Windows ni sous Linux ; `regard-collecte.cjs` (mode engagé) et Arachnide n'ont pas été relancés dans cette édition ; `slop.mjs` signale le tiret du bandeau « DONNÉES FICTIVES DE TEST » sur le relevé d'exemple.
+
 # Vérification SEOKB2 2.4.0 — 20 novembre 2026
 
 - `python3 tests/test_teams_etat.py` : 4 tests (les six agents et `phases.json` installés et cohérents, cycle démarrer → livrer → valider, refus de valider un fichier modifié après présentation, refus de démarrer une phase dont la dépendance n'est pas validée, une correction remet la phase et ses suivantes à revoir).

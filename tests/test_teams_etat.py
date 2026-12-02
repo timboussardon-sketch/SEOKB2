@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Team mots-clés : suivi d'état (scripts/teams/etat.py) et installation des agents."""
+"""Teams mots-clés et audit : suivi d'état (scripts/teams/etat.py) et installation des agents."""
 import json, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
@@ -56,5 +56,56 @@ class Etat(unittest.TestCase):
         lance(self.etat, 'corrige', str(self.projet), 'cadrage', '--message', 'le marché est la Suisse')
         self.assertNotEqual(self.phase('cadrage')['statut'], 'valide')
         self.assertNotEqual(self.phase('collecte')['statut'], 'valide')
+
+class Audit(unittest.TestCase):
+    """Team audit : agents installés, ordre des phases, accord sur le coût avant le relevé payant."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.coffre = Path(self.tmp.name) / 'coffre'
+        lance(RACINE / 'scripts' / 'install.py', '--target', str(self.coffre))
+        self.etat = self.coffre / '.seokb' / 'runtime' / 'teams' / 'etat.py'
+        self.projet = self.coffre / 'audits' / '2026-12-02-exemple'; self.projet.mkdir(parents=True)
+        lance(self.etat, 'init', 'audit', str(self.projet), '--nom', 'exemple.fr', '--site', 'exemple.fr')
+    def tearDown(self): self.tmp.cleanup()
+    def phase(self, pid):
+        etat = json.loads((self.projet / '.team' / 'etat.json').read_text(encoding='utf-8'))
+        return next(p for p in etat['phases'] if p['id'] == pid)
+    def livre(self, pid):
+        f = self.projet / (pid + '.md'); f.write_text(pid)
+        lance(self.etat, 'demarre', str(self.projet), pid); lance(self.etat, 'livre', str(self.projet), pid, str(f))
+
+    def test_installation(self):
+        agents = {p.stem for p in (self.coffre / '.claude' / 'agents').glob('audit-*.md')}
+        phases = json.loads((self.coffre / '.claude/skills/team-audit/phases.json').read_text(encoding='utf-8'))['phases']
+        self.assertEqual({p['role'] for p in phases} - {'pilote'}, agents)
+        self.assertEqual(len(agents), 4)
+        for f in ('SKILL.md', 'references/controles.md', 'collecte/collecte.py', 'assemble.py', 'business_public.py'):
+            self.assertTrue((self.coffre / '.claude/skills/audit-complet-v2' / f).is_file(), f)
+
+    def test_releve_payant_attend_l_accord(self):
+        self.livre('demande'); self.livre('collecte'); self.livre('citations-questions')
+        r = lance(self.etat, 'pret', str(self.projet), 'citations-releve', ok=False)
+        self.assertNotEqual(r.returncode, 0); self.assertIn('sans accord enregistré', r.stdout + r.stderr)
+        lance(self.etat, 'valide', str(self.projet), 'citations-questions', '--message', 'go pour 5 questions, 2 moteurs')
+        self.assertIn('go pour 5 questions', lance(self.etat, 'pret', str(self.projet), 'citations-releve').stdout)
+
+    def test_livraison_hors_ordre_refusee(self):
+        f = self.projet / 'vues.py'; f.write_text('V = {}')
+        self.assertNotEqual(lance(self.etat, 'livre', str(self.projet), 'redaction', str(f), ok=False).returncode, 0)
+        self.assertEqual(self.phase('redaction')['statut'], 'attente')
+
+    def test_sans_releve_la_redaction_peut_tourner(self):
+        self.livre('demande'); self.livre('collecte')
+        lance(self.etat, 'sans-objet', str(self.projet), 'citations-questions', '--message', 'pas de relevé, aucun outil')
+        self.assertEqual(self.phase('citations-releve')['statut'], 'sans-objet')
+        lance(self.etat, 'pret', str(self.projet), 'redaction')
+
+    def test_archivage_apres_accord_sur_le_dashboard(self):
+        self.livre('demande'); self.livre('collecte')
+        lance(self.etat, 'sans-objet', str(self.projet), 'citations-questions', '--message', 'pas de relevé')
+        for pid in ('redaction', 'assemblage', 'controles'): self.livre(pid)
+        self.assertNotEqual(lance(self.etat, 'demarre', str(self.projet), 'archivage', ok=False).returncode, 0)
+        lance(self.etat, 'valide', str(self.projet), 'controles', '--message', 'ok pour le dashboard')
+        self.livre('archivage')
+        self.assertIn('Toutes les phases sont terminées', lance(self.etat, 'status', str(self.projet)).stdout)
 
 if __name__ == '__main__': unittest.main()

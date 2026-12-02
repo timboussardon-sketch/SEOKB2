@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""État d'un projet de team (mots-clés) : phases, livrables, accords de l'utilisateur.
+"""État d'un projet de team (mots-clés, audit) : phases, livrables, accords de l'utilisateur.
 
   etat.py init <team> <dossier> --nom NOM [--site SITE]
   etat.py status <dossier>
   etat.py suivante <dossier>
   etat.py demarre <dossier> <phase>
+  etat.py pret <dossier> <phase>
   etat.py livre <dossier> <phase> <fichier>...
   etat.py valide <dossier> <phase> --message "accord exact de l'utilisateur"
   etat.py corrige <dossier> <phase> --message "correction exacte de l'utilisateur"
@@ -15,6 +16,10 @@ L'état vit dans <dossier>/.team/etat.json. Le registre des projets vit dans
 <coffre>/.seokb/teams/registre.json (il porte des noms de clients).
 Un accord porte sur l'empreinte exacte des fichiers livrés : un fichier modifié après
 sa présentation refuse la validation, il faut le relivrer.
+
+demarre et livre refusent une phase dont une phase précédente n'est pas terminée
+(livrée, et validée par l'utilisateur quand elle demande son accord). pret ne modifie rien :
+code 0 si la phase peut tourner, 1 sinon. Un agent l'appelle avant une action payante.
 """
 import argparse
 import hashlib
@@ -30,6 +35,7 @@ SKILLS = COFFRE / '.claude' / 'skills' if (COFFRE / '.claude' / 'skills' / 'team
 REGISTRE = COFFRE / '.seokb' / 'teams' / 'registre.json'
 TEAMS = {
     'mots-cles': SKILLS / 'team-mots-cles' / 'phases.json',
+    'audit': SKILLS / 'team-audit' / 'phases.json',
 }
 OK = {'valide', 'sans-objet'}
 
@@ -77,6 +83,23 @@ def phase(etat, pid):
 
 def satisfaite(p):
     return p['statut'] in OK or (p['statut'] == 'livre' and not p['validation'])
+
+
+def manquantes(etat, p):
+    """Ce qui empêche la phase p de tourner : une ligne par phase précédente non terminée."""
+    index = {x['id']: x for x in etat['phases']}
+    lignes = []
+    for d in p['depend']:
+        dep = index[d]
+        if satisfaite(dep):
+            continue
+        if dep['statut'] == 'livre':
+            lignes.append(f"{d} est livrée sans accord enregistré ({dep.get('accord', 'accord de l’utilisateur')}) : "
+                          f"valide {d} --message \"<mots exacts de l’utilisateur>\"")
+        else:
+            lignes.append(f"{d} est « {dep['statut']} » : la livrer d'abord"
+                          + (', puis enregistrer l’accord de l’utilisateur' if dep['validation'] else ''))
+    return lignes
 
 
 def dependantes(etat, pid):
@@ -152,10 +175,9 @@ def cmd_suivante(args):
 def cmd_demarre(args):
     etat = lire(args.dossier)
     p = phase(etat, args.phase)
-    index = {x['id']: x for x in etat['phases']}
-    manque = [d for d in p['depend'] if not satisfaite(index[d])]
+    manque = manquantes(etat, p)
     if manque:
-        sys.exit(f"{p['id']} attend : {', '.join(manque)}")
+        sys.exit(f"{p['id']} attend :\n  " + '\n  '.join(manque))
     if p['statut'] not in ('attente', 'corriger', 'a-revoir'):
         sys.exit(f"{p['id']} est « {p['statut']} » : rien à démarrer.")
     p['statut'] = 'en-cours'
@@ -164,11 +186,30 @@ def cmd_demarre(args):
     print(f"{p['id']} en cours ({p['role']}).")
 
 
+def cmd_pret(args):
+    """Lecture seule. Code 0 : la phase peut tourner. Code 1 : elle ne le peut pas, et pourquoi."""
+    etat = lire(args.dossier)
+    p = phase(etat, args.phase)
+    if p['statut'] not in ('attente', 'en-cours', 'corriger', 'a-revoir'):
+        sys.exit(f"{p['id']} est « {p['statut']} » : elle ne se relance pas. Une relance passe par corrige, avec les mots de l’utilisateur.")
+    manque = manquantes(etat, p)
+    if manque:
+        sys.exit(f"{p['id']} ne peut pas tourner :\n  " + '\n  '.join(manque))
+    for d in p['depend']:
+        accord = phase(etat, d).get('accord_recu')
+        if accord:
+            print(f"{d} : accord de l’utilisateur du {accord['date']} — « {accord['message']} »")
+    print(f"{p['id']} peut tourner.")
+
+
 def cmd_livre(args):
     etat = lire(args.dossier)
     p = phase(etat, args.phase)
     if p['statut'] in OK:
         sys.exit(f"{p['id']} est déjà « {p['statut']} ». Une correction de l’utilisateur passe par corrige.")
+    manque = manquantes(etat, p)
+    if manque:
+        sys.exit(f"{p['id']} ne se livre pas :\n  " + '\n  '.join(manque))
     p['fichiers'] = [str(Path(f).resolve()) for f in args.fichiers]
     p['empreinte'] = empreinte(p['fichiers'])
     p['statut'] = 'livre'
@@ -253,13 +294,14 @@ def main():
     s = sub.add_parser('init'); s.add_argument('team'); s.add_argument('dossier'); s.add_argument('--nom', required=True); s.add_argument('--site')
     for nom in ('status', 'suivante'):
         s = sub.add_parser(nom); s.add_argument('dossier')
-    s = sub.add_parser('demarre'); s.add_argument('dossier'); s.add_argument('phase')
+    for nom in ('demarre', 'pret'):
+        s = sub.add_parser(nom); s.add_argument('dossier'); s.add_argument('phase')
     s = sub.add_parser('livre'); s.add_argument('dossier'); s.add_argument('phase'); s.add_argument('fichiers', nargs='+')
     for nom in ('valide', 'corrige', 'sans-objet'):
         s = sub.add_parser(nom); s.add_argument('dossier'); s.add_argument('phase'); s.add_argument('--message', required=True)
     sub.add_parser('liste')
     args = ap.parse_args()
-    {'init': cmd_init, 'status': cmd_status, 'suivante': cmd_suivante, 'demarre': cmd_demarre, 'livre': cmd_livre,
+    {'init': cmd_init, 'status': cmd_status, 'suivante': cmd_suivante, 'demarre': cmd_demarre, 'pret': cmd_pret, 'livre': cmd_livre,
      'valide': cmd_valide, 'corrige': cmd_corrige, 'sans-objet': cmd_sans_objet, 'liste': cmd_liste}[args.cmd](args)
 
 

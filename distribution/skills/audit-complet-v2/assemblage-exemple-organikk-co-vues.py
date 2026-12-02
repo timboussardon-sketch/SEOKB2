@@ -197,7 +197,7 @@ V[1] = """
       <p class="note">Ces deux pages ont été affichées 91 et 56 fois en 90 jours, en position 5 et 6, sans un clic. Même chose sur les 90 jours précédents. Les recherches sur lesquelles elles apparaissent ne remontent pas dans les données, et si Google les a anonymisées, l'interface Search Console ne les montrera pas non plus.</p>
       <p class="note">On peut déjà donner un rôle clair à chaque page : l'une explique la méthode, l'autre présente l'offre. Pour le reste, il faut d'abord savoir sur quelles recherches elles apparaissent. Pas de fusion ni de réécriture des titres avant ça. Après modification, on comparera les clics des 28 jours suivants aux 28 jours précédents.</p>
       <p class="note"><b>3. Aligner les chiffres d'une page à l'autre.</b></p>
-      <p class="note">Le site annonce « 100+ entreprises accompagnées » sur <code>/methode/</code> et <code>/systeme/</code>, et « 14 missions B2B » sur <code>/resultats/</code>. Il annonce « 1 000 articles de blog » sur l'accueil et « +2 000 contenus produits » sur <code>/systeme/</code>. Ces chiffres ne sont pas forcément contradictoires, mais un lecteur qui compare les pages ne sait pas ce que chacun recouvre.</p>
+      <p class="note">Le site annonce « 100+ entreprises accompagnées » sur <code>/methode/</code> et <code>/systeme/</code>, et « 14 missions B2B » sur <code>/resultats/</code>. Il annonce « 1 000 articles de blog » sur l'accueil et « +2 000 contenus produits » sur <code>/systeme/</code>. Ces chiffres ne sont pas forcément contradictoires. Un lecteur qui compare les pages ne sait pas ce que chacun recouvre.</p>
       <p class="note">Sur <code>/bootcamp/</code>, « jusqu'à 25 h par mois », « 80 % de l'opérationnel » et « 5,0 / 5 sur 5 avis vérifiés » sont affirmés sans exemple ni lien vers les avis. Un exemple concret (une tâche, le temps avant, le temps après) et un lien vers les avis suffiraient.</p>
       <p class="note">Je recommande de vérifier ce que recouvre chaque chiffre, puis de l'écrire de la même façon partout. C'est rapide dès que les valeurs exactes sont en main.</p>
     </div>
@@ -205,7 +205,7 @@ V[1] = """
     <div class="card">
       <div class="card-head"><div><h3>Ce qui pèse le plus sur le score</h3></div></div>
       <ul class="barres">
-        <li><span class="nom">/audit-seo/ n'a aucun lien vers elle<span>Liens internes</span></span><span class="jauge"><i style="width:100%"></i></span><span class="n">−25""" + aide("Aucun chemin vers cette page depuis le site, ni dans le texte ni dans le menu. Une seule page, mais celle qui recueille l'adresse d'un site à auditer.", True) + """</span></li>
+        <li><span class="nom">/audit-seo/ n'a aucun lien vers elle<span>Liens internes</span></span><span class="jauge"><i style="width:100%"></i></span><span class="n">−25""" + aide("Aucun chemin vers cette page depuis le site, ni dans le texte ni dans le menu. Une seule page : celle qui recueille l'adresse d'un site à auditer.", True) + """</span></li>
         <li><span class="nom">8 pages du sitemap non indexées, dont 2 pages d'offre<span>Indexation</span></span><span class="jauge"><i style="width:100%"></i></span><span class="n">−25""" + aide("7 pages détectées mais non indexées et 1 inconnue de Google, sur 30. Aucun affichage sur ces 8. Les versions FR/EN qui répondent différemment comptent comme une cause de ce problème, pas comme un second.", True) + """</span></li>
         <li><span class="nom">/bootcamp/ reçoit un seul lien, le menu envoie vers la candidature<span>Liens internes</span></span><span class="jauge"><i style="width:48%"></i></span><span class="n">−12""" + aide("La page qui apparaît sur « bootcamp seo » reçoit un lien dans le texte. Le menu envoie 26 pages vers la candidature. La page reste indexée et atteignable.", True) + """</span></li>
         <li><span class="nom">/methode/ et /systeme/ racontent la même offre<span>Contenu</span></span><span class="jauge"><i style="width:48%"></i></span><span class="n">−12""" + aide("Deux pages d'offre qui décrivent la même chose, 0 clic sur 147 affichages. Leurs recherches ne remontent pas : la part du recouvrement dans l'absence de clic reste une hypothèse.", True) + """</span></li>
@@ -260,7 +260,7 @@ V[2] = """
 <li>Corriger le comportement des versions FR/EN.</li>
 <li>Reprendre les 76 anciennes adresses et décider lesquelles doivent être redirigées, supprimées ou conservées.</li>
 </ol>
-<p>Sur les 30 pages du sitemap, 22 sont donc correctement indexées. Le problème existe, mais il est concentré sur quelques groupes de pages bien identifiés.</p>
+<p>Sur les 30 pages du sitemap, 22 sont donc correctement indexées. Le problème existe. Il est concentré sur quelques groupes de pages bien identifiés.</p>
 
 <h3>Les 8 pages non indexées</h3>
 <p>Les cas ne sont pas les mêmes. Les données permettent déjà de les séparer.</p>
@@ -376,7 +376,7 @@ V[3] = """
 <p>Le site fait 284 liens internes sur ses 30 pages. Seuls 64 sont placés dans le texte ; les autres sont dans le menu ou le pied de page. Et sur ces 64, très peu mènent aux pages qui vendent.</p>
 <p><code>/audit-seo/</code> ne reçoit aucun lien, ni dans le texte ni dans le menu. Elle ne mène nulle part non plus. Un visiteur n'a aucun chemin vers l'outil.</p>
 <p><code>/bootcamp/</code> reçoit un seul lien dans le texte, depuis le plan du site. Le menu « Bootcamp », présent sur 26 pages, envoie vers le formulaire de candidature au lieu de la page de présentation. C'est pourtant <code>/bootcamp/</code> qui apparaît dans Google sur « bootcamp seo ».</p>
-<p><code>/methode/</code> est la page la mieux reliée : 8 liens, mais 6 portent le même texte, « Voir la méthode ».</p>
+<p><code>/methode/</code> est la page la mieux reliée : 8 liens, dont 6 portent le même texte, « Voir la méthode ».</p>
 <p>Plus largement, 12 pages sur 30 ne reçoivent aucun lien dans le texte, dont <code>/formation-seo-ia/</code>, <code>/accompagnement-seo-geo/</code>, <code>/consultant-lead-seo/</code>, <code>/skills/</code>. Cinq des huit pages que Google n'indexe pas sont dans ce lot.</p>
 
 <h3>À faire</h3>
@@ -409,7 +409,7 @@ V[4] = """
 <h2>Contenu : deux pages d'offre disent la même chose, et des chiffres diffèrent d'une page à l'autre</h2>
 <p>Deux pages sur cinq n'ont rien à corriger : l'accueil et <code>/audit-seo/</code>.</p>
 <p>Le principal problème, c'est que <code>/methode/</code> et <code>/systeme/</code> racontent la même offre. Un accompagnement par étapes sur 6 mois, en 4 étapes d'un côté et 3 de l'autre, avec les mêmes chiffres. Chacune renvoie vers l'autre. Dans Google, elles apparaissent 91 et 56 fois en 90 jours, en position 5 et 6, sans un clic. Un lecteur qui compare ne sait pas laquelle lire.</p>
-<p>Ensuite, des chiffres diffèrent selon la page. « 100+ entreprises accompagnées » sur <code>/methode/</code> et <code>/systeme/</code>, « 14 missions B2B » sur <code>/resultats/</code>. « 1 000 articles de blog » sur l'accueil, « +2 000 contenus produits » sur <code>/systeme/</code>. Ce n'est pas forcément contradictoire, mais le lecteur ne sait pas ce que chaque chiffre recouvre.</p>
+<p>Ensuite, des chiffres diffèrent selon la page. « 100+ entreprises accompagnées » sur <code>/methode/</code> et <code>/systeme/</code>, « 14 missions B2B » sur <code>/resultats/</code>. « 1 000 articles de blog » sur l'accueil, « +2 000 contenus produits » sur <code>/systeme/</code>. Ce n'est pas forcément contradictoire. Le lecteur ne sait pas ce que chaque chiffre recouvre.</p>
 <p>Sur <code>/bootcamp/</code>, trois affirmations n'ont pas d'appui : « jusqu'à 25 h par mois », « 80 % de l'opérationnel », « 5,0 / 5 sur 5 avis vérifiés ». Pas d'exemple, pas de lien vers les avis.</p>
 <p>Enfin, le titre de <code>/bootcamp/</code> dans Google dit « 10 places » et sa description « démarrage le 28 septembre 2026 », c'est-à-dire aujourd'hui. Dès demain, Google affichera une session déjà commencée. Il ne repasse pas tous les jours sur cette page : dernier passage le 20/08.</p>
 
@@ -491,7 +491,7 @@ V[6] = """
 <h2>Données structurées : un balisage valide, le même sur toutes les pages</h2>
 <p>Les données structurées sont le bloc de code qui décrit la page à Google : l'entreprise, la personne, le type de contenu. Vos 5 pages en portent un, lisible sans erreur. Rien à corriger d'urgence.</p>
 <p>Le bloc est identique sur les 5 pages. Il décrit l'entreprise et la personne, pas la page. Rien ne décrit l'offre sur les pages d'offre, ni le bootcamp comme une formation.</p>
-<p>Un détail : le slogan dans le code est « Ingénierie de visibilité SEO &amp; AEO ». L'accueil affiche « Des leads, pas du trafic ». Sans conséquence connue, mais un balisage doit dire la même chose que la page.</p>
+<p>Un détail : le slogan dans le code est « Ingénierie de visibilité SEO &amp; AEO ». L'accueil affiche « Des leads, pas du trafic ». Sans conséquence connue. Un balisage doit dire la même chose que la page.</p>
 
 <h3>À faire</h3>
 <ol>
@@ -543,7 +543,7 @@ V[7] = """
 </div>
 <div class="act">
   <b>Consultant SEO Lyon</b>
-  <p>Google affiche neuf pages de consultants indépendants nommés, avec la ville. Vous avez une page dédiée, <code>/consultant-seo-geo-lyon/</code>, au sitemap, sans aucun lien, non indexée, 0 affichage. Sur l'accueil, des recherches « consultant seo + ville » apparaissent, mais pour des villes que vous ne servez pas (Thonon-les-Bains, Bourg-en-Bresse, Val d'Europe), en position 77 à 97.</p>
+  <p>Google affiche neuf pages de consultants indépendants nommés, avec la ville. Vous avez une page dédiée, <code>/consultant-seo-geo-lyon/</code>, au sitemap, sans aucun lien, non indexée, 0 affichage. Sur l'accueil, des recherches « consultant seo + ville » apparaissent, pour des villes que vous ne servez pas (Thonon-les-Bains, Bourg-en-Bresse, Val d'Europe), en position 77 à 97.</p>
 </div>
 <div class="act">
   <b>Audit SEO gratuit en ligne</b>

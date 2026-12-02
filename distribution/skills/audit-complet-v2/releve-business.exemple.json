@@ -1,0 +1,153 @@
+{
+  "_aide": "Exemple fictif de relevé pour business_public.py. Les clés commençant par « _ » sont ignorées. Tout est lu sur le site et dans Google ; rien ne vient du client sauf les deux questions facultatives du formulaire.",
+  "test": true,
+  "site": "exemple.fr",
+  "date_collecte": "2026-11-11",
+  "projet": "audit-exemple-2026-11-11",
+  "declare_par_le_client": {
+    "_aide": "Questions facultatives du formulaire organikk.co/audit. offre_id : l'offre du relevé qui correspond au texte déclaré, ou null si le rapprochement n'est pas évident.",
+    "offre": "Le nettoyage de locaux industriels",
+    "offre_id": "o1",
+    "type_de_demande": "Demandes de devis",
+    "date": "2026-11-10",
+    "origine": "Formulaire organikk.co/audit, questions facultatives"
+  },
+  "offres": [
+    {
+      "id": "o1",
+      "nom": "Nettoyage de locaux industriels",
+      "url": "https://exemple.fr/nettoyage-industriel/",
+      "promesse": "Nettoyage d'ateliers, d'entrepôts et de lignes de production, intervention sous 48 h en Auvergne-Rhône-Alpes",
+      "prix_affiche": null,
+      "conversion_proposee": "formulaire de devis"
+    },
+    {
+      "id": "o2",
+      "nom": "Remise en état après sinistre",
+      "url": "https://exemple.fr/apres-sinistre/",
+      "promesse": "Remise en état de locaux après incendie ou dégât des eaux, du nettoyage à la désinfection",
+      "prix_affiche": null,
+      "conversion_proposee": "numéro de téléphone"
+    }
+  ],
+  "marches": {
+    "pays": ["FR"],
+    "langues": ["fr"],
+    "segments": ["Industriels et logisticiens d'Auvergne-Rhône-Alpes"],
+    "source_url": "https://exemple.fr/",
+    "extrait": "Nous intervenons auprès des industriels et des logisticiens de toute la région Auvergne-Rhône-Alpes"
+  },
+  "recherches": [
+    {
+      "id": "r1",
+      "requete": "nettoyage industriel lyon",
+      "volume_mensuel": 390,
+      "source_id": "s-planner",
+      "date": "2026-11-11",
+      "periode_moyenne": null,
+      "offre_id": "o1",
+      "statut": "estimated",
+      "localisateur": "exacts[\"nettoyage industriel lyon\"].volume"
+    },
+    {
+      "id": "r2",
+      "requete": "nettoyage locaux industriels",
+      "volume_mensuel": 170,
+      "source_id": "s-planner",
+      "date": "2026-11-11",
+      "periode_moyenne": null,
+      "offre_id": "o1",
+      "statut": "estimated",
+      "localisateur": "exacts[\"nettoyage locaux industriels\"].volume"
+    },
+    {
+      "id": "r3",
+      "requete": "remise en état après incendie entreprise",
+      "volume_mensuel": null,
+      "source_id": "s-planner",
+      "date": "2026-11-11",
+      "periode_moyenne": null,
+      "offre_id": "o2",
+      "statut": "estimated",
+      "localisateur": "exacts[\"remise en état après incendie entreprise\"]",
+      "motif_absence": "Requête absente de l'export Keyword Planner du 2026-11-11 (sous le seuil d'affichage)."
+    }
+  ],
+  "serp": [
+    {
+      "id": "serp-r1",
+      "recherche_id": "r1",
+      "source_id": "s-serp",
+      "date": "2026-11-11",
+      "moteur": "google",
+      "pays": "FR",
+      "langue": "fr",
+      "appareil": "desktop",
+      "profondeur": 10,
+      "resultats": [
+        {"position": 1, "domaine": "concurrent-a.fr", "url": "https://www.concurrent-a.fr/nettoyage-industriel-lyon/", "titre": "Nettoyage industriel à Lyon - Concurrent A"},
+        {"position": 2, "domaine": "concurrent-b.fr", "url": "https://concurrent-b.fr/services/industrie/", "titre": "Nettoyage d'usines et d'entrepôts | Concurrent B"},
+        {"position": 3, "domaine": "annuaire-exemple.fr", "url": "https://annuaire-exemple.fr/nettoyage-industriel/lyon/", "titre": "Entreprises de nettoyage industriel à Lyon"},
+        {"position": 4, "domaine": "concurrent-c.fr", "url": "https://concurrent-c.fr/", "titre": "Concurrent C - Propreté industrielle Rhône-Alpes"},
+        {"position": 5, "domaine": "exemple.fr", "url": "https://exemple.fr/nettoyage-industriel/", "titre": "Nettoyage de locaux industriels - Exemple"}
+      ],
+      "site_audite_position": 5,
+      "apercu_ia": false
+    }
+  ],
+  "angles": [
+    {
+      "id": "a1",
+      "titre": "Industriels lyonnais : page locale de nettoyage industriel",
+      "offre_id": "o1",
+      "segment": "Industriels et logisticiens d'Auvergne-Rhône-Alpes",
+      "preuves": [
+        {"url": "https://exemple.fr/nettoyage-industriel/", "extrait": "intervention sous 48 h en Auvergne-Rhône-Alpes"},
+        {"url": "https://exemple.fr/references/", "extrait": "12 sites industriels entretenus chaque semaine dans le Rhône"}
+      ],
+      "manque": "Aucune page ne nomme Lyon ni le Rhône dans son titre ; la page d'offre reste régionale.",
+      "action": {"type": "nouvelle_page", "titre": "Créer une page « nettoyage industriel à Lyon » reliée aux références du Rhône", "url": null},
+      "pages_a_relier": ["https://exemple.fr/nettoyage-industriel/", "https://exemple.fr/references/"],
+      "recherche_ids": ["r1", "r2"],
+      "mots_cles_hypothese": ["entreprise de nettoyage industriel rhône"],
+      "rang": 1,
+      "raison_du_rang": "Seule recherche mesurée avec le site déjà présent en page 1 et des références locales publiées ; l'offre est celle que le client dit vouloir développer."
+    },
+    {
+      "id": "a2",
+      "titre": "Entreprises sinistrées : preuve d'intervention après incendie",
+      "offre_id": "o2",
+      "segment": "Entreprises sinistrées",
+      "preuves": [
+        {"url": "https://exemple.fr/apres-sinistre/", "extrait": "du nettoyage à la désinfection"}
+      ],
+      "manque": "La page décrit la prestation sans aucun cas traité, délai ni périmètre d'intervention.",
+      "action": {"type": "preuve", "titre": "Ajouter un cas d'intervention après incendie daté, avec délai et surface, sur la page après-sinistre", "url": "https://exemple.fr/apres-sinistre/"},
+      "pages_a_relier": [],
+      "recherche_ids": ["r3"],
+      "mots_cles_hypothese": ["nettoyage après incendie entreprise", "décontamination locaux après incendie"],
+      "rang": 2,
+      "raison_du_rang": "Offre lue sur le site sans volume mesuré ni déclaration du client ; la preuve manque avant toute page supplémentaire."
+    }
+  ],
+  "sources": [
+    {
+      "id": "s-planner",
+      "type": "keyword_planner",
+      "chemin_ou_url": "_data/planner.json",
+      "date_collecte": "2026-11-11",
+      "date_document": "2026-11-11",
+      "localisateur": "exacts : volume mensuel par requête exacte, France, français",
+      "limites": ["Fenêtre de moyenne non enregistrée dans l'export."]
+    },
+    {
+      "id": "s-serp",
+      "type": "serp",
+      "chemin_ou_url": "serp.txt",
+      "date_collecte": "2026-11-11",
+      "date_document": null,
+      "localisateur": "Bloc « nettoyage industriel lyon »",
+      "limites": ["Lecture depuis la France, navigateur non connecté."]
+    }
+  ]
+}
