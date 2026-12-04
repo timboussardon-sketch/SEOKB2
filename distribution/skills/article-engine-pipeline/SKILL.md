@@ -31,7 +31,7 @@ Consigne de Tim : « TOUJOURS RESPECTER, TOUJOURS : brief, structure Hn, ensuite
 | 2. Structure Hn | H1/H2/H3 seuls, sans prose (skill `seo-structure-hn-v2`) | Étape 5 de `seo-workflow-article`, réduite aux Hn |
 | 3. Data dans les Hn | La même structure Hn, avec sous chaque H2/H3 les chiffres, sources, verbatims, cas et inversions qui le nourrissent ; trou = `[MATIÈRE MANQUANTE]` | Étapes 2, 3, 4 de `seo-workflow-article` rangées sous chaque Hn |
 | 4. FAQ Query | FAQ de la page (skill `seo-faq-query`) : 5 à 7 questions, une par vecteur sémantique, réponses citables isolément, chaque réponse reliée à la data validée en phase 3 ; trou = `[MATIÈRE MANQUANTE]` | Phase 3 du pipeline (FAQ stratégique FM) = skill `seo-faq-query` |
-| 5. Rédaction | Texte rédigé à partir des phases 3 et 4 validées, rien d'autre | Étapes 6, 7, 8 + phase 5 du pipeline (fact-check) |
+| 5. Rédaction | Article rédigé à partir des données et de la FAQ validées | Étapes 6, 7, 8, fact-check et contrôle final avec `juge-contenu` |
 
 Règles :
 - **Une phase par tour.** Livrer la phase, puis s'arrêter et demander la validation. Jamais deux phases dans la même réponse, même si la suite paraît évidente.
@@ -178,6 +178,8 @@ Ajouter en fin de checklist :
 - Nombre total de chiffres à vérifier
 - Nombre de sources uniques
 - Nombre de chiffres "confiance basse" (prioritaires)
+
+Après le fact-check et les éventuelles corrections, le pilote applique la section « Contrôle final d’utilité éditoriale » de `.claude/skills/seo-workflow-article/SKILL.md`. Le vérificateur exécute `juge-contenu` sur la version finale après la réécriture applicable et `slop.mjs`. Le pilote contrôle la trace dans le suivi avant de présenter la version à valider. La clôture précède le lancement de l’article suivant.
 
 ---
 

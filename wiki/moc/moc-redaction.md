@@ -4,7 +4,7 @@ title: MOC — Rédaction et ton de voix
 aliases: [moc-redaction, moc-ecriture, moc-ton]
 tags: [moc, redaction, anti-ai-writing, ton-de-voix]
 created: 2026-05-16
-updated: 2026-05-16
+updated: 2026-12-04
 sources: 0
 confidence: high
 status: living-doc
@@ -17,12 +17,16 @@ status: living-doc
 ## Ordre de lecture
 
 1. [[concepts/anti-ai-writing]] — anti-patterns IA + 35 patterns positifs Tim, le document central
-2. [[concepts/workflow-redaction-8-etapes]] — le pipeline 8 prompts séquentiels (règle §12)
+2. [[workflows/workflow-redaction-production#Équipe rédaction|Équipe rédaction]] — cinq phases validées et contrôle final
 3. [[concepts/test-substitution-llm]] — le filtre binaire pré-production
 4. [[concepts/surprise-gap]] — ce qui rend un contenu mémorable, côté écriture
 5. [[sources/2026-04-25-tim-ton-de-voix-extraction-terrain]] — 35 patterns + 5 intros + 5 closings + 10 règles
 6. [[sources/2026-03-31-tim-workflow-redaction]] — l'Article Engine 8 étapes
 7. [[concepts/answer-first-pattern]] — réponse directe 2-3 phrases, validé A/B
+
+## Équipe rédaction
+
+[[methodes/juge-contenu|Juge contenu]] est le contrôle obligatoire de la version finale, après la réécriture française quand elle s’applique et `slop.mjs`. Le vérificateur rend sept notes justifiées et un verdict dans le suivi. Le même skill sert aussi à évaluer un article existant de façon autonome.
 
 ## Articulation des règles
 

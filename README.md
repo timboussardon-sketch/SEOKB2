@@ -1,6 +1,6 @@
 # SEOKB2
 
-Le système SEO et la base de connaissances commune de Tim, installables dans le coffre de chaque élève. SEOKB2 prend la suite du système `organikk-seo-system` ; la version de distribution est **2.1.0**.
+Le système SEO et la base de connaissances commune de Tim, installables dans le coffre de chaque élève. SEOKB2 prend la suite du système `organikk-seo-system`. La version de distribution figure dans [VERSION](VERSION).
 
 **Pour installer ou migrer : lire [INSTALLATION.md](INSTALLATION.md).** Donner le lien de ce dépôt à un agent ne suffit pas : il doit exécuter l'installateur en ciblant le coffre de l'élève.
 

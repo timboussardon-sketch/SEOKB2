@@ -56,7 +56,7 @@ Consigne de l'utilisateur : « TOUJOURS RESPECTER, TOUJOURS : brief, structure H
 | 2. Structure Hn | H1/H2/H3 seuls, sans prose (skill `seo-structure-hn-v2`) | Étape 5 (architecture narrative), réduite aux Hn |
 | 3. Data dans les Hn | La même structure Hn, avec sous chaque H2/H3 les chiffres, sources, verbatims, cas et inversions qui le nourrissent ; trou = `[MATIÈRE MANQUANTE]` | Étapes 2 (ancrage), 3 (données chiffrées), 4 (inversions) rangées sous chaque Hn |
 | 4. FAQ Query | FAQ de la page (skill `seo-faq-query`) : 5 à 7 questions, une par vecteur sémantique, réponses citables isolément, chaque réponse reliée à la data validée en phase 3 ; trou = `[MATIÈRE MANQUANTE]` | Skill `seo-faq-query` |
-| 5. Rédaction | Texte rédigé à partir des phases 3 et 4 validées, rien d'autre | Étapes 6, 7, 8 (la FAQ validée en phase 4 est intégrée telle quelle) |
+| 5. Rédaction | Article rédigé à partir des données et de la FAQ validées | Étapes 6, 7, 8 et contrôle final d’utilité éditoriale |
 
 Règles :
 - **Une phase par tour.** Livrer la phase, puis s'arrêter et demander la validation. Jamais deux phases dans la même réponse, même si la suite paraît évidente.
@@ -170,6 +170,14 @@ Output : section FAQ avec 6-8 questions/réponses.
 Assembler les 7 outputs précédents en un article complet. Vérifier fluidité, supprimer répétitions, contrôler une dernière fois les anti-patterns IA. Produire la checklist qualité.
 
 Output : article complet + checklist qualité.
+
+### Contrôle final d’utilité éditoriale
+
+Quand `seo-workflow-article` est utilisé seul, effectuer cette vérification à la fin de l’étape 8. Dans `article-engine-pipeline`, le pilote déclenche le même contrôle après le fact-check et ses éventuelles corrections.
+
+Pour un article rédigé ou révisé en français, appliquer `reecriture-francais` directement à l’article et conserver les faits, les citations et leurs limites. Exécuter ensuite `node .claude/skills/redaction-anti-ia/slop.mjs <fichier-final>` sur la version à livrer. Consigner le passage de la réécriture applicable et le résultat du contrôle dans le suivi.
+
+Le vérificateur lit et applique intégralement `.claude/skills/juge-contenu/SKILL.md` sur cette version. Il ajoute au suivi de l’article la version évaluée, les sept notes justifiées, la moyenne sur 10, le verdict et les limites ou corrections prioritaires. Le pilote vérifie cette trace avant la validation finale et clôt l’article avant d’ouvrir le suivant. Si un problème de fond impose une correction, reprendre la phase concernée, la faire valider et actualiser le contrôle sur la version corrigée.
 
 ## Critère de qualité
 

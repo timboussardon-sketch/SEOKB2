@@ -174,6 +174,7 @@ Liste des notes effectivement incluses. Les liens historiques peuvent viser des 
 - [[moc/moc-marketing]]
 - [[moc/moc-methode-kb]]
 - [[moc/moc-redaction]]
+- [[methodes/juge-contenu]] — évaluer un article en sept critères et consigner le verdict de fin de rédaction
 - [[posts-linkedin/2026-06-18-jeudi-4-infos]]
 - [[posts-linkedin/2026-07-27-arborescence-agent-seo]]
 - [[posts-linkedin/2026-09-03-jeudi-4-infos]]

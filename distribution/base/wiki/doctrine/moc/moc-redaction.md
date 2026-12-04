@@ -24,6 +24,10 @@ status: living-doc
 6. [[sources/2026-03-31-tim-workflow-redaction]] — l'Article Engine 8 étapes
 7. [[concepts/answer-first-pattern]] — réponse directe 2-3 phrases, validé A/B
 
+## Équipe rédaction
+
+Suivre le [[workflows/workflow-redaction-production#Équipe rédaction|workflow en cinq phases validées]]. Le vérificateur applique [[methodes/juge-contenu|Juge contenu]] après la réécriture applicable et `slop.mjs`, puis consigne ses notes et son verdict dans le suivi. Le skill s’utilise aussi seul sur un article existant.
+
 ## Articulation des règles
 
 §10 règle 5 (doctrine, niveau stratégique) + §11 (anti-AI, niveau mécanique) + §12 (workflow article, niveau process) + §13 (attribution `raw/auteurs/`). Les quatre se cumulent. Un article long = §12 + §11 à chaque étape.

@@ -1,5 +1,9 @@
 # Versions
 
+## 2.7.1 — 2026-12-04
+
+`juge-contenu` évalue un article sur sept critères et donne une note sur 10, un verdict argumenté et des corrections localisées. Utilise-le seul sur un article existant ou dans les deux workflows de rédaction. L’équipe l’applique à la version finale après la réécriture française quand elle s’applique et `slop.mjs`. Le vérificateur consigne son évaluation et le pilote vérifie le suivi avant la clôture. La grille complète est accessible dans la base Obsidian depuis la section Équipe rédaction.
+
 ## 2.7.0 — 2026-12-02
 
 Team audit : **le livrable devient un rapport Word**, `audit-seo-geo-<domaine>-<date>.docx`. Le dashboard sort du parcours. Le rapport tient en six parties (synthèse, offre et acquisition, diagnostic SEO, diagnostic GEO, plan d'action et mesure, annexes et sources), plus le suivi pour un client engagé. Le rédacteur écrit le texte et les tableaux en données (`rapport.json`), `rapport_word.py` génère le fichier, calcule son empreinte et refuse d'écraser une version remise. Un exemple complet sur un site inventé est dans `.claude/skills/audit-complet-v2/exemple/`.
