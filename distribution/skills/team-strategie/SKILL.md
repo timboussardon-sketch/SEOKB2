@@ -93,6 +93,19 @@ Chaque retour doit respecter son contrat métier dans `contracts.py` : un Markdo
 
 Le parcours complet se termine seulement lorsque le contrôle final est validé avec un verdict conforme et que les dépendances restent valides. Une roadmap seule ou un fichier présent n'est pas une stratégie terminée. « C'est quoi la suite ? » montre les propositions en attente, les blocages précis ou les prochaines tâches autorisées.
 
+## Enchaînement : team contenu
+
+Règle de Tim du 05/12/2026 : « après il faut enchaîner sur team stratégie contenu basé sur la team mais aussi la strat ».
+
+Le contrôle final validé avec un verdict conforme, la suite est `team-contenu` (`.claude/skills/team-contenu/SKILL.md`). Le pilote la propose dans la même remise ; il ne la lance qu'après l'accord de l'utilisateur. « C'est quoi la suite ? » sur un projet terminé répond par cette proposition.
+
+La transmission porte deux entrées, toujours ensemble :
+
+- **la team** : les livrables validés du projet team-strategie, avec ID de mission, version et chemin (transmission GTM, stratégie complète, sélection des 5 à 10 mots-clés, stratégies par mot-clé, roadmap consolidée, contrôle final) ;
+- **la stratégie** : le dossier stratégie GEO du client (livrable en treize parties, `offres.md`, `intentions.md`, `questions.md`, `urls.md`, `roadmap.md`) rangé dans le coffre, y compris quand il a été produit hors de la team.
+
+Un écart entre les deux (offre, mot-clé, URL, ordre de la roadmap) est signalé à l'utilisateur dans la remise ; le pilote ne tranche pas à sa place.
+
 ## Outils, limites et corrections
 
 Chaque spécialiste reçoit la méthode réelle et le contrat de sa phase. Le provider local charge les fichiers de méthode avant l'appel. Les données et citations doivent provenir des sources du client ou de collectes attestées. Un outil absent se signale ; il ne se remplace pas par une observation inventée. Les réponses IA existantes peuvent être exploitées depuis leurs fichiers originaux. La collecte des réponses des moteurs IA (phase `observations`) n'est pas faite par le coordinateur : elle exige un outil de collecte ou des réponses fournies, importées avec leur reçu d'origine. Les appels payants ne sont pas activés par le workflow local ; une collecte nécessitant un fournisseur payant reste bloquée jusqu'à son exécution distincte autorisée et documentée.

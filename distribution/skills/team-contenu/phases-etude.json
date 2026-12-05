@@ -1,0 +1,14 @@
+{
+  "team": "contenu-etude",
+  "phases": [
+    {"id": "protocole", "titre": "Protocole (geo-research §4) et coût", "role": "contenu-etudes", "etapes": [1], "depend": [], "validation": true, "accord": "le protocole et son coût"},
+    {"id": "collecte", "titre": "Collecte, données brutes conservées, provenance", "role": "contenu-etudes", "etapes": [2], "depend": ["protocole"], "validation": true, "accord": "les données collectées et leurs limites"},
+    {"id": "resultats", "titre": "Analyse par scripts reproductibles, chiffres vérifiés", "role": "contenu-etudes", "etapes": [3], "depend": ["collecte"], "validation": true, "accord": "les résultats"},
+    {"id": "brief", "titre": "Brief de la page d'étude", "role": "contenu-redaction", "etapes": [4], "depend": ["resultats"], "validation": true, "accord": "le brief"},
+    {"id": "hn", "titre": "Structure Hn (12 blocs de geo-research §6)", "role": "contenu-redaction", "etapes": [5], "depend": ["brief"], "validation": true, "accord": "la structure Hn"},
+    {"id": "data", "titre": "Résultats rangés sous chaque Hn", "role": "contenu-redaction", "etapes": [6], "depend": ["hn"], "validation": true, "accord": "la data sous les Hn"},
+    {"id": "faq", "titre": "FAQ Query", "role": "contenu-redaction", "etapes": [7], "depend": ["data"], "validation": true, "accord": "la FAQ"},
+    {"id": "redaction", "titre": "Rédaction (seo-page-etude-originale), réécriture, anti-IA, slop", "role": "contenu-redaction", "etapes": [8], "depend": ["faq"], "validation": true, "accord": "le texte rédigé"},
+    {"id": "controle", "titre": "Contrôle final : chiffres refaits depuis les scripts, juge-contenu", "role": "contenu-qualite", "etapes": [9], "depend": ["redaction"], "validation": true, "accord": "la version finale contrôlée"}
+  ]
+}

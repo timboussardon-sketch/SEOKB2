@@ -1,5 +1,17 @@
 # Versions
 
+## 2.8.0 — 2026-12-05
+
+Team contenu : la suite de la team stratégie. Dire « team contenu », « la suite après la stratégie », « produis le contenu de [client] » ou « les 100K mots » lance un pilote qui part des livrables validés de `team-strategie` et du dossier stratégie GEO du client, puis conduit les étapes de Tim : existence de la marque (stratégie d'autorité, profils LinkedIn, Medium et plateformes où cherchent les acheteurs), registre de 10 études originales, une stratégie mot-clé par mot-clé business principal de la stratégie, 1 à 5 mots-clés et 10 à 15 questions commerciales sourcées, base publique, page trust pour les IA, page référence sur le mot-clé principal (« ce qui prouve notre expertise »), directories data, études originales, guides généralistes vers 100 000 mots, big FAQ et help doc « passer de X à Y ». Chaque phase livre un plan que tu valides ; chaque page du plan devient un projet en six phases (brief, Hn, data, FAQ, rédaction, contrôle), chaque étude en neuf (protocole, collecte, résultats, puis les six). Les mots ne comptent qu'une fois la page contrôlée : `compteur.py` fait le total face aux 100 000.
+
+Nouveaux skills `team-contenu`, `strategie-autorite`, `geo-research` et `directory-data` (édition élève du skill de directories de Tim : mode LISTE et préparation des données, sans le gabarit de son site). Sept agents `contenu-*` dans `.claude/agents/`. `etat.py` connaît trois nouveaux modèles : `contenu`, `contenu-page`, `contenu-etude`. Au contrôle final validé, `team-strategie` propose désormais la team contenu, sans la lancer.
+
+Ce qui change pour toi : la team ne cherche pas de mots-clés, elle reprend ceux de ta stratégie validée ; sans stratégie, elle te propose `team-strategie` d'abord. Il te faut Node.js pour `slop.mjs`. Un relevé de citations IA ou une collecte d'étude payante attend ton accord sur le coût et un outil que tu connectes. Rien n'est publié : tu mets toi-même en ligne les pages contrôlées.
+
+Inclut la 2.7.1 (`juge-contenu`), non publiée seule : l'agent `contenu-qualite` l'applique à chaque page.
+
+Non vérifié : aucune page ni étude produite par les agents sur un cas réel, rien sous Windows.
+
 ## 2.7.1 — 2026-12-04
 
 `juge-contenu` évalue un article sur sept critères et donne une note sur 10, un verdict argumenté et des corrections localisées. Utilise-le seul sur un article existant ou dans les deux workflows de rédaction. L’équipe l’applique à la version finale après la réécriture française quand elle s’applique et `slop.mjs`. Le vérificateur consigne son évaluation et le pilote vérifie le suivi avant la clôture. La grille complète est accessible dans la base Obsidian depuis la section Équipe rédaction.

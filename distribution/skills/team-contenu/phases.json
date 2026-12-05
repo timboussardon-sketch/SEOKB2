@@ -1,0 +1,191 @@
+{
+  "team": "contenu",
+  "phases": [
+    {
+      "id": "cadrage",
+      "titre": "Reprise des livrables validés de la team stratégie, coffre, données, accès",
+      "role": "pilote",
+      "etapes": [],
+      "depend": [],
+      "validation": true,
+      "accord": "le cadrage (projet team-strategie repris, coffre, données disponibles et manquantes)"
+    },
+    {
+      "id": "strategies-mot-cle",
+      "titre": "strategie-mot-cle lancé sur chaque mot-clé business principal de la stratégie : intentions, questions terrain, preuves",
+      "role": "contenu-mot-cle",
+      "etapes": [
+        1
+      ],
+      "depend": [
+        "cadrage"
+      ],
+      "validation": false,
+      "accord": "porté par chaque mot-clé : trois accords dans son état strategie-mot-cle"
+    },
+    {
+      "id": "marque",
+      "titre": "Existence de la marque : stratégie d'autorité, profils, plateformes",
+      "role": "contenu-autorite",
+      "etapes": [
+        0
+      ],
+      "depend": [
+        "cadrage"
+      ],
+      "validation": true,
+      "accord": "la stratégie d'autorité et ses cinq premières actions"
+    },
+    {
+      "id": "etudes-registre",
+      "titre": "GEO research : 10 études prioritaires, roadmap, protocoles",
+      "role": "contenu-etudes",
+      "etapes": [
+        0.5
+      ],
+      "depend": [
+        "cadrage"
+      ],
+      "validation": true,
+      "accord": "le tableau des 10 études classées, la roadmap et les protocoles des premières études"
+    },
+    {
+      "id": "mots-cles-questions",
+      "titre": "Consolidation : 1 à 5 mots-clés business et 10 à 15 questions commerciales par mot-clé",
+      "role": "pilote",
+      "etapes": [
+        1
+      ],
+      "depend": [
+        "strategies-mot-cle",
+        "marque",
+        "etudes-registre"
+      ],
+      "validation": true,
+      "accord": "les mots-clés retenus et leurs questions, chacun avec sa source"
+    },
+    {
+      "id": "base-publique",
+      "titre": "Base publique : pages stratégiques, FAQ de confiance, preuves",
+      "role": "contenu-base-publique",
+      "etapes": [
+        2
+      ],
+      "depend": [
+        "mots-cles-questions"
+      ],
+      "validation": true,
+      "accord": "l'architecture de la base publique et ses pages à produire"
+    },
+    {
+      "id": "page-trust",
+      "titre": "Page trust pour les IA : plan de la page et preuves réunies",
+      "role": "contenu-base-publique",
+      "etapes": [
+        3
+      ],
+      "depend": [
+        "base-publique",
+        "marque"
+      ],
+      "validation": true,
+      "accord": "le plan de la page trust et la liste des preuves publiables"
+    },
+    {
+      "id": "page-reference",
+      "titre": "Page référence sur le mot-clé principal : plan et preuves d'expertise",
+      "role": "contenu-redaction",
+      "etapes": [
+        4
+      ],
+      "depend": [
+        "page-trust"
+      ],
+      "validation": true,
+      "accord": "le plan de la page référence et les preuves d'expertise qu'elle porte"
+    },
+    {
+      "id": "directories",
+      "titre": "Directories data : candidates notées, sources citables, modèle retenu",
+      "role": "contenu-directories",
+      "etapes": [
+        5
+      ],
+      "depend": [
+        "mots-cles-questions"
+      ],
+      "validation": true,
+      "accord": "les directories retenues, leurs sources et leur ordre"
+    },
+    {
+      "id": "etudes",
+      "titre": "Études originales : une étude à la fois, protocole → collecte → résultats → page",
+      "role": "contenu-etudes",
+      "etapes": [
+        6
+      ],
+      "depend": [
+        "etudes-registre",
+        "mots-cles-questions"
+      ],
+      "validation": true,
+      "accord": "l'ordre de production des études et la première étude lancée"
+    },
+    {
+      "id": "guides",
+      "titre": "Plan des guides généralistes vers 100 000 mots",
+      "role": "contenu-redaction",
+      "etapes": [
+        7
+      ],
+      "depend": [
+        "page-reference"
+      ],
+      "validation": true,
+      "accord": "la liste des guides, la matière de chacun et la répartition des 100 000 mots"
+    },
+    {
+      "id": "faq",
+      "titre": "Big FAQ questions/réponses : questions retenues et regroupement",
+      "role": "contenu-redaction",
+      "etapes": [
+        7.5
+      ],
+      "depend": [
+        "mots-cles-questions",
+        "page-reference"
+      ],
+      "validation": true,
+      "accord": "les questions retenues, leurs sources et les pages qui les portent"
+    },
+    {
+      "id": "help-doc",
+      "titre": "Help doc « comment passer de X à Y » : sujets et matière",
+      "role": "contenu-redaction",
+      "etapes": [
+        8
+      ],
+      "depend": [
+        "mots-cles-questions"
+      ],
+      "validation": true,
+      "accord": "les sujets de help doc retenus et la matière de chacun"
+    },
+    {
+      "id": "bilan",
+      "titre": "Bilan : pages produites, compteur de mots, ce qui attend",
+      "role": "pilote",
+      "etapes": [],
+      "depend": [
+        "page-reference",
+        "directories",
+        "etudes",
+        "guides",
+        "faq",
+        "help-doc"
+      ],
+      "validation": true,
+      "accord": "le bilan de la team et les pages transmises à la publication"
+    }
+  ]
+}

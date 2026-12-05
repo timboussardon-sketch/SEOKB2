@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""État d'un projet de team (mots-clés, audit) : phases, livrables, accords de l'utilisateur.
+"""État d'un projet de team (mots-clés, audit, contenu et ses pages et études) : phases, livrables, accords de l'utilisateur.
 
   etat.py init <team> <dossier> --nom NOM [--site SITE]
   etat.py status <dossier>
@@ -36,6 +36,9 @@ REGISTRE = COFFRE / '.seokb' / 'teams' / 'registre.json'
 TEAMS = {
     'mots-cles': SKILLS / 'team-mots-cles' / 'phases.json',
     'audit': SKILLS / 'team-audit' / 'phases.json',
+    'contenu': SKILLS / 'team-contenu' / 'phases.json',
+    'contenu-page': SKILLS / 'team-contenu' / 'phases-page.json',
+    'contenu-etude': SKILLS / 'team-contenu' / 'phases-etude.json',
 }
 OK = {'valide', 'sans-objet'}
 

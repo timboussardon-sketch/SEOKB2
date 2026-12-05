@@ -235,7 +235,7 @@ def inspect(team, project_id):
         elif running:
             recommendation = 'Attendre les missions en cours : ' + labels(running)
         elif complete:
-            recommendation = 'Stratégie et contrôle final validés. Présenter le dossier ; aucune publication autorisée par cet état.'
+            recommendation = 'Stratégie et contrôle final validés. Présenter le dossier et proposer la team contenu (skill team-contenu), lancée seulement après accord ; aucune publication autorisée par cet état.'
         elif any(p['can_prepare'] for p in planned):
             recommendation = 'Préparer : ' + labels([p for p in planned if p['can_prepare']])
         elif blocked:
