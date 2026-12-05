@@ -1,3 +1,13 @@
+# Vérification SEOKB2 2.8.0 — 5 décembre 2026
+
+- `tests/team-contenu` : 9 tests (skill, sept agents `contenu-*` et skills dépendants installés ; rôles des trois fichiers de phases = agents installés ; modèles `contenu` (14 phases), `contenu-page` (6) et `contenu-etude` (9) chargés par `etat.py` et inscrits au registre ; vague marque, études et stratégies mot-clé prête après le cadrage seulement ; consolidation refusée tant que le registre d'études n'a pas son accord ; page trust bloquée par une correction de la marque, dépendantes « à revoir » ; collecte d'étude refusée avant l'accord sur le protocole ; compteur qui ne compte que les pages contrôlées ; aucun chemin ni outil du poste de l'auteur dans les fichiers ajoutés).
+- Suite complète, avec `jsonschema` : `tests/team` 84, `roadmap-seo` 15, `strategie-mot-cle` 10, `maillage-systeme` 1, `team-contenu` 9, `test_install.py` 8, `test_teams_etat.py` 9, `test_audit.py` 11, `test_sauvegarde.py` 4, `test_verification_maj.py` 7, `test_agents_quotidiens.py` 14 : 172 tests, OK.
+- Coffre neuf installé par l'installateur réel : `doctor.py` indique 2.8.0, 1329 fichiers contrôlés, liste `modified_or_missing` vide ; sept fiches `contenu-*` dans `.claude/agents/`, `team-contenu`, `strategie-autorite`, `geo-research` et `directory-data` dans `.claude/skills/` ; `etat.py init contenu`, `contenu-page`, `contenu-etude`, `status`, `liste` et `compteur.py` passent ; `workflow.py init` de `strategie-mot-cle` ouvre un état dans `wiki/strategie-mot-cle/` ; `slop.mjs` tourne ; le dashboard répond en HTTP.
+- Coffre installé depuis `origin/main` (2.7.0) puis mis à jour par `update.py` depuis cette branche : 34 fichiers changés, sauvegarde faite, aucun conflit, un agent personnel et une note personnelle conservés, `doctor.py` à 2.8.0.
+- Lignes ajoutées relues : aucun chemin du poste de l'auteur hors de la liste de motifs du test de portabilité, aucun lien privé, aucun nom de client.
+
+Non fait : aucune phase ni page menée par les agents sur un cas réel (pas d'appel de modèle), rien sous Windows, la proposition de la team contenu par le pilote de team-strategie n'a pas été observée dans une session.
+
 # Vérification SEOKB2 2.7.0 — 2 décembre 2026
 
 - `python3 tests/test_teams_etat.py` : 9 tests, dont 5 pour la team audit (cinq agents et `phases.json` installés et cohérents, relevé payant refusé tant que l'accord sur le coût n'est pas enregistré, livraison hors ordre refusée, rédaction refusée tant que les analyses par skill ne sont pas livrées, archivage seulement après l'accord sur le rapport).
