@@ -29,11 +29,13 @@ def token(creds=CREDS):
     return json.load(urllib.request.urlopen('https://oauth2.googleapis.com/token', data))['access_token'], c['quota_project_id']
 
 
-def query(site, tok, start, end, dims, filters=None):
+def query(site, tok, start, end, dims, filters=None, *, scope=None):
     rows, offset = [], 0
     while True:
         body = {'startDate': str(start), 'endDate': str(end), 'dimensions': dims, 'rowLimit': 25000,
                 'startRow': offset, 'dataState': 'final'}
+        if scope:
+            body.update(type='web', scope=scope, aggregationType='auto' if 'page' in dims else 'byProperty')
         if filters:
             body['dimensionFilterGroups'] = [{'filters': filters}]
         req = urllib.request.Request(

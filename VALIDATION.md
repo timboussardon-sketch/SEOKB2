@@ -125,3 +125,11 @@ Vérifications locales exécutées avec Python sur macOS :
 - Validation des skills seokb et mise-a-jour avec quick_validate.py.
 
 Limites : le navigateur de contrôle était indisponible, donc aucune validation visuelle n'est attestée. Les tests ont été exécutés sur macOS, pas sur Windows. Les workflows SEO et les intégrations externes ne sont pas tous exécutés par ces tests.
+
+## 11 décembre 2026 — Reporting Search Console
+
+- Huit tests d'installation réussis. Installation neuve puis mise à jour d'un coffre SEOKB2 jetable avec le skill distribué. Le diagnostic confirme 1 368 fichiers gérés sans écart.
+- Collecteur installé exécuté sur une propriété autorisée, données Web définitives au 9 décembre. Les quatre fenêtres 28 et 91 jours concordent avec le relevé de référence sur les clics Web et IA.
+- Rendu Markdown, HTML et PDF généré par les fichiers installés. Quatre courbes Web et une courbe d'impressions IA produites. Les pages du PDF avec les courbes et le volet IA ont été inspectées.
+- Cas d'accès IA indisponible reproduit à partir d'un relevé de test. Le rapport indique l'erreur d'accès, conserve le bilan Web et laisse les métriques IA non mesurées.
+- Rendu testé sur macOS avec Chrome. Les données de la propriété et les identifiants OAuth restent hors de la distribution.

@@ -5,7 +5,7 @@ habituels (Mac, Windows, Linux) ; sinon, donne son chemin dans la variable CHROM
 
     import sys; sys.path.insert(0, '<dossier du skill reporting-client>/template')
     from rapport_pdf import *
-    corps = resume(pages, positions, source_positions, clics_avant, clics_apres, periodes) + sections...
+    corps = points_a_retenir(points) + sections
     rendre(document(client, domaine, titre_periodes, donnees_arretees, sources, date, corps), 'sortie.html', 'sortie.pdf')
 """
 import html, os, shutil, subprocess
@@ -80,6 +80,12 @@ def cover(client, domaine, periodes, donnees_arretees, sources, date):
             f'<div class="cv-foot"><span>{e(date)}</span><span>Sources : {sources}</span></div></section>')
 
 
+def points_a_retenir(points):
+    """Les points à retenir sont des couples (libellé, texte) en texte brut."""
+    items = ''.join(f'<li><strong>{e(label)}.</strong> {e(detail)}</li>' for label, detail in points)
+    return f'<h2>Points à retenir</h2><ul class="points-a-retenir">{items}</ul>'
+
+
 def resume(pages, positions, source_positions, clics_avant, clics_apres, periodes):
     """Encadré d'appui pour le call (consigne de Tim, 26/10/2026) : pages créées, positions des mots-clés
     business, écart de clics entre les deux périodes. Chiffres seulement, identiques aux sections du rapport.
@@ -130,7 +136,8 @@ def document(client, domaine, periodes, donnees_arretees, sources, date, corps, 
 def rendre(doc, html_path, pdf_path):
     """Écrit le HTML puis le PDF (Chrome headless ; --virtual-time-budget laisse charger les polices).
     Contrôler ensuite la couverture : pdftoppm -f 1 -l 1, aucune bande blanche, pas de page vide en 2."""
-    open(html_path, 'w').write(doc)
+    with open(html_path, 'w', encoding='utf-8') as output:
+        output.write(doc)
     subprocess.run([chrome(), '--headless', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=8000',
                     f'--print-to-pdf={os.path.abspath(pdf_path)}', 'file://' + os.path.abspath(html_path)],
                    check=True, capture_output=True)

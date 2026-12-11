@@ -1,14 +1,13 @@
 ---
 name: reporting-client
-description: "Reporting client en 4 blocs : GSC avant/après, stratégie GEO, citations IA, URL publiées. « reporting client », « report mensuel »."
+description: "Reporting client SEO et GEO : Search Console sur 28 jours et trois mois, courbes, IA générative Google, stratégie GEO, citations IA et URL publiées."
 ---
 
 # Reporting client
 
 ## Quand utiliser ce skill
 
-Reporting client d'une prestation SEO/GEO, en quatre blocs enchaînés : (1) Search Console avant /
-après 3 mois sur le site et sur les pages, (2) stratégie GEO relancée sur la base du constat,
+Reporting client d'une prestation SEO/GEO, en quatre blocs enchaînés : (1) Search Console sur 28 jours et trois mois, courbes et analyse de l'IA générative de Google, (2) stratégie GEO relancée sur la base du constat,
 (3) citations IA mesurées par geo-citations, (4) liste des URL publiées avec leur statut réel.
 Chaque chiffre vient de Search Console, d'un relevé daté ou du journal de prestation, jamais
 d'une estimation. Sortie : un rapport markdown et un PDF client (gabarit template/rapport_pdf.py).
@@ -32,7 +31,24 @@ Ce skill orchestre. Il ne remplace ni `strategie-geo` ni `geo-citations` : il le
 3. Fixer la **date pivot** : démarrage de la prestation, ou date de la première mise en ligne mesurable. Sans date écrite dans le journal, la demander à l'utilisateur. Ne pas la deviner.
 4. Les mots « résumé client », « reporting client », « report client » et « report mensuel » lancent les quatre blocs à la suite, dans une seule exécution. Seuls arrêts : le go sur le coût de `geo-citations` (bloc 3), les validations propres à `strategie-geo` (bloc 2) et une donnée qui manque et que seul l'utilisateur a (date pivot, accès GSC).
 
-## Bloc 1 — Search Console, avant / après 3 mois
+## Bloc 1 — Search Console à 28 jours, à trois mois et dans l’IA générative
+
+Le rapport présente toujours les 28 derniers jours définitifs et les 91 derniers jours définitifs, chacun comparé à la fenêtre précédente de même durée. Les deux vues s’arrêtent à la même date. Afficher les points à retenir, les tableaux 28 jours puis trois mois, les courbes quotidiennes de clics, impressions, CTR et position, les pages et requêtes, puis le bloc IA générative Google. Comparer les mêmes dates l’année précédente pour le Web si elles sont disponibles. Indiquer le démarrage de la prestation lorsqu’il se situe dans la fenêtre, et le marquer sur les courbes.
+
+Depuis le coffre, créer le relevé et son rendu avec les scripts installés. Les options `--au`, `--pays` (ISO alpha-3) et `--pivot` sont facultatives. Utiliser `--creds` ou `GSC_CREDENTIALS` pour les identifiants OAuth autorisés de l’utilisateur.
+
+```bash
+python3 .claude/skills/reporting-client/scripts/gsc_reporting.py <propriété> <dossier-des-données> [--au AAAA-MM-JJ] [--pays CHE] [--pivot AAAA-MM-JJ] [--creds identifiants.json]
+python3 .claude/skills/reporting-client/template/rapport_gsc.py <dossier-des-données>/gsc-reporting.json <dossier-du-rapport> [--client NOM] [--pdf]
+```
+
+Le rendu fournit une note Markdown et son dossier `courbes-gsc/`, un HTML local et un PDF en option avec Chrome. Conserver les images à côté de la note Obsidian. Dans le rapport client complet, réutiliser les blocs GSC et ajouter les constats sur les pages et requêtes. La section GSC IA vient avant la révision GEO. L’analyse par moteur du bloc 3 a son propre protocole.
+
+**IA dans Google Search.** Sur les mêmes fenêtres de 28 et 91 jours, mesurer les clics, impressions, CTR et la part du total Web. Reprendre les principales pages et le marché quand les données le permettent. Montrer la courbe d’impressions IA si la série existe. Les Aperçus IA et le Mode IA sont agrégés, avec leurs clics déjà inclus dans le total Web. L’API utilise `type: web` et `scope: generativeAi`. Une demande hors historique (début le 18 mai 2026), une réponse sans ligne ou une erreur d’accès doivent être signalées sans créer de valeurs. Si l’API manque, utiliser les exports datés des rapports Search Console Web et IA avec les mêmes fenêtres. [Rapport IA de Google](https://support.google.com/webmasters/answer/16984139) · [Référence de l’API](https://developers.google.com/webmaster-tools/v1/searchanalytics/query)
+
+### Analyse du démarrage de la prestation et des pages publiées
+
+Pour compléter les fenêtres de référence avec un avant/après de la prestation ou d’une publication, garder le script historique.
 
 ```
 python3 <dossier du skill reporting-client>/scripts/gsc_avant_apres.py <propriété> <dossier> --pivot YYYY-MM-DD [--urls urls.json] [--creds identifiants.json]
@@ -96,21 +112,22 @@ Tableau : URL, titre ou intention, date de mise en ligne, statut HTTP relevé au
 
 Fichier : `wiki/reporting-client/YYYY-MM-DD-<client>.md` dans le coffre, frontmatter standard (`type: audit`, tags `reporting`, `<client>`), wikilinks vers la stratégie GEO, le journal de prestation et les relevés. Données brutes à côté : `raw/data/reporting-<client>/` (JSON GSC, relevé geo-citations). Pour un client avec son propre coffre, copier aussi le reporting dans ce coffre et mettre à jour son tableau de bord.
 
-PDF client : gabarit `template/rapport_pdf.py`. Il donne la couverture outremer grainée avec ta marque et ton logo (`MARQUE`, `LOGO_SVG`, à remplacer en tête du fichier ; `cover`), l'encadré « Résumé » en page 2 (`resume`), les tableaux à écarts ▲ vert / ▼ rouge (`table`, `delta`, `LEG` ; position : plus bas = vert) et le rendu par Chrome headless (`rendre`). Usage :
+PDF client : gabarit `template/rapport_pdf.py`. Il donne la couverture outremer grainée avec la marque et le logo (`MARQUE`, `LOGO_SVG`), les « Points à retenir » en page 2, les tableaux d’écarts (`table`, `delta`, `LEG`) et le rendu Chrome (`rendre`). Usage :
 
 ```python
 import sys; sys.path.insert(0, '<dossier du skill reporting-client>/template')
-from rapport_pdf import *
-corps = resume(pages, positions, source_positions, clics_avant, clics_apres, periodes)
-corps += '<h2 class="brk">Search Console, avant / après 3 mois</h2>' + table([...], [...]) + LEG  # puis blocs 2, 3, 4, limites
-rendre(document(client, domaine, titre_periodes, donnees_arretees, sources, date, corps), 'reporting.html', 'reporting.pdf')
+from rapport_pdf import document, points_a_retenir, rendre
+from rapport_gsc import STYLE_GSC, blocs_gsc
+points, html_gsc, note_gsc = blocs_gsc(releve_gsc, dossier_courbes)
+corps = points_a_retenir(points_valides) + html_gsc + sections_geo_et_publications
+rendre(document(client, domaine, titre_periodes, donnees_arretees, sources, date, corps, STYLE_GSC), 'reporting.html', 'reporting.pdf')
 ```
 
 Contrôler ensuite la couverture : aucune bande blanche, pas de page vide en 2.
 
-Le Résumé sert d'appui pendant le call de reporting. Il contient exactement : nombre de pages créées (en ligne / pas en ligne, relevé HTTP daté), positions des mots-clés business (tableau, avec la source et la date des positions), écart de clics Search Console entre les deux périodes comparées. Chiffres seulement, identiques à ceux des sections.
+Le résumé s’intitule **« Points à retenir »**. Présenter en quelques puces les résultats qui comptent, leur interprétation, puis les décisions ou limites à signaler. Garder les tableaux détaillés dans les sections d’analyse. Reprendre les mêmes chiffres dans la note, le HTML local et le PDF.
 
-Structure, dans cet ordre : couverture, résumé, bloc 1, bloc 2, bloc 3, bloc 4, limites. Un bloc sans matière s'écrit `[MATIÈRE MANQUANTE]` avec ce qu'il faut aller chercher. Pas de conclusion qui répète la synthèse.
+Le PDF présente la couverture, les points à retenir, les blocs 1 à 4 et les limites. Un bloc sans matière s'écrit `[MATIÈRE MANQUANTE]` avec ce qu'il faut aller chercher.
 
 Tracer ensuite dans le journal de prestation du client et dans `wiki/log.md` (`## [YYYY-MM-DD] reporting | <client>`).
 
