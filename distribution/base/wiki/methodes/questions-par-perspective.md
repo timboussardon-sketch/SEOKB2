@@ -69,7 +69,7 @@ Pour la revue de presse quotidienne et les posts LinkedIn : trois perspectives a
 
 ## Skills branchés
 
-`seo-brief-contenu`, `seo-workflow-article` (et donc `article-engine-pipeline`), `revue-presse-quotidienne`, `linkedin-post-tim`, `strategie-geo`, `audit-pre-call`, `propale-organikk`, `seo-peurs-objections`, `hypotheses-validation`.
+`seo-brief-contenu`, `seo-workflow-article` (et donc `team-redaction`), `revue-presse-quotidienne`, `linkedin-post-tim`, `strategie-geo`, `audit-pre-call`, `propale-organikk`, `seo-peurs-objections`, `hypotheses-validation`.
 
 Pas branchés : maillage, cannibalisation, quick-win, indexation, Core Web Vitals, hygiène du vault. Ces skills partent de la data, pas d'un angle.
 

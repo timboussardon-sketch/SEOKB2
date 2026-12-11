@@ -1034,7 +1034,7 @@ Critère : un expert dirait *« tiens, je n'avais pas vu ça comme ça »*.
 
 5 à 7 questions FAQ = 5 à 7 vecteurs sémantiques distincts (chaque question active un vecteur unique, zéro chevauchement).
 
-**Règles strictes** (héritées de `article-engine-pipeline` Phase 3) :
+**Règles strictes** (héritées de `team-redaction` Phase 3) :
 - Chaque question répond à une **micro-intention latente non couverte par le corps**
 - Réponse courte, actionnable, citable isolément ([[answer-first-pattern]], AI Overview ready)
 - Verrouillage B2B/B2C selon le profil utilisateur Phase 1
@@ -1214,7 +1214,7 @@ La carte produite alimente la rédaction. Le rédacteur (humain ou skill éditor
 - Spécifie les visuels à produire (Phase 6)
 - Place les questions FAQ (Phase 10) en fin de page
 
-Ces décisions relèvent d'un engine éditorial distinct (`seo-brief-contenu` puis `article-engine-pipeline`), ou d'une rédaction manuelle.
+Ces décisions relèvent d'un engine éditorial distinct (`seo-brief-contenu` puis `team-redaction`), ou d'une rédaction manuelle.
 
 ---
 

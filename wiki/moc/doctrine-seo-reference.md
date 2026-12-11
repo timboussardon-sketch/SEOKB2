@@ -33,7 +33,7 @@ Consigne de Tim du 21 octobre 2026 : « TOUJOURS RESPECTER, TOUJOURS : brief, st
 
 Une phase par réponse, puis arrêt. Le silence ne vaut pas validation ; une correction relance la même phase.
 
-Application : AGENTS.md §12, skills `seo-workflow-article` et `article-engine-pipeline`.
+Application : AGENTS.md §12, skills `seo-workflow-article` et `team-redaction`.
 
 ## Les fichiers de référence
 

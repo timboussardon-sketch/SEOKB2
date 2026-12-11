@@ -181,7 +181,7 @@ L'approche éthique est la seule qui sort du lot durablement. On ne fait pas du 
 
 | Catégorie | Skills |
 |---|---|
-| Rédaction | `seo-workflow-article` · `article-engine-pipeline` · `organikk-blog-article` |
+| Rédaction | `seo-workflow-article` · `team-redaction` · `organikk-blog-article` |
 | Analyse GSC | `seo-quick-win` · `seo-cannibalisation` · `maillage-interne-gsc` |
 | Architecture | `seo-cluster-aeo` · `seo-brief-contenu` · `maillage-systeme` |
 | Sémantique | `seo-entites-vectorielles` · `seo-peurs-objections` |

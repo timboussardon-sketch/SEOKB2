@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pages d'un projet team contenu : phase en cours, mots, total contrôlé face à l'objectif.
+"""Pages d'un projet Team Stratégie Contenu : phase en cours, mots, total contrôlé face à l'objectif.
 
   compteur.py <dossier du projet> [--objectif 100000]
 

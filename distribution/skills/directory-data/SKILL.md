@@ -10,7 +10,7 @@ description: >-
   sur le pattern technique du site s'il existe. Édition élève du skill de directories de Tim.
   Déclencheurs : « directory data », « trouve des idées de directory », « note ces
   directories », « quelle directory créer », « construis la directory sur [sujet] ». Étape 5
-  de la team contenu (agent contenu-directories).
+  de la Team Stratégie Contenu (agent contenu-directories).
 ---
 
 # Directory data : trouver, noter et préparer les directories d'un site
@@ -30,7 +30,7 @@ L'audience visée est l'acheteur du site. La page prouve l'expertise de l'entit�
 
 ### Pipeline
 
-1. **Cadrer l'axe** : les offres et les questions des acheteurs (dans la team contenu : `01-mots-cles-questions.md` et le registre d'études).
+1. **Cadrer l'axe** : les offres et les questions des acheteurs (dans la Team Stratégie Contenu : `01-mots-cles-questions.md` et le registre d'études).
 2. **Générer largement** : 10 à 20 idées candidates, sans autocensure.
 3. **Passer les 5 filtres durs** : une idée ne survit que si elle coche les cinq.
 4. **Noter les survivantes sur /10.**

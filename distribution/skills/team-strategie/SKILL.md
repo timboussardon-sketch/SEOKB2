@@ -95,11 +95,11 @@ Chaque retour doit respecter son contrat métier dans `contracts.py` : un Markdo
 
 Le parcours complet se termine seulement lorsque le contrôle final est validé avec un verdict conforme et que les dépendances restent valides. Une roadmap seule ou un fichier présent n'est pas une stratégie terminée. « C'est quoi la suite ? » montre les propositions en attente, les blocages précis ou les prochaines tâches autorisées.
 
-## Enchaînement : team contenu
+## Enchaînement : Team Stratégie Contenu
 
 Règle de Tim du 05/12/2026 : « après il faut enchaîner sur team stratégie contenu basé sur la team mais aussi la strat ».
 
-Le contrôle final validé avec un verdict conforme, la suite est `team-contenu` (`.claude/skills/team-contenu/SKILL.md`). Le pilote la propose dans la même remise ; il ne la lance qu'après l'accord de l'utilisateur. « C'est quoi la suite ? » sur un projet terminé répond par cette proposition.
+Le contrôle final validé avec un verdict conforme, la suite est `team-strategie-contenu` (`.claude/skills/team-strategie-contenu/SKILL.md`). Le pilote la propose dans la même remise ; il ne la lance qu'après l'accord de l'utilisateur. « C'est quoi la suite ? » sur un projet terminé répond par cette proposition.
 
 La transmission porte deux entrées, toujours ensemble :
 

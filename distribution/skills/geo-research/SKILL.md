@@ -1,6 +1,6 @@
 ---
 name: geo-research
-description: Développer l'autorité d'un site et son potentiel de citation dans les IA en produisant des études originales et des données propriétaires. Version générique de Tim du 2026-12-05. Étapes 0.5 et 6 de la team contenu. Déclencheurs : "geo-research", "lance l'étude", "étude suivante", "registre des études", "données propriétaires", "études originales pour [client]". La page elle-même se rédige ensuite avec `seo-page-etude-originale` et le workflow brief → Hn → data → FAQ → rédaction.
+description: Développer l'autorité d'un site et son potentiel de citation dans les IA en produisant des études originales et des données propriétaires. Version générique de Tim du 2026-12-05. Étapes 0.5 et 6 de la Team Stratégie Contenu. Déclencheurs : "geo-research", "lance l'étude", "étude suivante", "registre des études", "données propriétaires", "études originales pour [client]". La page elle-même se rédige ensuite avec `seo-page-etude-originale` et le workflow brief → Hn → data → FAQ → rédaction.
 ---
 
 # OBJECTIF
@@ -181,7 +181,7 @@ Devenir le site qui produit les informations que les autres ont besoin de citer.
 
 Tout ce qui précède est le texte de Tim. Ce qui suit dit où il s'exécute dans le coffre.
 
-- **Dans la team contenu** (`.claude/skills/team-contenu/`) : l'agent `contenu-etudes` applique les sections 1 et 2 et le protocole (section 4) des trois premières études à l'étape 0.5, puis les sections 3 à 9 étude par étude à l'étape 6. Dossier : `wiki/contenu/team-<slug>/etudes/` du coffre.
+- **Dans la Team Stratégie Contenu** (`.claude/skills/team-strategie-contenu/`) : l'agent `contenu-etudes` applique les sections 1 et 2 et le protocole (section 4) des trois premières études à l'étape 0.5, puis les sections 3 à 9 étude par étude à l'étape 6. Dossier : `wiki/contenu/team-<slug>/etudes/` du coffre.
 - **Phases validées par l'utilisateur, par étude** : protocole → collecte → résultats → page (brief → Hn → data → FAQ → rédaction, skill `seo-page-etude-originale`, puis `seo-faq-query`, `redaction-anti-ia`, `slop.mjs`). Une phase par réponse, accord explicite avant la suivante. Suivi : `python -X utf8 .seokb/runtime/teams/etat.py init contenu-etude <dossier>`.
 - **Dossier par étude** : `protocole.md`, `data/brut/` (jamais réécrit), `data/nettoye/`, `scripts/`, `resultats.md`.
 - **Sources interdites** (règle de Tim du 24/11/2026) : aucun site qui refuse la collecte (403, 402, anti-robot, `robots.txt`, conditions d'utilisation), aucun contournement (archive, cache, lecteur intermédiaire). Aucun contenu, chiffre ou étude d'un concurrent du client, même repris par la presse.

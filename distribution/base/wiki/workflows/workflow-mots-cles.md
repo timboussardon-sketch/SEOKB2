@@ -25,14 +25,14 @@ seo-clustering-mots-cles   → la liste → clusters exploitables (1 cluster = 1
         ↓
 seo-mots-cles-decisionnels → les clusters → les requêtes qui convertissent vraiment
         ↓
-article-engine-pipeline (S2) / seo-brief-contenu / seo-cluster-aeo
+team-redaction (S2) / seo-brief-contenu / seo-cluster-aeo
 ```
 
 Une brique nourrit la suivante. La recherche sort la matière, le clustering la découpe en pages, le décisionnel isole ce qui rapporte. Chaque brique sort aussi un doc final d'une page avec un score. La sortie repart dans le moteur de rédaction de la S2.
 
 ## Doc final résumé + score
 
-Chaque skill sort, en plus de son tableau, un doc final d'une page avec un score (section « Output obligatoire » de chaque skill ci-dessous). Le dernier de la chaîne, `seo-mots-cles-decisionnels`, sort le doc qui entre dans `article-engine-pipeline`. Sans ce doc, le workflow n'est pas terminé.
+Chaque skill sort, en plus de son tableau, un doc final d'une page avec un score (section « Output obligatoire » de chaque skill ci-dessous). Le dernier de la chaîne, `seo-mots-cles-decisionnels`, sort le doc qui entre dans `team-redaction`. Sans ce doc, le workflow n'est pas terminé.
 
 ## Pourquoi « additionnels » et pas dans le workflow audit
 
@@ -398,4 +398,4 @@ Output dans `wiki/keywords/decisionnels-YYYY-MM-DD-slug.md` selon hook §7 AGENT
 - **Positionnement S3 = additionnels, pas prérequis.** Le J1-J4 n'en a pas besoin. Ils servent la démo J5 « mots-clés anti-ChatGPT » (= geste exact de `seo-mots-cles-decisionnels`) et l'horizon « Mois 2-3 » du plan d'audit. Message week-end : les présenter en **bonus**, « installe si tu veux suivre la démo en live », pour ne pas alourdir un week-end déjà chargé en installs (`indexation-check`, re-bundles).
 - **Ne pas confondre avec `seo-cluster-aeo`** (pack #... S1) : cluster-aeo part d'UN pilier pour bâtir une architecture, `seo-clustering-mots-cles` part d'une LISTE BRUTE de N mots-clés et la découpe en pages. À marteler si quelqu'un demande au call.
 - **Limite à annoncer honnêtement** : `seo-clustering-mots-cles` cluster par SERP overlap si la donnée est là, sinon proxy intention + sémantique → sortie « hypothèse à valider ». Claude ne scrape pas les SERP. Si un participant veut du clustering fiable, outil type Keyword Insights.
-- **Boucle S2 ↔ S3** : la sortie de ces 3 skills repart dans `article-engine-pipeline` de la S2. C'est le carburant de l'horizon « Mois 2-3 ». Cohérent avec la note §167 du séquençage (l'audit recharge le moteur de contenu).
+- **Boucle S2 ↔ S3** : la sortie de ces 3 skills repart dans `team-redaction` de la S2. C'est le carburant de l'horizon « Mois 2-3 ». Cohérent avec la note §167 du séquençage (l'audit recharge le moteur de contenu).

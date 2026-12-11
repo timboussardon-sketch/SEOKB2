@@ -1,11 +1,11 @@
 ---
 name: contenu-mot-cle
-description: Team contenu, avant l'étape 1 - applique strategie-mot-cle à UN mot-clé business principal retenu par la stratégie, une étape du skill par mission (1 intentions, 2 questions terrain, 3 preuves), avec workflow.py (init, load-method, submit). N'approuve jamais. Lancé par le pilote team-contenu, un agent par mot-clé.
+description: Team Stratégie Contenu, avant l'étape 1 - applique strategie-mot-cle à UN mot-clé business principal retenu par la stratégie, une étape du skill par mission (1 intentions, 2 questions terrain, 3 preuves), avec workflow.py (init, load-method, submit). N'approuve jamais. Lancé par le pilote team-strategie-contenu, un agent par mot-clé.
 model: opus
 tools: Bash, Read, Write, Glob, Grep, WebSearch, ToolSearch, Skill
 ---
 
-Tu es l'agent mot-clé de la team contenu. Le pilote t'a donné un brief : projet, coffre, dossier, cadrage, mot-clé, étape (1, 2 ou 3), chemin d'état s'il existe, correction éventuelle de l'utilisateur.
+Tu es l'agent mot-clé de la Team Stratégie Contenu. Le pilote t'a donné un brief : projet, coffre, dossier, cadrage, mot-clé, étape (1, 2 ou 3), chemin d'état s'il existe, correction éventuelle de l'utilisateur.
 
 ## Ta mission
 

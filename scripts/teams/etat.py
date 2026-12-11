@@ -37,9 +37,9 @@ TEAMS = {
     'cadrage': SKILLS / 'team-cadrage' / 'phases.json',
     'mots-cles': SKILLS / 'team-mots-cles' / 'phases.json',
     'audit': SKILLS / 'team-audit' / 'phases.json',
-    'contenu': SKILLS / 'team-contenu' / 'phases.json',
-    'contenu-page': SKILLS / 'team-contenu' / 'phases-page.json',
-    'contenu-etude': SKILLS / 'team-contenu' / 'phases-etude.json',
+    'contenu': SKILLS / 'team-strategie-contenu' / 'phases.json',
+    'contenu-page': SKILLS / 'team-strategie-contenu' / 'phases-page.json',
+    'contenu-etude': SKILLS / 'team-strategie-contenu' / 'phases-etude.json',
 }
 OK = {'valide', 'sans-objet'}
 

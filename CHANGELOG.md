@@ -1,5 +1,11 @@
 # Versions
 
+## 2.9.1 — 2026-12-11
+
+La Team Rédaction se lance avec `/team-redaction`. Ce nom remplace `article-engine-pipeline`. Chaque article suit les cinq phases validées : brief, structure Hn, données sous les Hn, FAQ et rédaction, avec contrôle final.
+
+La Team Contenu devient la Team Stratégie Contenu et se lance avec `/team-strategie-contenu`. Elle reprend la stratégie validée et les dossiers de contenu déjà engagés.
+
 ## 2.9.0 — 2026-12-11
 
 Team Cadrage Projet prépare un accompagnement SEO/GEO à partir du coffre Obsidian, des appels, du pré-audit public, de la base commerciale et de Search Console. Le pilote présente l’inventaire et demande les documents avant d’exécuter ou de reprendre le pré-audit. Il coordonne quatre sous-agents. Le suivi commun enregistre les trois accords explicites sur le contexte, l'état initial et le dossier transmis à Team Stratégie.

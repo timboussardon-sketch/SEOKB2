@@ -1,9 +1,9 @@
 ---
-name: article-engine-pipeline
-description: "Article SEO complet depuis un brief en Hn : RRF, FAQ, rédaction 8 étapes, fact-check. « rédige un article », « j'ai un brief prêt »."
+name: team-redaction
+description: "Team Rédaction : brief, structure Hn, données dans les Hn, FAQ, rédaction et contrôle final. « team rédaction », « équipe rédaction », « rédige un article »."
 ---
 
-# Article Engine Pipeline — Rédaction SEO complète en 5 phases
+# Team Rédaction — Rédaction SEO complète en 5 phases
 
 ## Workflow obligatoire pour toute rédaction et correction (règle du 2026-11-06)
 
@@ -17,7 +17,7 @@ Avant toute intervention sur le texte, lire `.claude/skills/seo-workflow-article
 
 Pipeline complet de rédaction d'article SEO en 5 phases automatisées. L'utilisateur fournit un brief structuré par Hn (avec mots-clés, idées, data par section), et le skill enchaîne : décodage sémantique RRF de la requête → génération FAQ stratégique FM → workflow rédaction 8 étapes (Surprise Gap, Ancrage, Données, Inversions, Architecture, Rédaction, FAQ, Compilation) → checklist de fact-check pour vérification manuelle.
 
-TOUJOURS utiliser ce skill quand l'utilisateur mentionne : "rédige un article", "lance le pipeline de rédaction", "article engine", "article complet", "j'ai un brief prêt", "voilà mes Hn", "lance la rédaction à partir de mon brief", "rédaction SEO complète", "pipeline article", "workflow rédaction complet", "article de A à Z", ou quand il fournit une structure Hn avec des idées/data et veut un article complet. Utiliser aussi quand l'utilisateur dit "améliore cet article avec le workflow" ou "passe cet article dans le pipeline".
+TOUJOURS utiliser ce skill quand l'utilisateur mentionne : "team rédaction", "équipe rédaction", "rédige un article", "lance le pipeline de rédaction", "article engine", "article complet", "j'ai un brief prêt", "voilà mes Hn", "lance la rédaction à partir de mon brief", "rédaction SEO complète", "pipeline article", "workflow rédaction complet", "article de A à Z", ou quand il fournit une structure Hn avec des idées/data et veut un article complet. Utiliser aussi quand l'utilisateur dit "améliore cet article avec le workflow" ou "passe cet article dans le pipeline".
 
 ## Process en 5 phases validées (règle du 2026-10-21) — prime sur tout le reste
 

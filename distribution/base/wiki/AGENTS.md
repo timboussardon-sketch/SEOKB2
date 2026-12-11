@@ -478,15 +478,15 @@ Pas d'invocation du workflow si :
 
 Dans ces cas, appliquer §11 seule.
 
-### Articulation avec `article-engine-pipeline`
+### Articulation avec `team-redaction`
 
-`article-engine-pipeline` (skill séparé) = pipeline complet 5 phases qui invoque `seo-workflow-article` en phase 4. Si Tim demande un article complet "bout en bout" (avec décodage RRF + FAQ stratégique + factcheck), utiliser `article-engine-pipeline`. Si Tim demande juste l'article (sans le RRF en amont ou le factcheck en aval), utiliser `seo-workflow-article` seul.
+`team-redaction` (skill séparé) = pipeline complet 5 phases qui invoque `seo-workflow-article` en phase 4. Si Tim demande un article complet "bout en bout" (avec décodage RRF + FAQ stratégique + factcheck), utiliser `team-redaction`. Si Tim demande juste l'article (sans le RRF en amont ou le factcheck en aval), utiliser `seo-workflow-article` seul.
 
 ### Workflow obligatoire
 
 1. Détecter le déclencheur dans la demande de Tim
 2. Confirmer mentalement : article ou format court ? Workflow oui/non ?
-3. Si workflow oui → invoquer `seo-workflow-article` (ou `article-engine-pipeline` si scope plus large)
+3. Si workflow oui → invoquer `seo-workflow-article` (ou `team-redaction` si scope plus large)
 4. Suivre les 8 étapes sans en sauter
 5. Auto-vérifier §11 à chaque étape de rédaction
 6. Livrer

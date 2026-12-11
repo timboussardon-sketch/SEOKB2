@@ -38,7 +38,7 @@ Sous-dossiers `raw/` actifs : `agents`, `articles`, `assets`, `cas-clients`, `da
 **Skills user-globaux** (`~/.claude/skills/`, 15) — tous SEO :
 - Recherche & analyse : `kb-semantic-search`, `seo-cannibalisation`, `seo-quick-win`, `maillage-interne-gsc`, `maillage-systeme`
 - Stratégie : `seo-cluster-aeo`, `seo-programmatique-pseo`, `seo-product-led-seo`, `seo-entites-vectorielles`, `seo-peurs-objections`
-- Production : `seo-brief-contenu`, `seo-workflow-article`, `article-engine-pipeline`
+- Production : `seo-brief-contenu`, `seo-workflow-article`, `team-redaction`
 - Site Organikk : `organikk-site`, `organikk-blog-article`
 
 **Skills projet** (`.claude/skills/`, 3) — tous automatisés via GH Actions :

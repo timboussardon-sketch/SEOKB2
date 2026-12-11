@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Team contenu : installation (skill, sept agents, skills dépendants), phases projet/page/étude
+"""Team Stratégie Contenu : installation (skill, sept agents, skills dépendants), phases projet/page/étude
 chargées par etat.py, ordre et accords, compteur de mots, portabilité des fichiers ajoutés."""
 import json, subprocess, sys, tempfile, unittest
 from pathlib import Path
@@ -27,7 +27,7 @@ class Installe(unittest.TestCase):
         cls.coffre = Path(cls.tmp.name) / 'coffre'
         lance(RACINE / 'scripts' / 'install.py', '--target', cls.coffre)
         cls.etat = cls.coffre / '.seokb' / 'runtime' / 'teams' / 'etat.py'
-        cls.skill = cls.coffre / '.claude' / 'skills' / 'team-contenu'
+        cls.skill = cls.coffre / '.claude' / 'skills' / 'team-strategie-contenu'
 
     @classmethod
     def tearDownClass(cls):
@@ -126,12 +126,12 @@ class Installe(unittest.TestCase):
 
 
 class Portabilite(unittest.TestCase):
-    """Aucun chemin ni outil du poste de l’auteur dans ce que la team contenu installe."""
+    """Aucun chemin ni outil du poste de l’auteur dans ce que la Team Stratégie Contenu installe."""
     MOTIFS = ('/Users/', '~/Code', '~/.claude', 'seo-kb', 'organikk-next', '$HOME', 'launchd',
               'verificateur-livrable', 'ton-de-voix-tim', 'team-site', 'preuves-feedback', '_teams/etat.py')
 
     def test_aucun_motif_du_poste(self):
-        dossiers = [RACINE / 'distribution/skills' / n for n in ('team-contenu', 'strategie-autorite', 'geo-research', 'directory-data')]
+        dossiers = [RACINE / 'distribution/skills' / n for n in ('team-strategie-contenu', 'strategie-autorite', 'geo-research', 'directory-data')]
         fichiers = [f for d in dossiers for f in d.rglob('*') if f.is_file()]
         fichiers += [RACINE / 'distribution/agents' / f'{a}.md' for a in AGENTS]
         fautes = []

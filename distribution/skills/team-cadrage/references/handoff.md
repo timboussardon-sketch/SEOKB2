@@ -1,6 +1,6 @@
 # Contrats anti-chevauchement — SEOKB2
 
-Fondement : documentations Team Stratégie et Team Contenu du 7 décembre 2026 et documentation antérieure de Team Audit/Mots-clés. Ce contrat est une proposition d'interface, non une modification du runtime ou des skills existants. Leurs pilotes conservent leurs propres validations. Vérifier les noms, schémas et chemins réels avant raccordement.
+Fondement : documentations Team Stratégie et Team Stratégie Contenu du 7 décembre 2026 et documentation antérieure de Team Audit/Mots-clés. Ce contrat est une proposition d'interface, non une modification du runtime ou des skills existants. Leurs pilotes conservent leurs propres validations. Vérifier les noms, schémas et chemins réels avant raccordement.
 
 | Équipe | Possède | Reçoit du cadrage | Ne pas dupliquer |
 |---|---|---|---|
@@ -14,9 +14,9 @@ Fondement : documentations Team Stratégie et Team Contenu du 7 décembre 2026 e
 
 ## Précisions sur les interfaces
 
-- Dans la documentation du 7 décembre, la Team Stratégie sélectionne 5–10 mots-clés business après validation de la stratégie (moins si nécessaire). La Team Contenu arrête 1–5 mots-clés pour son périmètre et 10–15 questions par mot-clé. La doctrine historique mentionne également 3–5 mots-clés. Ne pas modifier ces quotas : distinguer les 3–5 angles candidats du cadrage des mots-clés et sous-ensembles retenus en aval. En cas de conflit réel entre versions, le pilote demande un arbitrage humain.
+- Dans la documentation du 7 décembre, la Team Stratégie sélectionne 5–10 mots-clés business après validation de la stratégie (moins si nécessaire). La Team Stratégie Contenu arrête 1–5 mots-clés pour son périmètre et 10–15 questions par mot-clé. La doctrine historique mentionne également 3–5 mots-clés. Ne pas modifier ces quotas : distinguer les 3–5 angles candidats du cadrage des mots-clés et sous-ensembles retenus en aval. En cas de conflit réel entre versions, le pilote demande un arbitrage humain.
 - La Team Stratégie a déjà une phase de cadrage et un diagnostic commercial dans le go-to-market. Réutiliser les livrables versionnés ; elle vérifie la cohérence et décide. Si une nouvelle source change le contexte, faire réviser le fait canonique au lieu d'écrire une nouvelle vérité. Ne pas supprimer les étapes ou contourner leurs GO existants.
-- La Team Contenu possède déjà une phase de stratégie par mot-clé : les documents validés sont réutilisés, pas refaits. Sa stratégie d'autorité et son registre d'études restent dans son périmètre. Ne pas les produire ici.
+- La Team Stratégie Contenu possède déjà une phase de stratégie par mot-clé : les documents validés sont réutilisés, pas refaits. Sa stratégie d'autorité et son registre d'études restent dans son périmètre. Ne pas les produire ici.
 - Ne pas imposer un enchaînement Audit → Mots-clés → Stratégie si le runner réel les orchestre autrement. Le destinataire logique principal est le pilote Stratégie ; les compétences Audit/Mots-clés sont réutilisées selon mandat et dépendances, sans deuxième exécution inutile.
 - Toute décision aval qui contredit une offre validée, une exclusion ou une preuve déclenche un écart explicite. Le consultant arbitre ; aucune équipe n'écrase silencieusement la donnée.
 

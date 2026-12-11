@@ -125,7 +125,7 @@ Surprise Score Sémantique = pondération de 4 composantes :
 
 12 tableaux livrables + matrice de couverture mappée sur la Triade SERP + Surprise Score Sémantique 0-100 + verdict global + liste patches KB.
 
-Format markdown structuré, prêt à alimenter `seo-brief-contenu` (structure Hn) ou `article-engine-pipeline` (rédaction complète).
+Format markdown structuré, prêt à alimenter `seo-brief-contenu` (structure Hn) ou `team-redaction` (rédaction complète).
 
 ```
 PRÉPARATION SÉMANTIQUE — Requête : "[...]"
@@ -163,7 +163,7 @@ Annexe sous-niches (si WARN) : [...]
 
 **En aval, selon objectif** :
 - `seo-brief-contenu` → structure Hn complète à partir de la carte
-- `article-engine-pipeline` → rédaction complète à partir de la carte (passe par seo-workflow-article)
+- `team-redaction` → rédaction complète à partir de la carte (passe par seo-workflow-article)
 - `seo-product-led-seo` → si Action Engine flag déclenché (intention Do)
 - `seo-donnees-structurees` → implémentation JSON-LD à partir de la Phase 10
 - `seo-geo-audit` → en aval d'une rédaction, audit qualité 7 scores (complémentaire à Mode Audit qui mesure la couverture)

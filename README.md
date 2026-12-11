@@ -10,7 +10,7 @@ Les skills distribués reprennent le pack élèves Organikk 1.5.6 avec des chemi
 
 La Team Cadrage Projet (`team-cadrage`) part du coffre Obsidian. Le pilote présente l’inventaire, demande les pièces manquantes et exécute ou reprend `seo-pre-audit`. Les quatre sous-agents couvrent la connaissance commerciale, les entretiens, Search Console et les angles candidats. Le suivi commun `.seokb/runtime/teams/etat.py` enregistre les accords explicites sur le contexte, l'état initial et le dossier.
 
-La team stratégie (skill `team-strategie`, code dans `.seokb/runtime/team/`) pilote une stratégie SEO/GEO complète phase par phase : cadrage commercial, stratégie, sélection de 5 à 10 mots-clés business, un agent par mot-clé, roadmap. Elle lance chaque spécialiste avec Claude Code ou Codex déjà installé sur le poste de l'élève et exige l'accord explicite de l'élève entre les phases. Mode d'emploi : `.seokb/base/wiki/agents/team-strategie-mode-emploi.md`. Au contrôle final validé, elle propose la team contenu (skill `team-contenu`, sept agents dans `.claude/agents/`) : marque, études originales, base publique, page trust, page référence, directories, guides vers 100 000 mots, big FAQ et help doc, chaque page en six phases validées.
+La team stratégie (skill `team-strategie`, code dans `.seokb/runtime/team/`) pilote une stratégie SEO/GEO complète phase par phase : cadrage commercial, stratégie, sélection de 5 à 10 mots-clés business, un agent par mot-clé, roadmap. Elle lance chaque spécialiste avec Claude Code ou Codex déjà installé sur le poste de l'élève et exige l'accord explicite de l'élève entre les phases. Mode d'emploi : `.seokb/base/wiki/agents/team-strategie-mode-emploi.md`. Au contrôle final validé, elle propose la Team Stratégie Contenu (skill `team-strategie-contenu`, sept agents dans `.claude/agents/`) : marque, études originales, base publique, page trust, page référence, directories, guides vers 100 000 mots, big FAQ et help doc, chaque page en six phases validées.
 
 Python 3.10 ou supérieur et Git sont nécessaires. Aucune bibliothèque Python supplémentaire pour l'installation, le diagnostic et le dashboard. Certains workflows métier requièrent des outils, accès API, dépendances Python/Node ou données externes : leur disponibilité doit être vérifiée au lancement de la mission. Voir [CAPACITES.md](CAPACITES.md).
 
@@ -26,6 +26,8 @@ python3 .seokb/runtime/dashboard.py --port 0
 ```
 
 Ouvrir l'adresse localhost imprimée par le serveur. Les sections donnent accès au catalogue, au journal, aux sources, à la recherche, à la production et à la base commune. Relancer la session de l'agent après l'installation pour charger les skills.
+
+La Team Rédaction (`/team-redaction`) produit un article à la fois. Elle fait valider le brief, la structure Hn, les données sous les Hn, la FAQ et la rédaction, puis vérifie la version finale.
 
 ## Prochaines mises à jour
 

@@ -1,6 +1,6 @@
 ---
 name: strategie-autorite
-description: Construit une stratégie d'autorité SEO et GEO adaptée à une entreprise, une marque, un produit ou un expert. Audite son existence numérique, ses preuves d'expertise, ses mentions, ses liens et ses sources de citation dans les moteurs de recherche et les IA. Identifie les ressources à créer, les plateformes, les prescripteurs et les opportunités éditoriales vérifiées, puis produit une roadmap de 90 jours priorisée selon les objectifs business. À utiliser après la stratégie business et la recherche des intentions commerciales ; dans SEOKB2, l'agent contenu-autorite l'applique à l'étape 0 de la team contenu.
+description: Construit une stratégie d'autorité SEO et GEO adaptée à une entreprise, une marque, un produit ou un expert. Audite son existence numérique, ses preuves d'expertise, ses mentions, ses liens et ses sources de citation dans les moteurs de recherche et les IA. Identifie les ressources à créer, les plateformes, les prescripteurs et les opportunités éditoriales vérifiées, puis produit une roadmap de 90 jours priorisée selon les objectifs business. À utiliser après la stratégie business et la recherche des intentions commerciales ; dans SEOKB2, l'agent contenu-autorite l'applique à l'étape 0 de la Team Stratégie Contenu.
 ---
 
 # Stratégie d'autorité SEO & GEO

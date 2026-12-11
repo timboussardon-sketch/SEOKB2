@@ -19,7 +19,7 @@ Pipeline de rédaction d'article SEO en 8 étapes séquentielles. Chaque étape 
 
 TOUJOURS utiliser ce skill quand l'utilisateur dit : "créer un article", "rédiger un contenu", "workflow article", "pipeline éditorial", "article de A à Z", "aide-moi à écrire un article sur [sujet]", "lance les 8 étapes", "applique le workflow rédaction".
 
-Ce skill est invoqué seul pour rédiger un article à partir d'un brief simple. Pour un pipeline complet incluant le décodage sémantique RRF en amont et la checklist fact-check en aval, utiliser plutôt `article-engine-pipeline` qui appelle ce skill comme phase 4.
+Ce skill est invoqué seul pour rédiger un article à partir d'un brief simple. Pour un pipeline complet incluant le décodage sémantique RRF en amont et la checklist fact-check en aval, utiliser plutôt `team-redaction` qui appelle ce skill comme phase 4.
 
 Frameworks intégrés : Surprise Score (Titans/MIRAS), Grounding Score (Triade SERP), Anti-AI Writing, E-E-A-T local. Temps estimé : 1h30 à 2h30 selon complexité.
 
@@ -173,7 +173,7 @@ Output : article complet + checklist qualité.
 
 ### Contrôle final d’utilité éditoriale
 
-Quand `seo-workflow-article` est utilisé seul, effectuer cette vérification à la fin de l’étape 8. Dans `article-engine-pipeline`, le pilote déclenche le même contrôle après le fact-check et ses éventuelles corrections.
+Quand `seo-workflow-article` est utilisé seul, effectuer cette vérification à la fin de l’étape 8. Dans `team-redaction`, le pilote déclenche le même contrôle après le fact-check et ses éventuelles corrections.
 
 Pour un article rédigé ou révisé en français, appliquer `reecriture-francais` directement à l’article et conserver les faits, les citations et leurs limites. Exécuter ensuite `node .claude/skills/redaction-anti-ia/slop.mjs <fichier-final>` sur la version à livrer. Consigner le passage de la réécriture applicable et le résultat du contrôle dans le suivi.
 
@@ -199,7 +199,7 @@ Le livrable final est un fichier markdown unique sauvegardé avec le format :
 
 ## Ce que ce skill ne fait PAS
 
-- Pas de décodage sémantique RRF en amont (utiliser `article-engine-pipeline` pour ça)
-- Pas de FAQ stratégique FM en parallèle (utiliser `article-engine-pipeline` phase 3)
-- Pas de checklist fact-check en aval (utiliser `article-engine-pipeline` phase 5)
+- Pas de décodage sémantique RRF en amont (utiliser `team-redaction` pour ça)
+- Pas de FAQ stratégique FM en parallèle (utiliser `team-redaction` phase 3)
+- Pas de checklist fact-check en aval (utiliser `team-redaction` phase 5)
 - Pas d'invention de chiffres — toujours sourcer ou marquer `[DONNÉE À SOURCER]`

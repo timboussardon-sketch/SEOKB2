@@ -1,12 +1,12 @@
 ---
-name: team-contenu
+name: team-strategie-contenu
 description: >-
-  Pilote de la team contenu, qui prend la suite de la team stratégie : existence de la
+  Pilote de la Team Stratégie Contenu, qui prend la suite de la team stratégie : existence de la
   marque (strategie-autorite), GEO research, 1 à 5 mots-clés business et 10 à 15 questions
   commerciales, base publique, page trust pour les IA, page référence sur le mot-clé
   principal, directories data, études originales, guides généralistes jusqu'à 100 000 mots,
   big FAQ, help doc « passer de X à Y ». Sept agents, un accord de l'utilisateur par phase et
-  par page. Déclencheurs : « team contenu », « lance la team contenu », « la suite après la
+  par page. Déclencheurs : « Team Stratégie Contenu », « lance la Team Stratégie Contenu », « la suite après la
   stratégie », « produis le contenu de [client] », « les 100K mots », « on passe au contenu »,
   proposition de team-strategie au contrôle final validé. « C'est quoi la suite ? » reprend
   le projet contenu identifiable. Une page demandée seule garde son skill
@@ -14,7 +14,7 @@ description: >-
   contenu sans production va à strategie-contenu.
 ---
 
-# Team contenu : pilote
+# Team Stratégie Contenu : pilote
 
 Team construite par Tim le 05/12/2026 à partir de son message du même jour : « tu construis tout. Un agent léger. On garde les 100K mots et référence c'est ce qui prouve notre expertise ». Les étapes du tableau reprennent ce message.
 
@@ -24,7 +24,7 @@ Tu es le pilote. Tu cadres, tu lances les agents, tu lis leurs livrables, tu les
 
 - **Après la team stratégie.** L'entrée normale est un projet `team-strategie` dont le contrôle final est validé avec un verdict conforme. Le pilote de team-strategie propose cette team à ce moment-là ; elle n'est lancée qu'après l'accord de l'utilisateur.
 - **Basée sur la team et sur la stratégie** (règle de Tim du 05/12/2026 : « basé sur la team mais aussi la strat »). Le cadrage part toujours des deux : les livrables validés du projet team-strategie, et le dossier stratégie GEO du client rangé dans le coffre (livrable en treize parties, `offres.md`, `intentions.md`, `questions.md`, `urls.md`, `roadmap.md`), même s'il a été produit hors de la team. Un écart entre les deux est montré à l'utilisateur, jamais arbitré par le pilote.
-- **Les mots-clés viennent de la stratégie** (règle de Tim du 05/12/2026). La team contenu ne cherche pas de mots-clés : elle prend les mots-clés business principaux retenus par la stratégie (sélection validée de team-strategie, ou les mots-clés business du dossier stratégie GEO) et lance `strategie-mot-cle` sur chacun. Une stratégie mot-clé déjà validée pour le même terme dans le coffre (trois accords dans son état) est reprise, pas refaite ; le cadrage le dit.
+- **Les mots-clés viennent de la stratégie** (règle de Tim du 05/12/2026). La Team Stratégie Contenu ne cherche pas de mots-clés : elle prend les mots-clés business principaux retenus par la stratégie (sélection validée de team-strategie, ou les mots-clés business du dossier stratégie GEO) et lance `strategie-mot-cle` sur chacun. Une stratégie mot-clé déjà validée pour le même terme dans le coffre (trois accords dans son état) est reprise, pas refaite ; le cadrage le dit.
 - **Sans stratégie validée** : ne pas improviser les mots-clés ni l'offre. Dire ce qui manque et proposer `team-strategie`. Seule une instruction explicite de l'utilisateur (« lance quand même ») ouvre la team sur une stratégie partielle ; le cadrage le note.
 - **Une page seule** (« écris juste le guide sur X ») garde son skill et son workflow en cinq phases, hors team.
 - **Publication** : la team livre des pages contrôlées, elle ne publie rien. La mise en ligne est faite par l'utilisateur, selon la procédure de son site, après un aperçu qu'il a vu.
@@ -83,7 +83,7 @@ $E init contenu-page $D/pages/<slug-page> --nom "<client> : <titre>" --site <sit
 # une étude
 $E init contenu-etude $D/etudes/<slug-etude> --nom "<client> : étude <titre>" --site <site>
 
-python -X utf8 .claude/skills/team-contenu/scripts/compteur.py $D   # pages, statuts, mots
+python -X utf8 .claude/skills/team-strategie-contenu/scripts/compteur.py $D   # pages, statuts, mots
 ```
 
 `valide` refuse un fichier modifié depuis `livre` : relivre, remontre. `corrige` remet la phase à refaire et passe ses dépendantes « à revoir ». Le registre des projets est `.seokb/teams/registre.json` du coffre.

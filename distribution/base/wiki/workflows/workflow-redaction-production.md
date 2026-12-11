@@ -16,7 +16,7 @@ status: stable
 
 ## Équipe rédaction
 
-En production, les huit opérations alimentent cinq phases. Le consultant valide successivement le brief, la structure Hn, les données dans les Hn, la FAQ et l’article rédigé. Les deux entrées sont `article-engine-pipeline` et `seo-workflow-article`.
+En production, les huit opérations alimentent cinq phases. Le consultant valide successivement le brief, la structure Hn, les données dans les Hn, la FAQ et l’article rédigé. Les deux entrées sont `team-redaction` et `seo-workflow-article`.
 
 En fin de rédaction, le vérificateur applique [[methodes/juge-contenu|Juge contenu]] après la réécriture française quand elle s’applique et le contrôle `slop.mjs`. Il consigne les sept notes justifiées, la moyenne sur 10, le verdict, les limites ou corrections et la version évaluée. Le pilote vérifie la trace avant la clôture. L’équipe termine un article avant d’entamer le suivant.
 
