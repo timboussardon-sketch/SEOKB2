@@ -1,3 +1,10 @@
+# Vérifications SEOKB2 2.9.0 — 11 décembre 2026
+
+- Team Cadrage : l'installateur pose le skill v2.0.0, sa dépendance commerciale v1.0.0, les quatre sous-agents et le modèle du suivi partagé. Trois tests contrôlent le registre, le chemin des trois accords, le refus d'une empreinte modifiée, l'état initial indisponible et la réouverture des dépendances après une correction.
+- Suite de non-régression : 175 tests répartis entre le tronc commun (56), Team Stratégie (84), Team Contenu (9), roadmap (15), stratégie par mot-clé (10) et maillage (1). Le test Audit qui requiert `jsonschema` a été exécuté avec l'environnement existant qui le fournit. Le test maillage a été exécuté avec accès au serveur local de test.
+- Migration réelle de 2.8.0 vers 2.9.0 dans un coffre de test : aucun conflit, note personnelle et état d'audit conservés, seconde installation sans changement. Diagnostic : 1 363 fichiers gérés contrôlés, aucun manquant ni modifié. Dashboard local disponible.
+- Les tests utilisent des sources fictives ou des retours de phase de test. Le premier cadrage client avec la v2 et la collecte Search Console réelle restent à vérifier.
+
 # Vérification SEOKB2 2.8.0 — 5 décembre 2026
 
 - `tests/team-contenu` : 9 tests (skill, sept agents `contenu-*` et skills dépendants installés ; rôles des trois fichiers de phases = agents installés ; modèles `contenu` (14 phases), `contenu-page` (6) et `contenu-etude` (9) chargés par `etat.py` et inscrits au registre ; vague marque, études et stratégies mot-clé prête après le cadrage seulement ; consolidation refusée tant que le registre d'études n'a pas son accord ; page trust bloquée par une correction de la marque, dépendantes « à revoir » ; collecte d'étude refusée avant l'accord sur le protocole ; compteur qui ne compte que les pages contrôlées ; aucun chemin ni outil du poste de l'auteur dans les fichiers ajoutés).

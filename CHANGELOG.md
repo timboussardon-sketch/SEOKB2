@@ -1,5 +1,11 @@
 # Versions
 
+## 2.9.0 — 2026-12-11
+
+Team Cadrage Projet prépare le début d'un accompagnement SEO/GEO à partir du coffre Obsidian, des appels, de la base commerciale et de Search Console. Quatre sous-agents travaillent avec le pilote sur les faits commerciaux, les entretiens, l'état initial GSC et les angles business candidats. Le suivi commun enregistre trois accords : contexte, état initial et dossier. Le pilote transmet ensuite les pistes et preuves à Team Stratégie, qui garde l'arbitrage stratégique.
+
+Les nouveaux skills `team-cadrage` v2.0.0 et `base-commerciale-client` v1.0.0 s'installent ensemble. Pour une préparation ciblée, utiliser `/team-cadrage pre-call NOM_CLIENT`. Pour un nouveau dossier, utiliser `/team-cadrage nouveau NOM_CLIENT`.
+
 ## 2.8.0 — 2026-12-05
 
 Team contenu : la suite de la team stratégie. Dire « team contenu », « la suite après la stratégie », « produis le contenu de [client] » ou « les 100K mots » lance un pilote qui part des livrables validés de `team-strategie` et du dossier stratégie GEO du client, puis conduit les étapes de Tim : existence de la marque (stratégie d'autorité, profils LinkedIn, Medium et plateformes où cherchent les acheteurs), registre de 10 études originales, une stratégie mot-clé par mot-clé business principal de la stratégie, 1 à 5 mots-clés et 10 à 15 questions commerciales sourcées, base publique, page trust pour les IA, page référence sur le mot-clé principal (« ce qui prouve notre expertise »), directories data, études originales, guides généralistes vers 100 000 mots, big FAQ et help doc « passer de X à Y ». Chaque phase livre un plan que tu valides ; chaque page du plan devient un projet en six phases (brief, Hn, data, FAQ, rédaction, contrôle), chaque étude en neuf (protocole, collecte, résultats, puis les six). Les mots ne comptent qu'une fois la page contrôlée : `compteur.py` fait le total face aux 100 000.

@@ -41,6 +41,8 @@ Lancer le dashboard : `python -X utf8 RACINE/server.py --port 0`, vérifier que 
 
 Préparer un brief JSON dans `wiki/projets/team-strategie/data/briefs/` : `name`, `site`, `objective`, `request` exact, `mode` (`seo` ou `seo-geo`), `vault` absolu du client (le coffre actuel par défaut), `keywords` facultatif (pistes seulement), `sources`, contexte commercial et contraintes. Le format de projet est le workflow 4 par défaut. `web: true` autorise la recherche publique nécessaire, jamais une dépense API implicite.
 
+Si la Team Cadrage a déjà livré un dossier approuvé pour le même périmètre, vérifier sa version et sa fraîcheur, puis référencer dans `sources` le contexte, la base commerciale et la baseline compatibles. Lire les fiches d'angles comme des pistes à instruire. Les choix Go-to-market, l'arbitrage des angles et les accords de Team Stratégie suivent leurs propres phases.
+
 `python -X utf8 RACINE/team.py start BRIEF.json` crée le projet au format workflow 4 et sa mission de cadrage.
 
 Le pilote emploie ensuite :

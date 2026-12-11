@@ -113,4 +113,81 @@ class Audit(unittest.TestCase):
         self.livre('archivage')
         self.assertIn('Toutes les phases sont terminées', lance(self.etat, 'status', str(self.projet)).stdout)
 
+class Cadrage(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.coffre = Path(temporary.name) / 'coffre'
+        lance(RACINE / 'scripts' / 'install.py', '--target', str(self.coffre))
+        self.etat = self.coffre / '.seokb/runtime/teams/etat.py'
+        self.projet = self.coffre / '.seokb/teams/cadrage/exemple-fr'
+        lance(self.etat, 'init', 'cadrage', str(self.projet), '--nom', 'Exemple', '--site', 'exemple.test')
+
+    def livre(self, phase, texte=None):
+        fichier = self.projet / (phase + '.md')
+        fichier.write_text(texte or phase, encoding='utf-8')
+        lance(self.etat, 'demarre', str(self.projet), phase)
+        lance(self.etat, 'livre', str(self.projet), phase, str(fichier))
+        return fichier
+
+    def valide(self, phase, message):
+        return lance(self.etat, 'valide', str(self.projet), phase, '--message', message)
+
+    def test_installation_et_registre_communs(self):
+        skill = self.coffre / '.claude/skills/team-cadrage'
+        agents = {p.stem for p in (self.coffre / '.claude/agents').glob('cadrage-*.md')}
+        phases = json.loads((skill / 'phases.json').read_text(encoding='utf-8'))['phases']
+        self.assertEqual(agents, {'cadrage-commercial', 'cadrage-entretiens', 'cadrage-search-console', 'cadrage-angles-business'})
+        self.assertEqual({p['role'] for p in phases} - {'pilote'}, agents)
+        self.assertEqual([p['id'] for p in phases if p['validation']], ['contexte', 'baseline', 'dossier'])
+        self.assertTrue((self.coffre / '.claude/skills/base-commerciale-client/SKILL.md').is_file())
+        self.assertTrue((skill / 'references/seokb2.md').is_file())
+        self.assertIn(str(self.projet), lance(self.etat, 'liste').stdout)
+
+    def test_trois_accords_et_baseline_indisponible(self):
+        self.livre('inventaire')
+        lance(self.etat, 'pret', str(self.projet), 'commercial')
+        lance(self.etat, 'pret', str(self.projet), 'entretiens')
+        self.livre('entretiens')
+        self.livre('commercial')
+        self.livre('contexte')
+        attente = lance(self.etat, 'pret', str(self.projet), 'baseline', ok=False)
+        self.assertNotEqual(attente.returncode, 0)
+        self.assertIn('contexte est livrée sans accord', attente.stderr)
+        self.valide('contexte', 'Accord sur le marché et les offres')
+        self.livre('baseline', 'NON ACCESSIBLE — demander un export Web France')
+        self.assertNotEqual(lance(self.etat, 'pret', str(self.projet), 'angles', ok=False).returncode, 0)
+        self.valide('baseline', 'Accord sur ce constat d’indisponibilité')
+        self.livre('angles')
+        dossier = self.livre('dossier')
+        self.assertNotEqual(lance(self.etat, 'pret', str(self.projet), 'transmission', ok=False).returncode, 0)
+        dossier.write_text('version modifiée après remise', encoding='utf-8')
+        refus = lance(self.etat, 'valide', str(self.projet), 'dossier', '--message', 'accord', ok=False)
+        self.assertNotEqual(refus.returncode, 0)
+        self.assertIn('a changé depuis la livraison', refus.stderr)
+        lance(self.etat, 'livre', str(self.projet), 'dossier', str(dossier))
+        self.valide('dossier', 'Accord sur le dossier révisé')
+        self.livre('transmission')
+        self.assertIn('Toutes les phases sont terminées', lance(self.etat, 'status', str(self.projet)).stdout)
+        self.assertFalse((self.coffre / 'wiki/cadrage').exists())
+
+    def test_revision_du_contexte_rouvre_les_suites(self):
+        for phase in ('inventaire', 'commercial', 'entretiens', 'contexte'):
+            self.livre(phase)
+        self.valide('contexte', 'Accord contexte')
+        self.livre('baseline')
+        self.valide('baseline', 'Accord baseline')
+        self.livre('angles')
+        self.livre('dossier')
+        self.valide('dossier', 'Accord dossier')
+        lance(self.etat, 'corrige', str(self.projet), 'contexte', '--message', 'Le marché change')
+        state = json.loads((self.projet / '.team/etat.json').read_text(encoding='utf-8'))
+        statuses = {p['id']: p['statut'] for p in state['phases']}
+        self.assertEqual(statuses['commercial'], 'livre')
+        self.assertEqual(statuses['entretiens'], 'livre')
+        for phase in ('baseline', 'angles', 'dossier'):
+            self.assertEqual(statuses[phase], 'a-revoir')
+        self.assertNotEqual(lance(self.etat, 'pret', str(self.projet), 'transmission', ok=False).returncode, 0)
+
+
 if __name__ == '__main__': unittest.main()

@@ -1,0 +1,13 @@
+{
+  "team": "cadrage",
+  "phases": [
+    {"id": "inventaire", "titre": "Périmètre client et pièces du coffre", "role": "pilote", "depend": [], "validation": false},
+    {"id": "commercial", "titre": "Offres, acheteurs, faits et preuves", "role": "cadrage-commercial", "depend": ["inventaire"], "validation": false},
+    {"id": "entretiens", "titre": "Analyse des calls et questions résiduelles", "role": "cadrage-entretiens", "depend": ["inventaire"], "validation": false},
+    {"id": "contexte", "titre": "Synthèse commerciale et périmètre", "role": "pilote", "depend": ["commercial", "entretiens"], "validation": true, "accord": "GO 1 : contexte commercial et périmètre de la mesure"},
+    {"id": "baseline", "titre": "État initial Search Console ou indisponibilité documentée", "role": "cadrage-search-console", "depend": ["contexte"], "validation": true, "accord": "GO 2 : relevé Search Console ou constat d'indisponibilité"},
+    {"id": "angles", "titre": "Angles business candidats et questions à instruire", "role": "cadrage-angles-business", "depend": ["baseline"], "validation": false},
+    {"id": "dossier", "titre": "Dossier contrôlé et notes de transmission", "role": "pilote", "depend": ["angles"], "validation": true, "accord": "GO 3 : dossier de cadrage prêt à transmettre"},
+    {"id": "transmission", "titre": "Remise des références approuvées au pilote aval", "role": "pilote", "depend": ["dossier"], "validation": false}
+  ]
+}

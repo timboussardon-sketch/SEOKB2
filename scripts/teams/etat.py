@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""État d'un projet de team (mots-clés, audit, contenu et ses pages et études) : phases, livrables, accords de l'utilisateur.
+"""État d'un projet de team : phases, livrables, accords de l'utilisateur.
 
   etat.py init <team> <dossier> --nom NOM [--site SITE]
   etat.py status <dossier>
@@ -34,6 +34,7 @@ COFFRE = ICI.parents[3] if ICI.parents[2].name == '.seokb' else ICI.parents[2]
 SKILLS = COFFRE / '.claude' / 'skills' if (COFFRE / '.claude' / 'skills' / 'team-mots-cles').is_dir() else COFFRE / 'distribution' / 'skills'
 REGISTRE = COFFRE / '.seokb' / 'teams' / 'registre.json'
 TEAMS = {
+    'cadrage': SKILLS / 'team-cadrage' / 'phases.json',
     'mots-cles': SKILLS / 'team-mots-cles' / 'phases.json',
     'audit': SKILLS / 'team-audit' / 'phases.json',
     'contenu': SKILLS / 'team-contenu' / 'phases.json',
