@@ -2,9 +2,9 @@
 
 ## 2.9.0 — 2026-12-11
 
-Team Cadrage Projet prépare le début d'un accompagnement SEO/GEO à partir du coffre Obsidian, des appels, de la base commerciale et de Search Console. Quatre sous-agents travaillent avec le pilote sur les faits commerciaux, les entretiens, l'état initial GSC et les angles business candidats. Le suivi commun enregistre trois accords : contexte, état initial et dossier. Le pilote transmet ensuite les pistes et preuves à Team Stratégie, qui garde l'arbitrage stratégique.
+Team Cadrage Projet prépare un accompagnement SEO/GEO à partir du coffre Obsidian, des appels, du pré-audit public, de la base commerciale et de Search Console. Le pilote présente l’inventaire et demande les documents avant d’exécuter ou de reprendre le pré-audit. Il coordonne quatre sous-agents. Le suivi commun enregistre les trois accords explicites sur le contexte, l'état initial et le dossier transmis à Team Stratégie.
 
-Les nouveaux skills `team-cadrage` v2.0.0 et `base-commerciale-client` v1.0.0 s'installent ensemble. Pour une préparation ciblée, utiliser `/team-cadrage pre-call NOM_CLIENT`. Pour un nouveau dossier, utiliser `/team-cadrage nouveau NOM_CLIENT`.
+Les nouveaux skills `team-cadrage` v2.1.0 et `base-commerciale-client` v1.0.0 s'installent ensemble. Le directeur utilise le skill `seo-pre-audit` existant. Pour une préparation ciblée, utiliser `/team-cadrage pre-call NOM_CLIENT`. Pour un nouveau dossier, utiliser `/team-cadrage nouveau NOM_CLIENT`.
 
 ## 2.8.0 — 2026-12-05
 

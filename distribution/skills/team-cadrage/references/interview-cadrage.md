@@ -1,6 +1,6 @@
 # Guide d'entretien de cadrage
 
-La grille de 21 questions couvre huit thèmes issus des pratiques de découverte documentées. Lire la base et les transcriptions avant de sélectionner quatre à huit questions encore utiles. En direct, poser une question à la fois.
+La grille de 21 questions couvre huit thèmes issus des pratiques de découverte documentées. Lire l’inventaire, le pré-audit, la base et les transcriptions complètes disponibles avant de choisir les questions utiles. En direct, poser une question à la fois.
 
 | Thème | Questions candidates |
 |---|---|
@@ -16,7 +16,7 @@ La grille de 21 questions couvre huit thèmes issus des pratiques de découverte
 ## Extraction de chaque call
 
 - Identifier source/date/interlocuteur et périmètre. Relire la source pertinente.
-- Séparer citation exacte (si accessible), reformulation, interprétation et hypothèse. Ne pas mettre un résumé entre guillemets.
+- Séparer les formulations du dirigeant, les paroles de prospects, la reformulation, l’interprétation et l’hypothèse. Attribuer les propos rapportés à leur source et présenter les notes de réunion comme des résumés.
 - Isoler les changements de cap : offre, cible, marché, objectif, prix, décision, preuve, contradiction.
 - Pour un chiffre : période, devise, base, attribution, statut de preuve et autorisation de publication. Un objectif n'est pas un résultat.
 - Transmettre les faits candidats au registre commercial, avec passage exact et identifiant si existant ; minimiser les coordonnées personnelles.

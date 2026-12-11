@@ -2,8 +2,10 @@
   "team": "cadrage",
   "phases": [
     {"id": "inventaire", "titre": "Périmètre client et pièces du coffre", "role": "pilote", "depend": [], "validation": false},
-    {"id": "commercial", "titre": "Offres, acheteurs, faits et preuves", "role": "cadrage-commercial", "depend": ["inventaire"], "validation": false},
-    {"id": "entretiens", "titre": "Analyse des calls et questions résiduelles", "role": "cadrage-entretiens", "depend": ["inventaire"], "validation": false},
+    {"id": "collecte-documentaire", "titre": "Inventaire présenté et pièces manquantes demandées", "role": "pilote", "depend": ["inventaire"], "validation": false},
+    {"id": "pre-audit", "titre": "Pré-audit exécuté ou réutilisé par le directeur", "role": "pilote", "depend": ["collecte-documentaire"], "validation": false},
+    {"id": "commercial", "titre": "Modèle économique, offres, acheteurs et preuves", "role": "cadrage-commercial", "depend": ["pre-audit"], "validation": false},
+    {"id": "entretiens", "titre": "Analyse des calls et questions résiduelles", "role": "cadrage-entretiens", "depend": ["pre-audit"], "validation": false},
     {"id": "contexte", "titre": "Synthèse commerciale et périmètre", "role": "pilote", "depend": ["commercial", "entretiens"], "validation": true, "accord": "GO 1 : contexte commercial et périmètre de la mesure"},
     {"id": "baseline", "titre": "État initial Search Console ou indisponibilité documentée", "role": "cadrage-search-console", "depend": ["contexte"], "validation": true, "accord": "GO 2 : relevé Search Console ou constat d'indisponibilité"},
     {"id": "angles", "titre": "Angles business candidats et questions à instruire", "role": "cadrage-angles-business", "depend": ["baseline"], "validation": false},

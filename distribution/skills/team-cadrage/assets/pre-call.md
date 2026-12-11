@@ -17,5 +17,9 @@ Site, périmètre, date :
 
 ## Sources disponibles et accès manquants
 
+## Pré-audit et pièces demandées
+
+[Lien vers l’inventaire présenté et la demande de pièces, puis vers le pré-audit exécuté ou réutilisé. Distinguer les faits, les hypothèses publiques et les questions préparées pour le call.]
+
 ## Suite
 Entretien à réaliser / transcription à fournir / contexte à valider. Aucun call simulé.

@@ -1,57 +1,69 @@
 # Dossier de cadrage — [client]
 
-Version : | Date : | Mode : | Statut :
-Site / propriété : | Marché / langue : | Périmètre :
+Version, date, mode et statut. Site, coffre, marché, langue et périmètre.
 
-## 1. Ce que j'ai compris (15 lignes max)
+## 1. Synthèse du projet
 
-## 2. Référence à la base commerciale
-Chemin ou ID réel : | Version : | Statut : | GO écriture :
-Résumé : offres/prix/capacité, acheteurs, exclusions, déclencheurs, objectifs, conversion qualifiée, preuves, limites. Ne pas recopier les registres.
+[Contexte, objectif et conversion qualifiée, avec les choix et limites du mandat.]
 
-## 3. Sources lues et changements issus des appels
-| Source / date / passage | F-ID/S-ID | Fait / verbatim / hypothèse | Statut et impact |
-|---|---|---|---|
+## 2. Inventaire des documents et données
 
-## 4. Statu quo GSC
-Référence baseline : | Propriété/filtres : | Disponibilité : | Périodes :
-| Mesure | Période actuelle | Comparaison | Source / limite |
-|---|---|---|---|
-| Clics | | | |
-| Impressions | | | |
-| CTR | | | |
-| Position moyenne | | | |
-| Marque/hors marque/ambiguë | | | |
-| Conversion qualifiée (si mesurable) | | | |
+[Lien vers l’inventaire présenté et sa version. Pièces disponibles, compléments demandés, date de demande et éléments indispensables encore manquants.]
 
-| G-ID | Requête/URL observée | Offre | Métriques / période | Limites / question à instruire |
-|---|---|---|---|---|
+## 3. Synthèse du pré-audit
 
-## 5. Angles business candidats (ordre non stratégique)
-| A-ID | Offre + acheteur | Déclencheur et décision | Conversion | Sources / preuves | Statut / question à instruire |
-|---|---|---|---|---|---|
+[Exécuté, réutilisé, partiel ou indisponible. Version effective, périmètre et notes dans le coffre. Principales observations publiques et hypothèses à vérifier. Référence séparée des pistes de pages, de priorités ou de roadmap.]
 
-## 6. Pistes à clarifier et hors périmètre
-| Piste | Motif | Source ou validation manquante |
+## 4. Modèle économique
+
+[Qui paie, pour quoi, avec quel parcours et quelle valeur si connue. Capacité et saisonnalité. Référence à la base commerciale canonique et statut de son lot d’écriture.]
+
+## 5. Offres et objectifs commerciaux
+
+[Offres servies ou à développer, exclusions et objectifs annoncés. Indiquer les sources et les chiffres inconnus.]
+
+## 6. Clients, décideurs et situations d’achat
+
+[Acheteur, décideur, payeur, déclencheur et décision par offre.]
+
+## 7. Objections et arguments commerciaux
+
+[Objections documentées, arguments et preuves. Distinguer les hypothèses et les contradictions.]
+
+## 8. Entretiens et verbatims
+
+[Résumé des calls et extraits utiles avec auteur, rôle et passage. Situer les résumés et transcriptions manquantes.]
+
+## 9. Preuves et données propriétaires
+
+| Référence | Portée et limite | Usage autorisé |
 |---|---|---|
 
-## 7. Matière propriétaire et droits
-| Référence | Nature | Disponible ? | Usage interne / public | Lacune |
-|---|---|---|---|---|
+## 10. État initial Search Console
 
-## 8. Contrôles et réserves
-- Contradictions, informations non mesurées, preuves non démontrées.
-- Verdict ciblé du juge commercial si requis (référence et réserves).
-- Absence de choix aval : vérifiée / écart.
+[Propriété, période, disponibilité, filtres, source et limite. Synthèse des comparaisons et de la demande par offre. Pointer vers la baseline pour la marque, les paires natives, l’évolution des pages et les conversions attribuées.]
 
-## 9. Validations et versions
-| Phase | Version | Statut | Accord explicite/date | Périmètre de l'accord |
+## 11. Angles business candidats
+
+| A-ID | Offre et acheteur | Problème, déclencheur et décision | Conversion | Signaux et preuves | Limite ou question |
+|---|---|---|---|---|---|
+
+[Référencer les fiches détaillées, les objections, les intérêts commerciaux déclarés et les pistes hors périmètre.]
+
+## 12. Informations manquantes et questions
+
+[Questions résiduelles par décision bloquée. Pièces indisponibles ou inexistantes, responsable et réponse à obtenir au prochain call.]
+
+## 13. Statut des validations
+
+| Phase | Version | Statut | Accord explicite et date | Périmètre ou blocage |
 |---|---|---|---|---|
 | Contexte (GO 1) | | | | |
-| Base commerciale (écriture distincte) | | | | |
-| Baseline (GO 2) | | | | |
+| État initial GSC (GO 2) | | | | |
 | Dossier (GO 3) | | | | |
-| Écriture cadrage (si nécessaire) | | | | |
 
-## 10. Transmission
-Référence du handoff, destinataire, dépendances et décisions restant à la Team Stratégie. Fichiers proposés et réellement modifiés, distinctement. Aucun lancement aval implicite.
+[Accord d’écriture de la base commerciale et du dossier, quand applicable. Indiquer chaque phase en attente ou non atteinte. Une autorisation automatique est une consigne d’exécution.]
+
+## 14. Transmission à Team Stratégie SEO/GEO
+
+[Référence et version du handoff, documents Obsidian et prochains arbitrages. Si le dossier est provisoire, indiquer les preuves réutilisables et les décisions encore ouvertes.]

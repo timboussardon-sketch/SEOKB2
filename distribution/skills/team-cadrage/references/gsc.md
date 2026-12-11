@@ -33,6 +33,8 @@ Prendre jusqu'à 16 mois si accessibles, une fenêtre 90 jours complets et préc
 - Jusqu'à 5 pertes ou anomalies pertinentes ; aucune prétention causale ni prescription de correctif.
 - Questions et données à obtenir, et signaux transmis aux angles candidats.
 
+Consolider la visibilité commerciale dans une vue par offre. Donner les pages existantes, les requêtes rattachables et leur évolution sur des fenêtres comparables, avec clics, impressions, CTR, position moyenne, demande observée et requêtes commerciales proches de 5–15. Consigner à part les termes et prestations hors mandat. Garder la provenance requête, page ou paire native pour chaque lien. Distinguer les pages qui reçoivent du trafic, celles dont une demande est attribuée sur preuve, et celles sans mesure de conversion disponible.
+
 Les exports originaux restent immuables. Si une sortie est tronquée, le signaler. Une donnée manquante ou non exportée n'est jamais remplacée par 0.
 
 ## Frontière avec Audit et Stratégie

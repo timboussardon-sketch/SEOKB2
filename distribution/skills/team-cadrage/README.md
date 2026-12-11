@@ -1,13 +1,14 @@
-# Team Cadrage — v2.0.0
+# Team Cadrage — v2.1.0
 
-Skill SEOKB2 pour la découverte client, la base commerciale, la baseline GSC et les angles business candidats. Cinq fiches agents, cinq référentiels, trois modèles et 36 scénarios de recette manuelle.
+Skill SEOKB2 pour la découverte client, le pré-audit public, la demande de pièces, la base commerciale, la baseline GSC et les angles business candidats.
 
 ## Distribution SEOKB2
 
-L'installateur SEOKB2 distribue ce skill, `base-commerciale-client` v1.0.0, les sous-agents `cadrage-*` et le suivi d'état partagé. Les sous-agents lisent leurs contrats dans `agents/`. Consulter [la procédure SEOKB2](references/seokb2.md), puis `/team-cadrage nouveau NOM_CLIENT` (également `pre-call`, `prospect`, `reviser`, `statut`). Hors SEOKB2, les fiches de rôle et le dossier restent utilisables avec les capacités locales.
+L'installateur SEOKB2 distribue ce skill, `base-commerciale-client`, `seo-pre-audit`, les quatre sous-agents `cadrage-*` et le suivi d'état partagé. Le directeur exécute lui-même le pré-audit. Consulter [la procédure SEOKB2](references/seokb2.md), puis `/team-cadrage nouveau NOM_CLIENT` (également `pre-call`, `prospect`, `reviser`, `statut`). Hors SEOKB2, les fiches et le dossier restent utilisables avec les capacités locales.
 
 ## Changements par rapport à v1
 
+- En v2.1, le pilote présente l’inventaire Obsidian, demande les pièces, puis exécute ou reprend `seo-pre-audit` avant l’approfondissement commercial. Les trois GO restent explicites, y compris en mode automatique.
 - Ajout du pré-call, des fiches agents et de l'analyse de transcriptions.
 - GO contexte avant GSC ; GO baseline et GO dossier ; écriture commerciale indépendante.
 - Remplacement du scoring pondéré et de la sélection stratégique par les filtres de recevabilité des angles candidats.

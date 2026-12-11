@@ -1,10 +1,12 @@
 # Exécution dans SEOKB2
 
-Le pilote est la session. Dans un coffre SEOKB2 installé, l'installateur fournit `phases.json`, le gestionnaire `.seokb/runtime/teams/etat.py` partagé avec Audit, Mots-clés et Contenu, ainsi que les quatre sous-agents `cadrage-*` dans `.claude/agents/`. Le pilote garde CAD-00. Les fiches métier dans `agents/` sont l'instruction des sous-agents.
+Le pilote est la session. Dans un coffre SEOKB2 installé, l'installateur fournit `phases.json`, le gestionnaire `.seokb/runtime/teams/etat.py` partagé avec Audit, Mots-clés et Contenu et les quatre sous-agents `cadrage-*` dans `.claude/agents/`. Le pilote garde CAD-00 et le pré-audit. Les fiches métier dans `agents/` sont l'instruction des missions.
 
 | Phase suivie | Responsable | Pièce de travail |
 |---|---|---|
 | `inventaire` | Pilote | Périmètre, mode, coffre, inventaire des sources Obsidian et accès, exclus et inconnus |
+| `collecte-documentaire` | Pilote | Inventaire présenté, pièces manquantes demandées au consultant et suites bloquées |
+| `pre-audit` | Pilote | `seo-pre-audit` exécuté ou note récente réutilisée, périmètre et références |
 | `commercial` | `cadrage-commercial` | Base commerciale et faits candidats |
 | `entretiens` | `cadrage-entretiens` | Verbatims et questions résiduelles, ou constat des sources manquantes |
 | `contexte` | Pilote | « Ce que j'ai compris » et références, GO 1 |
@@ -30,10 +32,12 @@ python -X utf8 .seokb/runtime/teams/etat.py valide <dossier> <phase> --message "
 python -X utf8 .seokb/runtime/teams/etat.py corrige <dossier> <phase> --message "<correction>"
 ```
 
-Utiliser `python3` ou `py -3` si c'est la commande Python du poste. Lire les pièces avant `livre`. Garder des fichiers distincts par version approuvée. En cas de modification d'une source ou d'un livrable qui affecte un accord, utiliser `corrige` pour la phase touchée et vérifier les dépendances remises à revoir. La baseline sans données garde sa phase et son GO. L'accord consigné sur le contexte ne déclenche aucune écriture dans le registre commercial. Rattacher séparément les autorisations d'écriture au lot et à la version concernés.
+Utiliser `python3` ou `py -3` si c'est la commande Python du poste. Lire les pièces avant `livre`. Réserver `valide` à un accord explicite du consultant sur le livrable et sa version. Une demande d’exécution automatique ne se propage à aucun `valide`. Quand un GO manque, rendre un provisoire limité aux phases autorisées. La baseline sans données conserve son GO. Garder des fichiers distincts par version et utiliser `corrige` quand une source affecte un accord. Rattacher séparément les autorisations d’écriture.
 
 ## Missions
 
-Avant chaque lancement, contrôler `pret`, puis enregistrer `demarre`. Dans Claude Code, lancer l'outil Agent avec le `subagent_type` du tableau. Dans Codex, remettre au sous-agent la fiche de rôle dans `agents/` et le même brief. Fournir le coffre, le périmètre, la phase, les droits d'accès, les chemins des entrées versionnées et le retour attendu. Pour la GSC et les angles, inclure les références et les mots exacts des accords amont. Les missions commerciale et entretiens peuvent avancer en parallèle sur le même inventaire. Rapprocher les retours avant le GO 1. Le pilote est seul à enregistrer les changements d'état et les accords.
+Avant chaque lancement, contrôler `pret`, puis enregistrer `demarre`. Le pilote ne livre la collecte documentaire qu’après la présentation de l’inventaire et la demande au consultant. Il exécute ou reprend ensuite `seo-pre-audit`. Pour les missions déléguées, lancer l’agent du tableau dans Claude Code ou transmettre la fiche dans Codex. Donner le périmètre, les droits, les entrées versionnées et le retour attendu. Les missions commerciale et entretiens peuvent avancer en parallèle après le pré-audit. Pour la GSC et les angles, inclure les références et accords amont.
+
+Le suivi enregistre le modèle de phases utilisé lors de `init`. En reprise, vérifier avec `status` que le dossier contient `collecte-documentaire` et `pre-audit`. Si elles sont présentes, garder ce dossier et rouvrir seulement les phases affectées avec `corrige`. Si elles manquent, conserver l’état historique en lecture seule. Lors d’une révision autorisée, ouvrir un dossier de travail voisin avec le modèle actuel et un lien vers le dossier d’origine. Référencer les pièces intactes et livrer les compléments manquants dans le nouvel ordre. Un accord antérieur reste utilisable comme source si son texte, sa version et son périmètre correspondent toujours au livrable repris. Vérifier chaque accord avant de le reporter. Une phrase d’exécution automatique déjà consignée laisse le GO en attente. Ne pas retoucher le journal historique.
 
 Lors d'une remise, consigner en `transmission` le destinataire logique, la version du dossier, la date, les références communiquées et les limites. Vérifier les entrées du vrai [workflow aval](handoff.md). Le pilote de Team Stratégie peut reprendre le dossier comme source dans le champ `sources` de son brief et suivre son propre cadrage et ses validations Go-to-market. Préparer le brief à partir du dossier approuvé et de la demande de stratégie. Lancer Team Stratégie quand l'utilisateur le demande explicitement.

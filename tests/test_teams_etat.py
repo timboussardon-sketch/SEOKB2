@@ -137,20 +137,31 @@ class Cadrage(unittest.TestCase):
         skill = self.coffre / '.claude/skills/team-cadrage'
         agents = {p.stem for p in (self.coffre / '.claude/agents').glob('cadrage-*.md')}
         phases = json.loads((skill / 'phases.json').read_text(encoding='utf-8'))['phases']
-        self.assertEqual(agents, {'cadrage-commercial', 'cadrage-entretiens', 'cadrage-search-console', 'cadrage-angles-business'})
+        self.assertEqual(agents, {'cadrage-commercial', 'cadrage-entretiens',
+                                  'cadrage-search-console', 'cadrage-angles-business'})
         self.assertEqual({p['role'] for p in phases} - {'pilote'}, agents)
         self.assertEqual([p['id'] for p in phases if p['validation']], ['contexte', 'baseline', 'dossier'])
+        self.assertEqual(next(p['role'] for p in phases if p['id'] == 'pre-audit'), 'pilote')
         self.assertTrue((self.coffre / '.claude/skills/base-commerciale-client/SKILL.md').is_file())
         self.assertTrue((skill / 'references/seokb2.md').is_file())
+        self.assertTrue((skill / 'references/pieces-attendues.md').is_file())
+        self.assertTrue((skill / 'assets/inventaire-documentaire.md').is_file())
+        self.assertTrue((self.coffre / '.claude/skills/seo-pre-audit/SKILL.md').is_file())
         self.assertIn(str(self.projet), lance(self.etat, 'liste').stdout)
 
     def test_trois_accords_et_baseline_indisponible(self):
-        self.livre('inventaire')
-        lance(self.etat, 'pret', str(self.projet), 'commercial')
-        lance(self.etat, 'pret', str(self.projet), 'entretiens')
+        self.livre('inventaire', 'Prospect avec site public, sans coffre client ou accès privé confirmé')
+        attente = lance(self.etat, 'pret', str(self.projet), 'pre-audit', ok=False)
+        self.assertNotEqual(attente.returncode, 0)
+        self.assertIn('collecte-documentaire est', attente.stderr)
+        self.livre('collecte-documentaire', 'Inventaire montré. Demande de brief et de GSC par export ou accès autorisé.')
+        attente = lance(self.etat, 'pret', str(self.projet), 'commercial', ok=False)
+        self.assertNotEqual(attente.returncode, 0)
+        self.assertIn('pre-audit est', attente.stderr)
+        self.livre('pre-audit', 'Pré-audit du site public par le directeur, éléments à confirmer')
         self.livre('entretiens')
         self.livre('commercial')
-        self.livre('contexte')
+        self.livre('contexte', 'Contexte exploratoire soumis. Le consultant a demandé une exécution automatique.')
         attente = lance(self.etat, 'pret', str(self.projet), 'baseline', ok=False)
         self.assertNotEqual(attente.returncode, 0)
         self.assertIn('contexte est livrée sans accord', attente.stderr)
@@ -172,7 +183,7 @@ class Cadrage(unittest.TestCase):
         self.assertFalse((self.coffre / 'wiki/cadrage').exists())
 
     def test_revision_du_contexte_rouvre_les_suites(self):
-        for phase in ('inventaire', 'commercial', 'entretiens', 'contexte'):
+        for phase in ('inventaire', 'collecte-documentaire', 'pre-audit', 'commercial', 'entretiens', 'contexte'):
             self.livre(phase)
         self.valide('contexte', 'Accord contexte')
         self.livre('baseline')

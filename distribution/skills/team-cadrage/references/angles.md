@@ -27,6 +27,6 @@ Ne pas attribuer de score pondéré. L'intérêt déclaré par le client n'est p
 
 ## Fiche A-ID
 
-ID stable, version, statut ; intitulé de la situation ; offre/F-ID ; acheteur ; déclencheur ; décision ; conversion ; intérêt commercial déclaré ; verbatims et requêtes observées avec refs et périodes (sinon aucun) ; preuves disponibles et limites ; hypothèse ; question à instruire en aval ; motif éventuel d'exclusion.
+ID stable, version et statut. Indiquer offre/F-ID, acheteur, problème, déclencheur, décision, objections, conversion, intérêt commercial déclaré, preuves, demande observée avec références et périodes, limites et questions restantes. Croiser le pré-audit et le coffre avec les transcriptions, devis et traces CRM disponibles. Une différence de nom de prestation ou de ville ne suffit pas à créer une nouvelle situation d’achat.
 
 Dédoublonner seulement les situations réellement équivalentes. Proposer idéalement 3–5 pistes recevables, sans quota ni classement. Moins si la matière ne permet pas davantage. La Team Stratégie conserve le droit d'en ajouter, fusionner, écarter ou prioriser après investigation. La sélection de segments et mots-clés, la faisabilité, les questions GEO, les pages et le plan d'action lui appartiennent.
