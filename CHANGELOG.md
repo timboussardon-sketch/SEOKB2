@@ -2,9 +2,9 @@
 
 ## 2.9.1 — 2026-12-11
 
-La Team Rédaction se lance avec `/team-redaction`. Ce nom remplace `article-engine-pipeline`. Chaque article suit les cinq phases validées : brief, structure Hn, données sous les Hn, FAQ et rédaction, avec contrôle final.
+La Team Rédaction se lance avec `/team-redaction` et la Team Stratégie Contenu avec `/team-strategie-contenu`.
 
-La Team Contenu devient la Team Stratégie Contenu et se lance avec `/team-strategie-contenu`. Elle reprend la stratégie validée et les dossiers de contenu déjà engagés.
+`/team-redaction` remplace `article-engine-pipeline` pour les cinq phases validées, du brief à la rédaction, avec contrôle final. `/team-strategie-contenu` reprend la stratégie validée et les dossiers de contenu déjà engagés.
 
 ## 2.9.0 — 2026-12-11
 
