@@ -1,5 +1,9 @@
 # Versions
 
+## 2.12.1 — candidat local
+
+En profil juridique, la validation finale exige deux avis indépendants sur le même texte, les mêmes sources et le même rendu. Le journal conserve la preuve du contrôle des omissions et les changements de version rouvrent les contrôles.
+
 ## 2.12.0 — candidat local
 
 La Team Rédaction charge le profil du coffre avant toute délégation. Le profil standard conserve le parcours habituel. Le profil juridique ajoute les deux spécifications, la vérification des versions, deux avis indépendants et la reprise des contrôles sur preuve. L’installation préserve le choix local.

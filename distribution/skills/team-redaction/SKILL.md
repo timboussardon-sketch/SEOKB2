@@ -222,3 +222,7 @@ La checklist fact-check est sauvegardée séparément :
 ## Transmission
 
 En parcours coordonné, reprendre les briefs validés de la Team Stratégie Contenu avec les identifiants des questions et les preuves. L’analyse seule ne lance ni rédaction ni publication.
+
+## Auditeur indépendant du profil juridique
+
+Avant la validation finale, missionner un auditeur distinct du vérificateur et du rédacteur avec `assign --role auditeur-omissions --stage omissions`. Lui transmettre le paquet complet, le texte, les originaux et le rendu soumis au vérificateur. Enregistrer son verdict et sa trace par `review --stage omissions`. Toute correction rouvre les contrôles sur la nouvelle version. Un écart ou une incertitude reste soumis à l’arbitrage humain et bloque la clôture automatique.

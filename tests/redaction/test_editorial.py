@@ -36,13 +36,19 @@ class ProfileTest(unittest.TestCase):
     def author(self):
         return self.call("assign", role="redacteur", agent="Auteur")
 
+    def audit(self, **kw):
+        return self.call("assign", role="auditeur-omissions", agent="O", stage="omissions",
+                         file="texte", sources="sources", **kw)
+
     def ask(self, phase="data", **kw):
+        if phase == "final":
+            self.answer(self.audit(**kw))
         return self.call("assign", role="verificateur", agent="V", stage=phase,
                          file="data" if phase=="data" else "texte", sources="sources", **kw)
 
     def answer(self, task, verdict="CONFORME"):
         (self.p/"avis").write_text(verdict, encoding="utf8")
-        return self.call("review", stage=task["phase"], agent="V", token=task["token"],
+        return self.call("review", stage=task["phase"], agent=task["agent"], token=task["token"],
                          answer="avis",trace="trace")
 
     def check(self, phase="final"):
@@ -73,6 +79,23 @@ class ProfileTest(unittest.TestCase):
             with self.subTest(s=s), self.assertRaises(ValueError):
                 self.start()
         self.assertTrue(all(json.loads(x)["etat"]=="BLOQUÉ" for x in self.log.read_text().splitlines()))
+
+    def test_juridique_exige_deux_sessions_et_deux_avis_sur_la_meme_version(self):
+        self.prepare()
+        final = self.call("assign", role="verificateur", agent="V", stage="final", file="texte", sources="sources")
+        self.answer(final)
+        with self.assertRaises(ValueError):
+            self.check()
+        with self.assertRaises(ValueError):
+            self.call("assign", role="auditeur-omissions", agent="V", stage="omissions", file="texte", sources="sources")
+        self.answer(self.audit(), "CRITIQUE\nDestinataire absent dans le passage.")
+        with self.assertRaises(ValueError):
+            self.check()
+        self.answer(self.audit())
+        self.check()
+        self.answer(self.audit(render="rendu"))
+        with self.assertRaises(ValueError):
+            self.check()
 
     def test_no_start(self):
         with self.assertRaises(ValueError):
@@ -145,7 +168,7 @@ class ProfileTest(unittest.TestCase):
             if phase=="data":
                 self.call("rewrite",agent="Auteur",file="texte",original="original")
         events=[json.loads(x) for x in self.log.read_text().splitlines()]
-        self.assertEqual(len([x for x in events if x["action"]=="review"]),8)
+        self.assertEqual(len([x for x in events if x["action"]=="review" and x.get("phase")!="omissions"]),8)
         self.assertTrue(all(x["profil"]=="ymyl_juridique" for x in events))
 
     def test_no_silent_approval(self):

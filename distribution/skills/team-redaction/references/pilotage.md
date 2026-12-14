@@ -37,13 +37,15 @@ L’auditeur et le vérificateur travaillent indépendamment du rédacteur. Pour
 4. Après la dernière modification, refaire la couverture sur le texte livré. Demander au vérificateur la comparaison complète de la spécification 02, sur l’original, les données, le dernier texte et le rendu disponible. Inclure les nouvelles démarches. Conserver les autres passes du workflow et répéter le contrôle juridique si une passe ultérieure modifie le résultat.
 
 ```sh
-piloter_redaction assign --role auditeur-omissions --agent audit-1
 piloter_redaction assign --role verificateur --agent controle-1 --stage data --file dossier/data.md --sources dossier/sources.md
 # Recueillir la réponse authentique et reprendre le token du paquet précédent.
 piloter_redaction review --agent controle-1 --stage data --token "$jeton_data" --answer dossier/avis-data.md --trace dossier/preuves-data.md
 piloter_redaction validate --stage data --file dossier/data.md
 # Après les accords habituels et la dernière passe. --original donne le premier jet en création.
 piloter_redaction rewrite --agent auteur-1 --file dossier/final.md --original dossier/premier-jet.md
+piloter_redaction assign --role auditeur-omissions --agent audit-1 --stage omissions --file dossier/final.md --sources dossier/sources.md --render dossier/rendu.html
+# Transmettre le mandat à l’auditeur indépendant et enregistrer sa réponse et sa trace.
+piloter_redaction review --agent audit-1 --stage omissions --token "$TOKEN_OMISSIONS" --answer dossier/avis-omissions.md --trace dossier/trace-omissions.md
 piloter_redaction assign --role verificateur --agent controle-2 --stage final --file dossier/final.md --sources dossier/sources.md --render dossier/rendu.html
 piloter_redaction review --agent controle-2 --stage final --token "$jeton_final" --answer dossier/avis-final.md --trace dossier/preuves-final.md
 piloter_redaction validate --stage final --file dossier/final.md --render dossier/rendu.html

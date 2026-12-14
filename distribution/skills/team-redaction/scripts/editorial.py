@@ -18,6 +18,7 @@ ROLES = ("pilote", "recherche", "redacteur", "verificateur", "auditeur-omissions
 OPERATIONS = ("creation", "reecriture", "optimisation", "mise-a-jour")
 VERDICTS = ("CONFORME", "À CORRIGER", "CRITIQUE", "INDÉTERMINÉ")
 GATES = ("data", "final")
+REVIEW_STAGES = (*GATES, "omissions")
 
 
 def require(ok, reason):
@@ -192,6 +193,9 @@ def execute(root, folder, action, kw, event):
             if strict:
                 authors = state["agents"].get("redacteur", [])
                 reviewers = state["agents"].get("verificateur", []) + state["agents"].get("auditeur-omissions", [])
+                if role in ("auditeur-omissions", "verificateur"):
+                    other = "verificateur" if role == "auditeur-omissions" else "auditeur-omissions"
+                    require(agent not in state["agents"].get(other, []), "Les deux contrôles doivent être indépendants")
                 if role == "redacteur":
                     require(agent not in reviewers, "Le rédacteur et le contrôleur doivent être indépendants")
                 if role in ("verificateur","auditeur-omissions"):
@@ -199,9 +203,10 @@ def execute(root, folder, action, kw, event):
             state["agents"].setdefault(role, []).append(agent)
             result["agent"] = event["agent"] = agent
             if stage:
-                require(strict and stage in GATES and role == "verificateur", "Contrôle de phase réservé au vérificateur")
+                expected_role = "auditeur-omissions" if stage == "omissions" else "verificateur"
+                require(strict and stage in REVIEW_STAGES and role == expected_role, "Rôle incorrect pour cette phase")
                 files = {"objet":artifact(root, kw.get("file"))}
-                if stage == "final":
+                if stage in ("final", "omissions"):
                     require(state.get("data_ok"), "Validation des données requise")
                     files["donnees"] = approved("data")["files"]["objet"]
                     require(state.get("rewrite") == files["objet"], "Réécriture à confirmer sur cette version")
@@ -210,13 +215,20 @@ def execute(root, folder, action, kw, event):
                 else:
                     for key in ("data_ok", "rewrite"):
                         state.pop(key, None)
-                    state["audit"].pop("final", None)
-                    state["pending"].pop("final", None)
+                    for phase in ("final", "omissions"):
+                        state["audit"].pop(phase, None)
+                        state["pending"].pop(phase, None)
                 files["sources"] = artifact(root, kw.get("sources"))
                 state["audit"].pop(stage, None)
                 ticket = {"phase":stage,"agent":agent,"files":files,"token":secrets.token_hex(16)}
                 state["pending"][stage] = ticket
                 result["attendu"] = "Avis juridique indépendant sur cette version. Transmettre les preuves séparément."
+                if stage == "omissions":
+                    result["attendu"] = ("Vérifier les démarches dans les originaux. Reconstituer chaque acteur, destinataire, "
+                        "copie, forme, temporalité et condition, et rapprocher chaque élément de la formulation du texte. "
+                        "Comparer les formulaires primaires et leurs réserves aux synthèses. Une condition facultative "
+                        "devenue obligatoire change le sens. Localiser le passage, la conséquence et la preuve. "
+                        "Consigner les rapprochements dans la trace séparée. En cas de preuve décisive manquante : INDÉTERMINÉ.")
                 result.update(ticket)
                 event.update(ticket)
         if action == "resume":
@@ -231,19 +243,21 @@ def execute(root, folder, action, kw, event):
             state["original"] = artifact(root, folder / "original")
             result["original"] = event["original"] = state["original"]
         state["rewrite"] = artifact(root, kw.get("file"))
-        state["audit"].pop("final", None)
-        state["pending"].pop("final", None)
+        for phase in ("final", "omissions"):
+            state["audit"].pop(phase, None)
+            state["pending"].pop(phase, None)
         event.update(agent=kw["agent"], version=state["rewrite"])
     elif action == "review":
-        require(strict and stage in GATES, "Contrôle hors profil")
+        require(strict and stage in REVIEW_STAGES, "Contrôle hors profil")
         ticket = state["pending"].get(stage)
         require(ticket and ticket["token"] == kw.get("token") and ticket["agent"] == kw.get("agent"),
                 "Mission indépendante non retrouvée ou déjà utilisée")
         for item in ticket["files"].values():
             verify(root, item)
-        if stage == "final":
+        if stage in ("final", "omissions"):
             approved("data")
         answer = read(local(root, kw.get("answer"))).decode().strip()
+        require(answer, "Avis vide")
         verdict = answer.splitlines()[0]
         require(verdict in VERDICTS, "Verdict absent ou inconnu")
         require(verdict != "CONFORME" or answer == verdict, "CONFORME doit être la réponse entière")
@@ -267,6 +281,11 @@ def execute(root, folder, action, kw, event):
                 approved("data")
                 require(state.get("rewrite") == event["version"], "Nouvelle réécriture à vérifier")
             report = compare(stage)
+            if stage == "final":
+                omission = compare("omissions")
+                for item in ("sources", "rendu", "donnees"):
+                    require(omission["files"].get(item) == report["files"].get(item), "Pièces différentes entre contrôles : " + item)
+                event["controle_omissions"] = omission["token"]
             if kw.get("render"):
                 require(artifact(root, kw["render"]) == report["files"].get("rendu"), "Rendu non contrôlé")
             if stage == "data":
