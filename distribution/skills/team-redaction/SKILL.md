@@ -41,7 +41,7 @@ Règles :
 - **Aucune phase sautée**, y compris pour un article court ou urgent. La rédaction n'utilise que la data posée et validée en phase 3 et la FAQ validée en phase 4 : une info absente de ces phases n'entre pas dans le texte.
 - Sauvegarder chaque phase validée dans le fichier de travail, avec la date de validation.
 
-Appliquer la section « Couverture des connaissances indispensables » de `.claude/skills/seo-workflow-article/SKILL.md` à la remise des données sous les Hn puis sur la version finale avant le Juge contenu.
+Appliquer la section « Couverture des connaissances indispensables » de `.claude/skills/seo-workflow-article/SKILL.md` avant la validation des données sous les Hn, puis dès le brouillon complet. Après une omission démontrée, le rédacteur corrige et le pilote relance l’auditeur sur la version corrigée avant de la soumettre à validation.
 
 ## Vue d'ensemble
 

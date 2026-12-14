@@ -175,7 +175,9 @@ Output : article complet + checklist qualité.
 
 Avant de soumettre les données sous les Hn à validation, le pilote lance l’agent `auditeur-omissions` en mode production. Il lui transmet le projet, la version du dossier, le lecteur, les sources accessibles et les restrictions. L’agent recherche les connaissances indépendamment du brief. Le pilote consigne le verdict dans le wiki du projet et traite les omissions démontrées avant la validation des données. Il présente à l’arbitrage les points indéterminés qui empêchent de valider la couverture.
 
-Après les contrôles d’exactitude et de raisonnement prévus par le projet, le même rôle réalise une passe indépendante sur la version finale avant le jugement éditorial. Une omission démontrée revient à la phase concernée. Le pilote fait contrôler la version corrigée avant de poursuivre. Pour un pilote en lecture seule, relever les résultats sans corriger les contenus.
+Dès que le brouillon est complet, avant de le soumettre à validation et avant le premier jugement éditorial, le pilote confie sa version exacte à `auditeur-omissions`. L’auditeur compare le brouillon au référentiel du projet et vérifie les connaissances applicables dans les sources originales autorisées. Toute omission importante démontrée est remise au rédacteur avec le passage concerné, le passage source précis, la conséquence pour le lecteur et la correction minimale.
+
+Le rédacteur corrige le brouillon. Si la correction introduit une donnée, change la structure ou modifie la FAQ, le pilote rouvre la phase concernée selon les validations existantes. Il relance ensuite l’auditeur sur la version corrigée et consigne le verdict et la version dans le suivi. Répéter la boucle tant qu’une omission importante démontrée reste ouverte. Un verdict indéterminé est présenté au valideur avec les preuves manquantes. Si la réécriture ou un autre contrôle change la couverture, l’auditeur contrôle à nouveau la version à soumettre. En pilote lecture seule, travailler sur une copie explicitement destinée au test.
 
 ### Contrôle final d’utilité éditoriale
 
