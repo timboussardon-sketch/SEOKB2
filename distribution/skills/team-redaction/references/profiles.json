@@ -1,0 +1,35 @@
+{
+  "standard": {
+    "mode": "standard",
+    "roles": {
+      "pilote": "Lire le profil avant délégation. Conserver le circuit commun, les cinq phases et leurs accords. Consigner chaque contrôle réellement exécuté.",
+      "recherche": "Identifier la cible, la promesse et les sources autorisées. Vérifier les versions et les conditions applicables par action.",
+      "redacteur": "Appliquer les validations des cinq phases, la voix du projet et les règles françaises. Conserver le texte déjà suffisant.",
+      "verificateur": "Lire la page seule et vérifier indépendamment les faits, les preuves, le rendu et la cohérence des phases.",
+      "auditeur-omissions": "Appliquer la méthode de couverture existante selon le périmètre. Vérifier les connaissances indispensables, sans quota.",
+      "juge-contenu": "Appliquer le jugement éditorial indépendant au texte et à son rendu. La note ne lève aucun blocage."
+    },
+    "files": []
+  },
+  "ymyl_juridique": {
+    "mode": "double_review",
+    "roles": {
+      "pilote": "Lire le profil avant délégation. Conserver le circuit commun, les cinq phases et leurs accords. Consigner chaque contrôle réellement exécuté. Charger les deux textes joints et transmettre aux agents cette consigne avec les spécifications. Interdire toute validation des données ou clôture sans avis conforme portant sur la bonne version.",
+      "recherche": "Identifier la cible, la promesse et les sources autorisées. Vérifier les versions et les conditions applicables par action. Établir indépendamment les conditions et exceptions de chaque démarche selon la spécification 02, y compris les règles communes. Vérifier sur les originaux officiels les références du registre, l’index, les réformes et les irrecevabilités.",
+      "redacteur": "Appliquer les validations des cinq phases, la voix du projet et les règles françaises. Conserver le texte déjà suffisant. Appliquer intégralement la spécification 01 pendant la rédaction et après les retouches. Préserver l’original, les nuances, le format et les passages clairs. Rendre au vérificateur l’original, le texte, les données et les incertitudes. Aucun conseil juridique.",
+      "verificateur": "Lire la page seule et vérifier indépendamment les faits, les preuves, le rendu et la cohérence des phases. Appliquer la spécification 02 en lecture seule avant validation des données puis sur la toute dernière version. Établir sa référence avant les conclusions du rédacteur. Comparer sources, texte et original. Verdict seul sur la première ligne. Si conforme, répondre exclusivement CONFORME. Séparer les preuves du verdict.",
+      "auditeur-omissions": "Appliquer la méthode de couverture existante selon le périmètre. Vérifier les connaissances indispensables, sans quota. Compléter la recherche indépendante de la spécification 02. Ne signaler que les omissions prouvées et décisives. Remettre les preuves au pilote. Ne pas confondre cet audit avec le verdict juridique.",
+      "juge-contenu": "Appliquer le jugement éditorial indépendant au texte et à son rendu. La note ne lève aucun blocage. Préserver le sens et les réserves des spécifications 01 et 02. Signaler au pilote toute incertitude déterminante. Aucun ajout artificiel."
+    },
+    "files": [
+      {
+        "name": "01-YMYL-reecriture-juridique.md",
+        "sha256": "45da37d7e1121ff006ea9f298323983cda81e7e0b950393a65f4cbe4101389b6"
+      },
+      {
+        "name": "02-YMYL-controle-sens-omissions.md",
+        "sha256": "019eb2c261e2c16d2f018896eda4d0a9643e7175c7eb8332f9edf4dbcad400fa"
+      }
+    ]
+  }
+}

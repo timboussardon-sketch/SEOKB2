@@ -1,0 +1,69 @@
+# Piloter une mission de rédaction
+
+Une mission concerne un seul contenu, une version de travail et un coffre. Le profil s’ajoute aux cinq phases, aux vérifications et aux accords habituels. Aucun code de sortie n’autorise une publication. Ne pas publier le journal ou les preuves de travail.
+
+## Ouverture obligatoire avant toute délégation
+
+Identifier la racine du projet actif, jamais celle de la bibliothèque commune ou d’un autre client. Pour une copie de travail, utiliser le coffre de référence du projet, y déposer dans le dossier de travail une copie fidèle des versions à contrôler et vérifier leur empreinte contre les fichiers réels. Ne pas utiliser une autre configuration en cas de problème.
+
+Le pilote lance `scripts/editorial.py` du skill `team-redaction` sous Python 3.10 ou plus. Les chemins des pièces sont relatifs au projet. Exemple en shell depuis le coffre, avec les variables adaptées au contenu. `PILOTE` désigne ce script. Choisir un identifiant de mission neuf et stable.
+
+```sh
+projet="$PWD"
+mission="guide-2026-12-14-v1"
+piloter_redaction() {
+  python3 "$PILOTE" "$1" --project "$projet" --mission "$mission" "${@:2}"
+}
+piloter_redaction start --operation reecriture --original dossier/initial.md
+piloter_redaction assign --role recherche --agent recherche-1
+piloter_redaction assign --role redacteur --agent auteur-1
+```
+
+Opérations possibles : `creation`, `reecriture`, `optimisation`, `mise-a-jour`. En création, conserver le premier jet avant la première retouche. Pour une page existante sans original antérieur, donner le motif réel avec `--original-absent` et inscrire la limite dans le suivi interne. Au retour dans une mission, exécuter `resume`, relire le journal et reprendre uniquement les phases restées valides. Le pilote relit la configuration et les fichiers de règles à chaque commande.
+
+Pour chaque rôle, lancer `assign` avec un identifiant de session distinct par intervenant. Joindre explicitement **la sortie complète** à la consigne de délégation, avec la cible, la promesse, le territoire, la période et les pièces pertinentes. Les spécifications chargées doivent parvenir en entier à l’agent, par le paquet retourné ou par des fichiers vérifiés de même empreinte. Le coordinateur conserve l’identifiant réel de la session dans le suivi. Aucun travail délégué si la commande échoue. Les règles sont locales, sans recours à la mémoire du modèle.
+
+## Profil standard
+
+Garder les validations, l’audit d’omissions, la relecture et le jugement éditorial existants. Lancer les commandes `validate` ci-dessous avant les validations ordinaires, sans exiger d’avis juridique ou de réécriture supplémentaire. Si aucun changement n’est nécessaire, préserver le texte.
+
+## Profil juridique
+
+L’auditeur et le vérificateur travaillent indépendamment du rédacteur. Pour ces deux missions, commencer par la promesse et la cible seules. Demander au vérificateur de consigner sa référence indépendante avant d’ouvrir les conclusions du rédacteur. Ne pas lui fournir un verdict attendu. Réserver la section de tests de la spécification 02 aux évaluations, en cachant les réponses dans les épreuves en aveugle.
+
+1. Avant le brief, contrôler les versions et les connaissances applicables. Ouvrir le registre du projet, le RAG disponible, les renvois entre codes, les sources officielles et les décisions originales. Interroger chaque démarche séparément, même secondaire. Une recherche vide ne dispense jamais de vérifier les originaux. Écarter les synthèses incertaines. Contrôler les dates des actes, les exceptions, les obligations fiscales et administratives, les régularisations et les causes d’irrecevabilité. Aucun cabinet, forum ou service commercial. Sur évolution d’une source, identifier les contenus qui en dépendent, rouvrir les contrôles concernés et actualiser le relevé des sources.
+2. Avant l’accord sur les données, appliquer le contrôle de couverture et demander l’avis indépendant sur le dossier de données. Le fichier des sources date chaque original, précise le champ, les passages et la version. L’actualiser dès qu’une preuve change. La trace séparée du pilote identifie les pièces, vérifications réellement exécutées et limites. Ne pas générer soi-même un avis favorable.
+3. Le rédacteur applique la spécification 01 pendant la rédaction et après les retouches, y compris les passes de français clair. Préserver le fichier initial, les passages déjà clairs, les titres, liens, format et réserves. Transmettre les points incertains. Aucune recommandation individualisée.
+4. Après la dernière modification, refaire la couverture sur le texte livré. Demander au vérificateur la comparaison complète de la spécification 02, sur l’original, les données, le dernier texte et le rendu disponible. Inclure les nouvelles démarches. Conserver les autres passes du workflow et répéter le contrôle juridique si une passe ultérieure modifie le résultat.
+
+```sh
+piloter_redaction assign --role auditeur-omissions --agent audit-1
+piloter_redaction assign --role verificateur --agent controle-1 --stage data --file dossier/data.md --sources dossier/sources.md
+# Recueillir la réponse authentique et reprendre le token du paquet précédent.
+piloter_redaction review --agent controle-1 --stage data --token "$jeton_data" --answer dossier/avis-data.md --trace dossier/preuves-data.md
+piloter_redaction validate --stage data --file dossier/data.md
+# Après les accords habituels et la dernière passe. --original donne le premier jet en création.
+piloter_redaction rewrite --agent auteur-1 --file dossier/final.md --original dossier/premier-jet.md
+piloter_redaction assign --role verificateur --agent controle-2 --stage final --file dossier/final.md --sources dossier/sources.md --render dossier/rendu.html
+piloter_redaction review --agent controle-2 --stage final --token "$jeton_final" --answer dossier/avis-final.md --trace dossier/preuves-final.md
+piloter_redaction validate --stage final --file dossier/final.md --render dossier/rendu.html
+```
+
+Le fichier d’avis contient le verdict en première ligne sans balisage. S’il n’y a aucune anomalie, le vérificateur rend uniquement `CONFORME`. Les rapports internes de l’auditeur générique et la note du juge restent distincts. Pour `À CORRIGER`, `CRITIQUE` ou `INDÉTERMINÉ`, localiser le problème, le risque, la preuve ou son absence et la correction minimale. Reprendre le brief, les données ou la rédaction selon l’origine. Vérifier les dépendances, puis refaire `assign`, `review` et `validate` sur les versions corrigées. Aucune note éditoriale ne lève un blocage. Ne pas convertir un ancien verdict « VALIDÉ » en contrôle juridique.
+
+## Journal et limites
+
+`.editorial/missions/<id>/journal.jsonl` conserve les événements horodatés. `etat.json` conserve l’état, les empreintes et les avis associés à cette mission. Conserver ces dossiers privés, hors des pages livrées. L’archive ne tient pas lieu de signature numérique. Le script vérifie les fichiers et l’ordre des opérations. La qualité des sources et du sens reste à évaluer par les agents. Ne jamais présenter ce contrôle comme une certification par un juriste.
+
+Une erreur renvoie 2. Un contrôle défavorable enregistré renvoie 3. Ne pas poursuivre la validation. Une configuration absente, inconnue, invalide ou modifiée bloque la délégation et la validation. Après un changement de profil, ouvrir une nouvelle mission et réexaminer les contrôles concernés.
+
+## Configuration et extension
+
+Le fichier local `config/editorial.yaml` utilise le schéma YAML plat strict ci-dessous. Il accepte les commentaires et les valeurs de profil simples ou entre guillemets. Ne pas deviner le profil d’un nouveau projet. Choisir uniquement un profil validé.
+
+```yaml
+version: 1
+profile: standard
+```
+
+L’autre profil livré est `ymyl_juridique`. Pour en ajouter un, créer son entrée dans `references/profiles.json`, définir ses consignes par rôle et ses documents versionnés sous `references/profiles/<profil>/` avec leurs empreintes SHA-256. Réutiliser le mode `standard` ou `double_review` si le contrat convient. Un autre type de contrôle exige un mode et ses tests. Ne pas copier l’équipe. Lancer les tests en isolation avant activation.

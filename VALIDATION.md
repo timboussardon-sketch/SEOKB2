@@ -1,3 +1,10 @@
+# Vérifications du candidat local 2.12.0 du 14 décembre 2026
+
+- 202 tests réussis sur macOS avec Python 3.14, dont les 16 tests du pilote dans `tests/redaction`. Les 186 autres tests couvrent le socle (56 dont 8 tests d’installation), la stratégie (91), la stratégie contenu (9), les mots-clés (10), la roadmap (15), le maillage (1) et le clustering (4). Les tests sémantiques exigent notamment openpyxl. L’exécution sous Python 3.9 ne convient pas.
+- 58 tests du contrôle de couverture rejoués sur une copie temporaire des scripts portables et des données fictives de référence. Les données privées et les démonstrations internes restent hors distribution.
+- Installation neuve, migration 2.10.0 et migration 2.11.0 en dossiers temporaires. Diagnostic installé sur 1 396 fichiers, zéro écart. Préservation des fichiers du projet et du choix local, refus d’un choix contradictoire. Configuration absente ou invalide bloquée. Réinstallation à l’identique et reprise avec la même mission et le même contrôle en attente.
+- Contrôles des quatre opérations, des deux profils, de la conservation de l’original et de l’indépendance du contrôle, des erreurs et des pièces modifiées. Deux avis simulés pour le parcours technique. Sept cas fictifs relus séparément en aveugle, avec détection de quatre défauts, deux formulations suffisantes et une incertitude déterminante. Aucun de ces tests ne constitue un avis juridique ou une publication.
+
 # Vérifications SEOKB2 2.10.0 — 14 décembre 2026
 
 - 186 tests réussis sur macOS. Les suites couvrent le socle (56), la stratégie (91), le contenu (9), les stratégies par mot-clé (10), la roadmap (15), le maillage (1) et le clustering (4).

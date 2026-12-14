@@ -1,0 +1,220 @@
+"""Régression des deux parcours, sans accès externe ni article réel."""
+import json
+import sys
+import shutil
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2] / "distribution/skills/team-redaction"
+sys.path.insert(0, str(ROOT / "scripts"))
+import editorial as e
+
+
+class ProfileTest(unittest.TestCase):
+    def setUp(self):
+        t = TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.p = Path(t.name).resolve() / "projet test"
+        self.config = self.p / e.CONFIG
+        self.config.parent.mkdir(parents=True)
+        self.log = self.p / ".editorial/missions/test/journal.jsonl"
+        for name in ["data","texte","original","avis","trace","rendu","sources"]:
+            (self.p / name).write_text(name if name != "avis" else "CONFORME", encoding="utf8")
+        self.set_profile("ymyl_juridique")
+
+    def set_profile(self, name):
+        self.config.write_text("version: 1\nprofile: " + name + "\n")
+
+    def call(self, action, **options):
+        return e.run(self.p, "test", action, **options)
+
+    def start(self, op="creation", **kw):
+        return self.call("start", operation=op, **kw)
+
+    def author(self):
+        return self.call("assign", role="redacteur", agent="Auteur")
+
+    def ask(self, phase="data", **kw):
+        return self.call("assign", role="verificateur", agent="V", stage=phase,
+                         file="data" if phase=="data" else "texte", sources="sources", **kw)
+
+    def answer(self, task, verdict="CONFORME"):
+        (self.p/"avis").write_text(verdict, encoding="utf8")
+        return self.call("review", stage=task["phase"], agent="V", token=task["token"],
+                         answer="avis",trace="trace")
+
+    def check(self, phase="final"):
+        return self.call("validate", stage=phase, file="data" if phase=="data" else "texte")
+
+    def prepare(self):
+        self.start()
+        self.author()
+        self.answer(self.ask())
+        self.check("data")
+        self.call("rewrite", agent="Auteur", original="original", file="texte")
+
+    def test_standard(self):
+        self.set_profile("standard")
+        self.assertEqual(self.start()["specifications"],{})
+        self.assertFalse(self.author()["controles_requis"])
+        self.check("data")
+        self.check()
+
+    def test_config_refused(self):
+        for s in [None,"", "profile: standard", "version: 1\nprofile: extra", "version: 1\nprofile: []",
+                  "version: 2\nprofile: standard", "version: 1\nprofile: standard\nprofile: standard",
+                  "version: 1\nprofile: standard\nfoo: bar"]:
+            if s is None:
+                self.config.unlink()
+            else:
+                self.config.write_text(s)
+            with self.subTest(s=s), self.assertRaises(ValueError):
+                self.start()
+        self.assertTrue(all(json.loads(x)["etat"]=="BLOQUÉ" for x in self.log.read_text().splitlines()))
+
+    def test_no_start(self):
+        with self.assertRaises(ValueError):
+            self.author()
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_configuration_drift(self):
+        self.prepare()
+        self.answer(self.ask("final"))
+        self.set_profile("standard")
+        for call in [self.author,self.check]:
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_spec_drift(self):
+        tmp = self.p/"copie"
+        shutil.copytree(e.HOME/"references", tmp/"references")
+        with patch.object(e,"HOME",tmp):
+            self.start()
+            doc = next(tmp.glob("references/profiles/ymyl_juridique/*.md"))
+            doc.write_text("substitution")
+            with self.assertRaises(ValueError):
+                self.author()
+            doc.unlink()
+            with self.assertRaises(ValueError):
+                self.author()
+
+    def test_roles_and_operations(self):
+        for op in e.OPERATIONS:
+            m = e.run(self.p, op,"start",operation=op,original="original")
+            self.assertEqual(len(m["specifications"]),2)
+            for i,role in enumerate(e.ROLES[1:]):
+                msg=e.run(self.p,op,"assign",role=role,agent=str(i))
+                self.assertEqual(msg["specifications"],m["specifications"])
+                self.assertTrue(msg["consigne"])
+        self.assertEqual(self.call_other("creation")["operation"],"creation")
+
+    def call_other(self,m):
+        return e.run(self.p,m,"resume")
+
+    def test_existing_page_original(self):
+        with self.assertRaises(ValueError):
+            self.start("reecriture")
+        self.assertIn("non vérifiable",self.start("mise-a-jour",original_absent="non conservé")["limite"])
+
+    def test_original_preserved(self):
+        a=self.start("optimisation",original="original")
+        (self.p/"original").write_text("changement")
+        self.assertEqual((self.p/a["original"]["path"]).read_text(),"original")
+
+    def test_independence(self):
+        self.start()
+        self.author()
+        with self.assertRaises(ValueError):
+            self.call("assign",role="verificateur",agent="Auteur",stage="data",file="data",sources="sources")
+
+    def test_blockers(self):
+        self.start()
+        self.author()
+        for phase in e.GATES:
+            with self.assertRaises(ValueError):
+                self.check(phase)
+            for v in e.VERDICTS[1:]:
+                self.answer(self.ask(phase),v+"\nMotif documenté")
+                with self.assertRaises(ValueError):
+                    self.check(phase)
+            self.answer(self.ask(phase))
+            self.check(phase)
+            if phase=="data":
+                self.call("rewrite",agent="Auteur",file="texte",original="original")
+        events=[json.loads(x) for x in self.log.read_text().splitlines()]
+        self.assertEqual(len([x for x in events if x["action"]=="review"]),8)
+        self.assertTrue(all(x["profil"]=="ymyl_juridique" for x in events))
+
+    def test_no_silent_approval(self):
+        self.prepare()
+        ticket=self.ask("final")
+        for v in ["VALIDÉ","CONFORME\nCRITIQUE","CONFORME."]:
+            with self.assertRaises(ValueError):
+                self.answer(ticket,v)
+        with self.assertRaises(ValueError):
+            self.check()
+        self.answer(ticket)
+        self.check()
+        with self.assertRaises(ValueError):
+            self.answer(ticket)
+        self.ask("final")
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_late_edit(self):
+        self.prepare()
+        self.answer(self.ask("final"))
+        (self.p/"texte").write_text("retouche")
+        with self.assertRaises(ValueError):
+            self.check()
+        self.call("rewrite",agent="Auteur",file="texte")
+        with self.assertRaises(ValueError):
+            self.check()
+        self.answer(self.ask("final"))
+        self.check()
+        (self.p/"data").write_text("autre donnée")
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_render_and_sources(self):
+        self.prepare()
+        self.answer(self.ask("final",render="rendu"))
+        self.check()
+        for f in ["rendu","sources"]:
+            (self.p/f).write_text("différent")
+            with self.assertRaises(ValueError):
+                self.check()
+            (self.p/f).write_text(f)
+
+    def test_pending_drift(self):
+        self.start()
+        ticket=self.ask()
+        (self.p/"data").write_text("correction")
+        with self.assertRaises(ValueError):
+            self.answer(ticket)
+        with self.assertRaises(ValueError):
+            self.check("data")
+
+    def test_outside_project(self):
+        self.start()
+        with self.assertRaises(ValueError):
+            self.call("assign",stage="data",file="../ailleurs",role="verificateur",agent="V",sources="sources")
+        with self.assertRaises(ValueError):
+            e.run(self.p,"../ailleurs","start",operation="creation")
+
+    def test_complete_text_can_stay_identical(self):
+        self.start("reecriture",original="texte")
+        self.author()
+        self.answer(self.ask())
+        self.check("data")
+        self.call("rewrite",file="texte",agent="Auteur")
+        self.answer(self.ask("final"))
+        self.check()
+        self.assertEqual((self.p/"texte").read_text(),"texte")
+
+
+if __name__=="__main__":
+    unittest.main()

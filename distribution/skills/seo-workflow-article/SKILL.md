@@ -5,6 +5,8 @@ description: "Article SEO en 5 phases validées (brief, Hn, data, FAQ, rédactio
 
 # Skill — Workflow Création Article Complet (8 étapes)
 
+**Règle fondamentale de rédaction.** Toute création, réécriture, optimisation ou mise à jour de contenu, y compris sur passation d’une autre équipe, commence par `.claude/skills/team-redaction/SKILL.md`. Avant toute délégation, le pilote exécute `scripts/editorial.py start` ou `resume` selon `references/pilotage.md` de cette équipe. Lire `config/editorial.yaml` du coffre actif, transmettre le paquet `assign` de chaque rôle et exiger les validations journalisées `data` puis `final`. Configuration absente ou invalide, contrôle manquant, anomalie critique ou incertitude déterminante bloquent la validation. Aucune dérogation par note ou mémoire d’agent. Avec `ymyl_juridique`, transmettre les deux spécifications à chaque intervenant, appliquer la réécriture 01 et demander le contrôle indépendant 02 avant validation des données puis après la dernière retouche. Préserver les passages corrects. Garder le parcours habituel en `standard`.
+
 ## Workflow obligatoire pour toute rédaction et correction (règle du 2026-11-06)
 
 Toujours appliquer **brief → structure Hn → data dans les Hn → FAQ → rédaction**, avec validation explicite de chaque phase avant la suivante. Cela s'applique aussi à une réécriture, à une correction de wording et à une passe anti-IA sur un article ou une page de contenu. La longueur, l'urgence et le caractère mineur de la correction ne permettent pas de sortir du workflow.

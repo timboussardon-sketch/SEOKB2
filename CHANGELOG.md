@@ -1,5 +1,9 @@
 # Versions
 
+## 2.12.0 — candidat local
+
+La Team Rédaction charge le profil du coffre avant toute délégation. Le profil standard conserve le parcours habituel. Le profil juridique ajoute les deux spécifications, la vérification des versions, deux avis indépendants et la reprise des contrôles sur preuve. L’installation préserve le choix local.
+
 ## 2.11.0 — 2026-12-14
 
 L’auditeur d’omissions contrôle la couverture des connaissances indispensables avant la validation des données et avant le jugement éditorial final.

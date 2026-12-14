@@ -5,6 +5,16 @@ description: "Team Rédaction : brief, structure Hn, données dans les Hn, FAQ, 
 
 # Team Rédaction — Rédaction SEO complète en 5 phases
 
+## Règle fondamentale du pilote avant toute délégation
+
+Pour **chaque création, réécriture, optimisation ou mise à jour**, même en reprise ou sur un brief fourni, ouvrir `references/pilotage.md` de ce skill. Exécuter `scripts/editorial.py start` (ou `resume`) avec le coffre actif et la mission, avant le brief et avant toute délégation. Le pilote lit `config/editorial.yaml`. Si le profil, les règles ou une preuve sont absents, invalides ou périmés, signaler le motif et bloquer la validation automatique. Aucun profil par défaut. À chaque délégation, exécuter `assign` et joindre la sortie complète au mandat de l’agent. Associer les spécialistes du brief, des Hn, des données et de la FAQ au rôle `recherche`, les auteurs au rôle `redacteur`.
+
+Le profil `standard` garde toutes les étapes habituelles. Pour `ymyl_juridique`, charger les deux spécifications vérifiées à chaque mission. Le rédacteur applique la 01 et consigne `rewrite`. Un vérificateur indépendant applique la 02 avant l’accord sur les données et après la toute dernière modification du texte, y compris après le juge et les passes de français. Enregistrer chaque avis avec `review`. Toute anomalie réelle ou incertitude déterminante rouvre la phase concernée. Exiger un nouveau contrôle sur les versions corrigées. Si le texte suffit, conserver le texte et rendre uniquement `CONFORME` pour l’avis juridique.
+
+Pour les deux profils, exiger le succès de `validate --stage data` avant validation des données et de `validate --stage final` sur le livrable exact avant clôture. Conserver le journal de mission et les autres contrôles du parcours. Aucun autre verdict, accord ou score ne remplace ces commandes.
+
+Pour le profil juridique, suivre aussi `references/couverture.md` avant le brief, avant l’accord sur les données et sur le texte final. Les scripts portables sont dans `scripts/couverture/`. Désigner un vérificateur indépendant pour chaque contrôle juridique et joindre les preuves datées.
+
 ## Workflow obligatoire pour toute rédaction et correction (règle du 2026-11-06)
 
 Toujours appliquer **brief → structure Hn → data dans les Hn → FAQ → rédaction**, avec validation explicite de chaque phase avant la suivante. Cela s'applique aussi à une réécriture, à une correction de wording et à une passe anti-IA sur un article ou une page de contenu. La longueur, l'urgence et le caractère mineur de la correction ne permettent pas de sortir du workflow.

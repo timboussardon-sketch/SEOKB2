@@ -1,5 +1,11 @@
 # Installation et migration vers SEOKB2
 
+## Profil de rédaction
+
+Pour initialiser un coffre avec un choix validé, ajouter `--editorial-profile standard` ou `--editorial-profile ymyl_juridique` à la commande d’installation. Sans choix, une installation technique reste possible. Le pilote bloque toute validation éditoriale si `config/editorial.yaml` est absent ou invalide. Ne jamais deviner le profil. La migration conserve le fichier existant, hors manifeste. Un choix contradictoire ou un lien symbolique est refusé.
+
+Le diagnostic `python3 .seokb/runtime/doctor.py` affiche la rubrique `editorial` séparément de l’intégrité de l’installation. Le pilote de `.claude/skills/team-redaction/references/pilotage.md` exige le contrôle du profil à chaque commande. Garder `.editorial/` privé, hors publication, export et partage. La suppression d’un profil ne permet aucune validation automatique.
+
 ## Prérequis
 
 Python 3.10+, Git et accès au dépôt GitHub SEOKB2. Sous Windows, utiliser `py -3` si la commande `python3` n'existe pas. L'accès au dépôt privé peut demander d'accepter son invitation, puis `gh auth login` et `gh auth setup-git`.

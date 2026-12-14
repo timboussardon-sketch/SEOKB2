@@ -1,5 +1,7 @@
 # SEOKB2 — règles du coffre élève
 
+**Règle fondamentale de rédaction.** Toute création, réécriture, optimisation ou mise à jour de contenu, y compris sur passation d’une autre équipe, commence par `.claude/skills/team-redaction/SKILL.md`. Avant toute délégation, le pilote exécute `scripts/editorial.py start` ou `resume` selon `references/pilotage.md` de cette équipe. Lire `config/editorial.yaml` du coffre actif, transmettre le paquet `assign` de chaque rôle et exiger les validations journalisées `data` puis `final`. Configuration absente ou invalide, contrôle manquant, anomalie critique ou incertitude déterminante bloquent la validation. Aucune dérogation par note ou mémoire d’agent. Avec `ymyl_juridique`, transmettre les deux spécifications à chaque intervenant, appliquer la réécriture 01 et demander le contrôle indépendant 02 avant validation des données puis après la dernière retouche. Préserver les passages corrects. Garder le parcours habituel en `standard`.
+
 SEOKB2 est le successeur du système Organikk pour ce coffre. La mise à jour utilise exclusivement le dépôt timboussardon-sketch/SEOKB2.
 
 La racine de travail est le coffre de l'élève. `raw/` contient ses sources immuables ; `wiki/` reçoit ses productions. Ne jamais écrire dans `.seokb/base/` : cette bibliothèque est remplacée lors des mises à jour.

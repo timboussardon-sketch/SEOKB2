@@ -37,7 +37,7 @@ def plan(source, target):
         if start in old:
             if end not in old: raise ValueError('Bloc SEOKB2 incomplet : '+name)
             old=old[:old.index(start)]+old[old.index(end)+len(end):]
-        block='\n'+start+'\nLire `.seokb/AGENTS.md` pour SEOKB2. Ces règles remplacent les anciennes consignes de mise à jour Organikk ; les autres consignes personnelles restent applicables.\n'+end+'\n'
+        block='\n'+start+'\nLire `.seokb/AGENTS.md` pour SEOKB2. Ces règles remplacent les anciennes consignes de mise à jour Organikk ; les autres consignes personnelles restent applicables.\nAvant toute délégation rédactionnelle, y compris en révision, appliquer `team-redaction` et son pilote à `config/editorial.yaml`. Sans profil valide, bloquer la validation.\n'+end+'\n'
         files[name]=(old.rstrip()+'\n'+block).encode()
     # Déclare la vérification au démarrage dans .claude/settings.json, sans toucher au reste.
     sp=checked(target,'.claude/settings.json')
@@ -71,14 +71,41 @@ exec "$PYTHON" -X utf8 "$ROOT/.seokb/runtime/""" + command + '"' + extra + '\n')
             files[rel]=('---\ntype: register\ntitle: '+Path(rel).stem+'\ncreated: 2026-11-06\nupdated: 2026-11-06\ntags: [projet]\nstatus: draft\nconfidence: high\nsources: 0\n---\n\n'+content).encode()
     return files
 
-def install(source,target,replace=False,dry=False):
+def editorial(source, target, choice, payload):
+    import importlib.util
+    path=source/'distribution/skills/team-redaction/scripts/editorial.py'
+    spec=importlib.util.spec_from_file_location('editorial',path)
+    pilot=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pilot)
+    config=checked(target,pilot.CONFIG)
+    if not config.exists() and choice is not None:
+        # Validate the proposed configuration without touching the target, including on dry runs.
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve()
+            seed=root/pilot.CONFIG
+            seed.parent.mkdir()
+            seed.write_text('version: 1\nprofile: '+choice+'\n',encoding='utf-8')
+            code=pilot.profile(root)[0]
+            payload[pilot.CONFIG]=seed.read_bytes()
+            return {'profile':code,'configuration':'initialisation'}
+    try:
+        code=pilot.profile(target.resolve())[0]
+    except (ValueError,OSError,KeyError,TypeError) as exc:
+        if choice is not None: raise ValueError('Profil local à examiner avant installation : '+str(exc))
+        return {'validation':'BLOQUÉE','motif':str(exc)}
+    if choice is not None and code!=choice:
+        raise ValueError('Profil local conservé. Changement explicite requis dans '+pilot.CONFIG)
+    return {'profile':code,'configuration':'conservée'}
+
+def install(source,target,replace=False,dry=False,editorial_profile=None):
     source=source.resolve();target=target.absolute()
     checked(target,'.seokb/manifest.json')
     if target.resolve()==source: raise ValueError('Choisir un coffre distinct du dépôt source.')
-    for required in ['VERSION','distribution/AGENTS.md','distribution/skills/mise-a-jour/SKILL.md','scripts/update.py','wiki/index.md']:
+    for required in ['VERSION','distribution/AGENTS.md','distribution/skills/team-redaction/scripts/editorial.py','distribution/skills/mise-a-jour/SKILL.md','scripts/update.py','wiki/index.md']:
         if not (source/required).is_file(): raise ValueError('Distribution incomplète : '+required)
     mf=target/'.seokb/manifest.json'; previous=json.loads(mf.read_text()) if mf.exists() else {'files':{}}
     payload=plan(source,target); conflicts=[]
+    status=editorial(source,target,editorial_profile,payload)
     for rel,data in payload.items():
         p=checked(target,rel)
         if p.exists() and not p.is_file(): raise ValueError('Fichier attendu : '+rel)
@@ -97,12 +124,12 @@ def install(source,target,replace=False,dry=False):
     stale=[]
     for rel,sha in previous['files'].items():
         p=checked(target,rel)
-        if rel not in payload and p.is_file():
+        if rel!='config/editorial.yaml' and rel not in payload and p.is_file():
             if digest(p.read_bytes())!=sha: conflicts.append(rel)
             stale.append(rel)
     if conflicts and not replace: raise ValueError('Conflits locaux ; rien modifié. Examiner avant --replace-modified :\n'+'\n'.join(conflicts))
     changed={rel:data for rel,data in payload.items() if not (target/rel).exists() or (target/rel).read_bytes()!=data}
-    if dry: return {'version':(source/'VERSION').read_text().strip(),'files':len(payload),'changes':len(changed),'conflicts':conflicts,'dry_run':True}
+    if dry: return {'version':(source/'VERSION').read_text().strip(),'files':len(payload),'changes':len(changed),'conflicts':conflicts,'dry_run':True,'editorial':status}
     target.mkdir(parents=True,exist_ok=True)
     backup=target/'_backups/seokb2'/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ');backup.mkdir(parents=True)
     operations=list(changed)+stale+['.seokb/manifest.json']; existed=[];written=[]
@@ -121,11 +148,11 @@ def install(source,target,replace=False,dry=False):
                 if os.path.exists(tmp): os.unlink(tmp)
             written.append(rel)
         for rel in stale: checked(target,rel).unlink()
-        state={'version':(source/'VERSION').read_text().strip(),'repository':'https://github.com/timboussardon-sketch/SEOKB2.git','files':{k:digest(v) for k,v in payload.items() if not k.startswith('wiki/') and k!='.claude/settings.json'}}
+        state={'version':(source/'VERSION').read_text().strip(),'repository':'https://github.com/timboussardon-sketch/SEOKB2.git','files':{k:digest(v) for k,v in payload.items() if not k.startswith('wiki/') and k not in ('.claude/settings.json','config/editorial.yaml')}}
         mf.write_text(json.dumps(state,indent=2)+'\n')
     except BaseException:
         restore(target,backup);raise
-    return {'version':state['version'],'files':len(payload),'changes':len(changed),'backup':str(backup),'doctor':'python .seokb/runtime/doctor.py (ou python3)'}
+    return {'editorial':status,'version':state['version'],'files':len(payload),'changes':len(changed),'backup':str(backup),'doctor':'python .seokb/runtime/doctor.py (ou python3)'}
 
 def restore(target,backup):
     receipt=json.loads((backup/'rollback.json').read_text())
@@ -137,9 +164,10 @@ def restore(target,backup):
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--target',type=Path,required=True);ap.add_argument('--source',type=Path,default=Path(__file__).resolve().parents[1]);ap.add_argument('--dry-run',action='store_true');ap.add_argument('--replace-modified',action='store_true');ap.add_argument('--rollback',type=Path)
+    ap.add_argument('--editorial-profile',choices=('standard','ymyl_juridique'))
     args=ap.parse_args()
     try:
         if args.rollback: restore(args.target.absolute(),args.rollback.resolve());print('Sauvegarde restaurée.');return
-        print(json.dumps(install(args.source,args.target,args.replace_modified,args.dry_run),ensure_ascii=False,indent=2))
+        print(json.dumps(install(args.source,args.target,args.replace_modified,args.dry_run,args.editorial_profile),ensure_ascii=False,indent=2))
     except (ValueError,OSError,json.JSONDecodeError) as e: print(str(e),file=sys.stderr);sys.exit(1)
 if __name__=='__main__':main()
