@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 import sys
 import tempfile
-import threading
 import types
 import unittest
 from unittest.mock import patch
@@ -101,17 +100,45 @@ class OrchestrationTest(unittest.TestCase):
     def test_run_ready_snapshot_stops_at_reviews(self):
         self.approve(self.started['mission'])
         invoked = []
-        lock = threading.Lock()
+
         def provider(task, workspace):
-            with lock: invoked.append(task['mission']['phase'])
+            invoked.append(task['mission']['phase'])
             return dict(result(task['mission']['phase']), _execution={'provider': 'test', 'mode': 'simulated', 'workspace': str(workspace)})
+
         outcome = self.team.run_ready(self.project, max_jobs=20, workers=3, provider=provider)
-        self.assertEqual(len(outcome['attempted']), 6)
-        self.assertEqual(len(outcome['results']), 6)
+        self.assertEqual(len(outcome['attempted']), 1)
+        self.assertEqual(len(outcome['results']), 1)
         self.assertEqual(outcome['errors'], [])
-        self.assertEqual(set(invoked), {'intentions', 'diagnostic'})
+        first = outcome['results'][0]
+        self.assertEqual(invoked, [first['phase']])
         self.assertFalse(any(m['phase'] == 'questions' for m in self.team.status(self.project)['missions']))
         self.assertEqual(self.team.run_ready(self.project, max_jobs=20, workers=3, provider=provider)['attempted'], [])
+        self.team.approve(first['id'], first['sha'], 'Contrôle simulé', True)
+        following = self.team.run_ready(self.project, max_jobs=20, workers=3, provider=provider)
+        self.assertEqual(len(following['attempted']), 1)
+        self.assertNotEqual(following['attempted'][0], first['id'])
+        self.assertEqual(len(invoked), 2)
+
+    def test_direct_run_and_submission_wait_for_previous_mission(self):
+        self.approve(self.started['mission'])
+        self.team.prepare(self.project)
+        first, following = self.team.next(self.project)['ready'][:2]
+
+        def provider(task, workspace):
+            with self.assertRaisesRegex(ValueError, 'Mission en cours'):
+                self.team.run(following['id'], provider)
+            with self.assertRaisesRegex(ValueError, 'Mission en cours'):
+                self.team.submit(following['id'], result(following['phase']))
+            self.assertEqual(self.team.run_ready(self.project, provider=provider)['attempted'], [])
+            return dict(result(task['mission']['phase']), _execution={'provider': 'test', 'workspace': str(workspace)})
+
+        saved = self.team.run(first['id'], provider)
+        with self.assertRaisesRegex(ValueError, 'Contrôle en attente'):
+            self.team.run(following['id'], provider)
+        with self.assertRaisesRegex(ValueError, 'Contrôle en attente'):
+            self.team.submit(following['id'], result(following['phase']))
+        self.team.approve(saved['id'], saved['sha'], 'Contrôle simulé', True)
+        self.assertEqual(self.team.submit(following['id'], result(following['phase']))['status'], 'review')
 
     def test_failed_role_not_automatically_retried(self):
         def broken(task, workspace):

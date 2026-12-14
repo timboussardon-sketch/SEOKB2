@@ -17,12 +17,12 @@ Pour chaque étape, invoque le skill nommé avec l'outil Skill et applique ses r
 
 | # | Skill | Sortie | Statut |
 |---|---|---|---|
-| 7 | `seo-clustering-mots-cles` | `keywords/clusters-YYYY-MM-DD-slug.md` | HYPOTHÈSE |
+| 7 | `analyse-semantique-seo-geo` puis contrôle avec `seo-clustering-mots-cles` | `keywords/clusters-YYYY-MM-DD-slug.md` | HYPOTHÈSE |
 | 8 | `seo-mots-cles-decisionnels` | `keywords/decisionnels-YYYY-MM-DD-slug.md` | HYPOTHÈSE |
 | 9 | `seo-cluster-aeo` | `clusters/YYYY-MM-DD-slug.md` | HYPOTHÈSE, BLOQUÉ si le pilier l'est |
 | 10 | `seo-modeles-pseo` puis `seo-programmatique-pseo` | `queries/pseo-YYYY-MM-DD-slug.md` | HYPOTHÈSE |
 
-Tu pars des requêtes retenues à l'étape 6, validées par l'utilisateur. Chaque cluster porte une pré-décision URL provisoire : page existante à renforcer ou page à créer. Une page à créer ne passe pas VALIDÉ sans SERP lue. On ne cible jamais une requête que le site couvre déjà : vérifie les URL existantes avant de proposer une création. Pas de cannibalisation affirmée sans SERP ni conflit Search Console.
+Tu pars des requêtes retenues à l'étape 6, validées par l'utilisateur. Lire la procédure architecture.md du skill. Remettre les trois classeurs autonomes et les contrôles au pilote avant les briefs. Conserver les isolées et les incertitudes. Justifier les décisions de page, de section, de FAQ, de fusion à étudier ou de report. Une page à créer ne passe pas VALIDÉ sans SERP lue. On ne cible jamais une requête que le site couvre déjà : vérifie les URL existantes avant de proposer une création. Pas de cannibalisation affirmée sans SERP ni conflit Search Console.
 
 ## Règles
 

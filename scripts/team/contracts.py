@@ -1,4 +1,5 @@
 """Versioned business handoffs for the strategy team, independent of presentation."""
+import semantic_stage
 from datetime import date
 from pathlib import Path
 import json
@@ -18,6 +19,7 @@ SECTION_PHASES = {
     'distribution': {'roadmap'}, 'mesure': {'roadmap'}, 'roadmap': {'roadmap'}, 'actions': {'roadmap'},
 }
 PHASE_ROLES = {'cadrage': 'pilote', 'diagnostic': 'diagnostic-seo', 'panel': 'visibilite-ia', 'observations': 'visibilite-ia', 'opportunites': 'business', 'architecture': 'architecture-roadmap', 'roadmap': 'architecture-roadmap', 'synthese': 'pilote', 'controle': 'qualite', 'exploration': 'recherche', 'strategie-globale': 'pilote', 'priorisation': 'business', 'consolidation': 'architecture-roadmap'}
+PHASE_ROLES[semantic_stage.ROLE] = semantic_stage.ROLE
 PHASE_ROLES.update({phase: 'go-to-market' for phase in GTM_PHASES})
 
 
@@ -133,6 +135,15 @@ def validate(task, result):
         get_stage(task, 'gtm-transmission')
         handoff_ids = {m['id'] for m in task['upstream'] if m['phase'] == 'gtm-transmission'}
         require(any(r['mission_id'] in handoff_ids for r in p['source_refs']), 'Référence au cadrage Go-to-market approuvé requise')
+    if task['project']['brief'].get('semantic_after')=='priorisation' and phase in ('opportunites','strategie-globale'):
+        for required in ('diagnostic','analyse-semantique','priorisation'):
+            require(any(m['phase']==required and m['id'] in {r['mission_id'] for r in p['source_refs']} for m in task['upstream']), 'Consolidation incomplète : '+required)
+    if phase in ('panel','opportunites','architecture','consolidation'):
+        for prior in task['upstream']:
+            if prior['phase']==semantic_stage.ROLE:
+                require(any(r['mission_id']==prior['id'] for r in p['source_refs']), 'Analyse sémantique à référencer')
+    if phase == semantic_stage.ROLE:
+        return semantic_stage.validate(task, p)
     if phase == 'cadrage':
         b = p.get('business')
         require(isinstance(b, dict), 'business requis')
@@ -368,19 +379,22 @@ def validate(task, result):
         text(p.get('overlap_review'), 'Revue des chevauchements requise')
     elif phase == 'priorisation':
         require(is_v3(task), 'Priorisation : workflow v3 requis')
-        global_strategy = get_stage(task, 'strategie-globale')
+        early=task['project']['brief'].get('semantic_after')=='priorisation'
+        global_strategy = {} if early else get_stage(task, 'strategie-globale')
         chosen = p.get('keywords')
         strings(chosen, 'keywords prioritaires')
-        require(5 <= len(chosen) <= 10, 'Sélectionner de 5 à 10 mots-clés après la stratégie globale')
+        require(early or 5 <= len(chosen) <= 10, 'Sélectionner de 5 à 10 mots-clés après la stratégie globale')
         require(len(set(chosen)) == len(chosen) and set(chosen).issubset(candidate_keywords(task)), 'Priorités dupliquées ou absentes de l’exploration')
         eligible = {item['keyword'] for item in global_strategy.get('candidate_decisions', []) if item.get('status') == 'eligible'}
-        require(set(chosen).issubset(eligible), 'Priorité exclue ou non admissible dans la stratégie globale approuvée')
+        require(early or set(chosen).issubset(eligible), 'Priorité exclue ou non admissible dans la stratégie globale approuvée')
         selections = p.get('selections')
         array(selections, 'selections')
         require([row.get('keyword') for row in selections] == chosen, 'La sélection détaillée doit suivre la liste de priorités')
         require([row.get('rank') for row in selections] == list(range(1, len(chosen)+1)) and all(type(row.get('rank')) is int for row in selections), 'Rangs de priorité continus requis')
         global_ids = {m['id'] for m in task['upstream'] if m.get('phase') == 'strategie-globale' and m.get('status') == 'approved'}
-        require(any(ref['mission_id'] in global_ids for ref in p['source_refs']), 'La sélection doit référencer la stratégie globale approuvée')
+        if early:
+            global_ids={m['id'] for m in task['upstream'] if m['phase']=='exploration'}
+        require(any(ref['mission_id'] in global_ids for ref in p['source_refs']), 'La sélection doit référencer la phase amont approuvée')
         evidence_ids = {m['id'] for m in task['upstream'] if m.get('phase') in ('exploration', 'diagnostic', 'observations', 'opportunites') and m.get('status') == 'approved'}
         for row in selections:
             text(row.get('reason'), 'Justification business de la priorité')
@@ -519,6 +533,16 @@ def instruction(task):
     if phase in ('synthese', 'strategie-globale'):
         schema['sections'] = [{'id':s,'content':'texte sourcé','source_refs':[{'mission_id':'','sha':''}]} for s in (SEO_SECTIONS if task['project']['brief']['mode'] == 'seo' else GEO_SECTIONS)]
     mission_text = MISSIONS[phase]
+    if task['project']['brief'].get('semantic_after')=='priorisation':
+        if phase == 'priorisation':
+            schema['keywords']=['sélection business justifiée, sans quota forcé']
+        mission_text = {
+          'priorisation':'Team Mots-clés. Sélectionner les priorités business justifiées parmi les candidats de l’exploration approuvée. Couvrir les exclusions, intentions, questions commerciales et GEO, objections et entités. Transmettre à l’analyse sémantique avant tout brief.',
+          'strategie-globale':'Consolider audit, sélection business et trois analyses sémantiques. Citer ces missions dans source_refs. Arbitrer autorité, architecture, priorités, GEO et roadmap. Remplir candidate_decisions pour chaque candidat. Transmettre à la stratégie de contenu après validation.',
+          'opportunites':'Confronter audit et clusters métier. Citer diagnostic, priorisation et analyse-semantique dans source_refs. Arbitrer les opportunités et les preuves à obtenir.'
+        }.get(phase,mission_text)
+    if any(m['phase']==semantic_stage.ROLE for m in task.get('upstream',[])):
+        mission_text += ' Exploiter et citer la version approuvée de l’analyse sémantique dans source_refs. Distinguer proximité de vocabulaire, intention et preuve.'
     if task['project']['brief'].get('workflow_version', 1) >= 4:
         if phase == 'exploration':
             schema['candidates'] = [dict(schema['candidates'][0], gtm_ids=['ID GTM de la transmission approuvée'], offer='reprendre exactement une offre des IDs GTM référencés')]
@@ -537,5 +561,7 @@ def instruction(task):
       'Si une entrée indispensable manque : status blocked avec blockers non vide ; ne remplis pas le schéma avec des contenus fictifs.\n' + json.dumps(schema, ensure_ascii=False, indent=2))
 
 
+SCHEMAS[semantic_stage.ROLE] = semantic_stage.SCHEMA
+MISSIONS[semantic_stage.ROLE] = semantic_stage.MISSION
 SCHEMAS.update(GTM_SCHEMAS)
 MISSIONS.update(GTM_MISSIONS)

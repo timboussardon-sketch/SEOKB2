@@ -17,7 +17,7 @@ spec.loader.exec_module(canonical)
 
 
 class EndToEndTest(unittest.TestCase):
-    def exercise(self, mode, count, version=2):
+    def exercise(self, mode, count, version=2, **options):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             vault = root / 'vault'
@@ -27,13 +27,27 @@ class EndToEndTest(unittest.TestCase):
             receipt = vault / 'synthetic-response.json'
             receipt.write_text('Réponse synthétique sans lien.')
             team = Team(root / 'data')
-            launched = team.start(dict(name='Fixture', site='example.invalid', objective='Test synthétique', request='Contexte synthétique du test', workflow_version=version, mode=mode, vault=str(vault), **({'keywords':['mot '+str(i) for i in range(count)]} if version == 2 else {'test_candidate_count':count+2, 'test_selection_count':count}), sources=[str(receipt)]))
+            launched = team.start(dict(name='Fixture', site='example.invalid', objective='Test synthétique', request='Contexte synthétique du test', workflow_version=version, mode=mode, vault=str(vault), **({'keywords':['mot '+str(i) for i in range(count)]} if version == 2 else {'test_candidate_count':count+2, 'test_selection_count':count}), sources=[str(receipt)], **options))
             project = launched['project']['id']
             calls = []
             def provider(task, workspace):
                 m = task['mission']
                 calls.append((m['role'], m['phase'], m['subject'].get('agent_key')))
-                if m['role'] == 'strategie-mot-cle':
+                if m['role'] == 'analyse-semantique':
+                    from semantic_stage import prepare, SCHEMA
+                    from providers import build_prompt
+                    if task['project']['brief'].get('semantic_after')=='priorisation':
+                        import json
+                        review=dict(groups=[dict(cluster='S',sub='S1',ids=[f'Q{i:03d}' for i in range(1,2*count+1)],reason='Fixture de contrôle métier',action='Différer',source='Données fictives')])
+                        (vault/'revue.json').write_text(json.dumps(review))
+                        task['project']['brief']['semantic_options']={'review':'revue.json'}
+                    local = prepare(task,workspace)
+                    prompt, methods, _ = build_prompt(dict(task,semantic_analysis=local))
+                    self.assertTrue(any('analyse-semantique-seo-geo' in method['path'] for method in methods))
+                    payload = {k:local.get(k,v) for k,v in SCHEMA.items()}
+                    payload['source_refs']=[dict(mission_id=u['id'],sha=u['sha']) for u in task['upstream']]
+                    r = dict(status='review',summary='Calcul synthétique',artifact_markdown='# Calcul',facts=[],blockers=[],next_actions=[],stage_payload=payload)
+                elif m['role'] == 'strategie-mot-cle':
                     _, hashes = load_methods(task)
                     if m['phase'] == 'intentions': payload = canonical.WorkflowTest.intentions()
                     elif m['phase'] == 'questions': payload = canonical.WorkflowTest.questions()
@@ -58,7 +72,12 @@ class EndToEndTest(unittest.TestCase):
             current = team.status(project)
             if version >= 3:
                 phases = [c[1] for c in calls]
-                self.assertLess(phases.index('strategie-globale'), phases.index('priorisation'))
+                if launched['project']['brief'].get('semantic_after')=='priorisation':
+                    self.assertEqual(phases[phases.index('priorisation')+1],'analyse-semantique')
+                    self.assertLess(phases.index('analyse-semantique'), phases.index('opportunites'))
+                    self.assertLess(phases.index('strategie-globale'), phases.index('intentions'))
+                else:
+                    self.assertLess(phases.index('strategie-globale'), phases.index('priorisation'))
                 self.assertLess(phases.index('priorisation'), phases.index('intentions'))
                 self.assertLess(phases.index('preuves'), phases.index('consolidation'))
                 self.assertFalse(launched['project']['brief'].get('keywords'))
@@ -88,6 +107,11 @@ class EndToEndTest(unittest.TestCase):
 
     def test_v3_global_first_geo_ten_selected_from_twelve(self):
         self.exercise('seo-geo', 10, version=3)
+
+    def test_selected_scope_two(self):
+        self.exercise('seo', 2, version=4)
+    def test_selected_scope_ten(self):
+        self.exercise('seo', 10, version=4)
 
     def test_v4_gtm_then_full_seo(self):
         self.exercise('seo', 5, version=4)

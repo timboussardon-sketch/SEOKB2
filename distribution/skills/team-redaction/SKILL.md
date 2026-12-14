@@ -206,3 +206,7 @@ La checklist fact-check est sauvegardée séparément :
 - Ne pas produire de bullet points dans le corps de l'article (prose uniquement)
 - Ne pas ajouter d'intro méta ("Dans cet article, nous allons voir...")
 - Ne pas ajouter de conclusion-résumé qui répète ce qui vient d'être dit
+
+## Transmission
+
+En parcours coordonné, reprendre les briefs validés de la Team Stratégie Contenu avec les identifiants des questions et les preuves. L’analyse seule ne lance ni rédaction ni publication.

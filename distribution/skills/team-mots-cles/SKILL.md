@@ -35,12 +35,12 @@ La méthode reste `.claude/skills/workflow-mots-cles-complet/SKILL.md` et le fic
 | collecte | `mots-cles-collecte` | 1 Keyword Planner, 2 Search Console | oui |
 | recherche | `mots-cles-recherche` | 3 Overview, 4 Recherche, 5 Résistants IA | non |
 | business | `mots-cles-business` | 6 Filtre des 4 piliers | oui |
-| architecture | `mots-cles-architecture` | 7 Clustering, 8 Décisionnels, 9 Cluster AEO, 10 pSEO | oui |
+| architecture | `mots-cles-architecture` | 7 Analyse sémantique et clustering, 8 Décisionnels, 9 Cluster AEO, 10 pSEO | oui |
 | audience | `mots-cles-audience` | 11 Peurs et objections, 12 Entités | non |
-| briefs | `mots-cles-brief` | 13 Un brief par cluster validé | non |
+| briefs | `mots-cles-brief` | 13 Briefs des pages retenues après arbitrage | non |
 | rapport | pilote | 14 Rapport, annexes, contrôles | oui |
 
-`architecture` et `audience` partent en même temps, dans un seul message, dès que `business` est validé. Les agents sont installés dans `.claude/agents/` du coffre. Tu les lances avec l'outil Agent, `subagent_type` = le nom de l'agent.
+Après business validé, traiter audience puis architecture avec `analyse-semantique-seo-geo`. Vérifier les trois Sheets et les transmettre à la Team Stratégie pour consolidation avec l’audit. En parcours coordonné, attendre la validation de la stratégie définitive avant tout brief. Les agents sont installés dans .claude/agents/.
 
 ## L'état
 

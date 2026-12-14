@@ -69,7 +69,7 @@ Le fichier du vault ne nomme pas de skill pour cette étape. Méthode de la sess
 | pSEO | La requête se décline-t-elle en template + variable ? |
 | AEO | Intention Do, Know ou Know-Simple ? |
 
-Sortie : un tableau Requête candidate / 4 piliers / Verdict (Retenu n°X, En attente : raison, Écarté : raison), 3 à 5 retenues. Ordre d'attaque : décisionnel, actionnel, transactionnel, informationnel en dernier. Avec une Search Console, `seo-top20-mots-cles-business` fournit les intentions déjà captées et les pages qui sous-performent avant le filtre.
+Sortie : un tableau Requête candidate / 4 piliers / Verdict (Retenu n°X, En attente : raison, Écarté : raison), retenir les requêtes justifiées sans quota. Ordre d'attaque : décisionnel, actionnel, transactionnel, informationnel en dernier. Avec une Search Console, `seo-top20-mots-cles-business` fournit les intentions déjà captées et les pages qui sous-performent avant le filtre.
 
 ## Étape 14 : le rapport
 

@@ -18,7 +18,24 @@ Le skill est `.claude/skills/team-strategie/SKILL.md`. Les commandes sont dans [
 
 ## Ordre du parcours
 
-**Go-to-market → stratégie SEO/GEO complète → sélection de 5 à 10 mots-clés business prioritaires → un agent strategie-mot-cle par terme → consolidation de la roadmap.**
+## Analyse sémantique et ordre des équipes
+
+1. Team Cadrage prépare le dossier commercial, le pré-audit et les données initiales.
+2. Team Stratégie fixe le positionnement, le parcours, l’acquisition et les axes.
+3. Team Audit transmet le diagnostic technique, l’indexation, les mesures GSC, les contenus, le maillage existant, le GEO et les risques de cannibalisation.
+4. Team Mots-clés sélectionne les termes business documentés, rassemble intentions, questions, objections et entités, puis exécute `analyse-semantique-seo-geo` avant les briefs. Conserver toute la sélection validée, même pour deux termes. Livrer trois Google Sheets distincts et vérifiés, Similarité cosinus, Proximité vectorielle et Clusters et architecture SEO. Les exports demandés seuls restent possibles.
+5. Team Stratégie consolide audit et clusters avant les décisions d’autorité, d’architecture, de priorisation, de GEO et de roadmap.
+6. Team Stratégie Contenu décline les termes, pages commerciales, piliers et satellites, études, données propriétaires, expertise, guides, FAQ, maillage et briefs.
+7. Team Rédaction traite chaque contenu avec ses preuves et son contrôle qualité.
+8. Les agents spécialisés assurent technique, maillage, indexation, GSC, GEO et reporting selon les accès autorisés.
+
+Les branches Audit et Mots-clés peuvent avancer en parallèle si nécessaire. Le coordinateur Stratégie lance un seul spécialiste à la fois. Contrôler sa remise, consigner le rôle, le mode, le fichier et le verdict avant le suivant. Ne pas modifier un site, payer une collecte ou transmettre des données à un tiers sans accord. Les projets déjà enregistrés conservent leur parcours.
+
+## Utiliser le coordinateur
+
+Les nouveaux briefs du workflow 4 enregistrent `semantic_after=priorisation`. Dans `semantic_options`, les chemins source, context et review sont relatifs au coffre client. Le pilote peut préciser anchor, sheet, dim, notes, refit et large. Lire `.claude/skills/analyse-semantique-seo-geo/architecture.md`. Sans fichier, le calcul part des termes sélectionnés et questions rattachées. Compléter le corpus avec les pièces pertinentes du dossier.
+
+La première partition reste provisoire sans arbitrage métier. Le pilote examine le snapshot, produit revue.json et relance architecture.py sur les coordonnées conservées. Ne fournir `external_review_authorized: true` que si le partage de ces données avec le fournisseur choisi est explicitement autorisé. Sinon, conserver la remise locale, utiliser `revise` après blocage puis `submit`. Référencer les trois chemins absolus sous files[].source_file dans l’ordre similarites.xlsx, proximite.xlsx et clusters.xlsx, dans le coffre. Citer exploration, transmission GTM et sélection avec leurs empreintes. Vérifier les documents natifs, reporter leurs liens et les limites dans le dossier final. Une collecte absente reste à vérifier.
 
 Le premier input est le client, son site, ses offres, ses objectifs et ses sources. Les mots-clés ne sont pas un prérequis : les termes fournis au départ sont des pistes d'exploration, pas des priorités validées. Les priorités sortent de la stratégie complète.
 
@@ -29,7 +46,7 @@ Le code est dans `.seokb/runtime/team/`. Les données (base SQLite, briefs, work
 | Élément | Fonction |
 |---|---|
 | team.py | Projets et missions SQLite, phases, accords sur empreinte, corrections et invalidation des dépendances |
-| orchestration.py | Enchaînement complet, préparation idempotente, reprise et exécution par vagues avec validations |
+| orchestration.py | Enchaînement complet, préparation idempotente, reprise et exécution séquentielle avec validations |
 | gtm_contracts.py | Diagnostic, segments/offre, parcours/canaux et transmission GTM versionnée |
 | contracts.py | Livrables structurés par phase, provenance et contrôles des transmissions |
 | providers.py | Appel réel de Claude Code (`claude -p`) ou de Codex ; résultat JSON, méthodes chargées et événements conservés |
@@ -50,6 +67,8 @@ Le mode `seo` traite demande, technique, contenu, maillage, conversion et mesure
 | Parcours et canaux | Go-to-market | Parcours d'achat, goulot, moyens et économie |
 | Tests et transmission | Go-to-market | Expériences proposées, mesure et cadrage SEO/GEO versionné par ID GTM |
 | Diagnostic et exploration | SEO et recherche | Contrôles du site, candidats business, intentions et questions sourcées |
+| Sélection business | Team Mots-clés | Termes et questions justifiés |
+| Analyse sémantique | Team Mots-clés | Trois vues vérifiées |
 | Panel IA | Visibilité IA | Questions d'exploration et protocole : moteurs, modes, pays, langue, répétitions et coûts |
 | Observations IA | Visibilité IA | Réponses originales, citations, erreurs et limites |
 | Opportunités | Business | Besoins, opportunités, conditions et exclusions |
@@ -61,13 +80,13 @@ Le diagnostic et l'exploration SEO ne deviennent disponibles qu'après la transm
 
 Une collecte GEO sans aucune réponse réelle reste bloquée : le coordinateur ne collecte pas les réponses des moteurs IA, elles arrivent d'un outil de collecte ou d'un import avec leur reçu d'origine. Un contrôle technique non réalisé reste déclaré comme tel.
 
-## Deuxième partie : priorités business
+## Transmission
 
-Après validation de la stratégie complète, le rôle Business propose **5 à 10 mots-clés prioritaires**. Chaque terme est rattaché à l'offre, à la demande ou au besoin documenté, et aux conclusions de la stratégie. Son rang est justifié. Le pilote conserve les candidats exclus et leurs motifs. Un mot-clé exclu ne revient pas dans la liste sans révision de la stratégie. Si les données ne soutiennent pas le nombre attendu, le manque est signalé : aucun mot-clé n'est inventé pour remplir le quota. L'utilisateur valide cette sélection avant le lancement des agents par mot-clé.
+Conserver la sélection, les exclusions, les arbitrages et les trois liens vérifiés avec le diagnostic.
 
 ## Troisième partie : approfondissement par mot-clé
 
-Un agent logique distinct traite chaque terme sélectionné, par vagues selon les places disponibles. Il garde son contexte pendant ses trois phases :
+Un agent logique distinct traite chaque terme sélectionné, à tour de rôle. Il garde son contexte pendant ses trois phases :
 
 1. Qualification précise et micro-intentions.
 2. Questions des acheteurs : terrain, recherches, expertise, puis hypothèses identifiées.

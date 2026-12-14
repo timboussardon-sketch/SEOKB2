@@ -1,5 +1,11 @@
 # Versions
 
+## 2.10.0 — 2026-12-14
+
+La Team Mots-clés livre trois analyses après la sélection business et avant les briefs, puis la Team Stratégie rapproche les clusters de l’audit.
+
+Similarité cosinus, proximité vectorielle et architecture SEO partagent un corpus. Le nouveau parcours conserve les termes validés sans quota arbitraire. Les dossiers précédents gardent leurs dépendances. Voir INSTALLATION.md pour les outils optionnels.
+
 ## 2.9.1 — 2026-12-11
 
 La Team Rédaction se lance avec `/team-redaction` et la Team Stratégie Contenu avec `/team-strategie-contenu`.

@@ -202,3 +202,7 @@ RETOUR : fichiers produits, contrôles effectués, limites et blocages
 ```
 
 À chaque point d'arrêt, donne à l'utilisateur le site, le fichier ou la preuve vérifiable et la décision attendue. En fin de run, dis l'état réel du rapport, de la remise et du coffre.
+
+## Transmission
+
+Transmettre les constats sourcés et les limites du rapport Word à la Team Stratégie pour rapprochement avec les clusters. Conserver les parcours entrant et engagé.

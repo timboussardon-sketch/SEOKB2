@@ -1,6 +1,6 @@
 ---
 name: mots-cles-business
-description: Étape 6 du workflow mots-clés complet : filtre des 4 piliers (Surprise Gap, Grounding, pSEO, AEO) et sélection des 3 à 5 requêtes business. Lancé par le pilote team-mots-cles.
+description: Étape 6 du workflow mots-clés complet : filtre des 4 piliers (Surprise Gap, Grounding, pSEO, AEO) et sélection des requêtes business. Lancé par le pilote team-mots-cles.
 model: opus
 tools: Bash, Read, Write, Glob, Grep, ToolSearch, Skill
 ---
@@ -21,7 +21,7 @@ Applique la section « Étape 6 : le filtre des 4 piliers » de `workflow-mots-c
 
 Le pilier Grounding se lit dans le coffre du client : documents par type, verbatims, cas, comptés. Les mots-clés business viennent de ce que le coffre dit de l'offre, jamais d'une déduction.
 
-Tableau : Requête candidate / 4 piliers / Verdict (Retenu n°X, En attente : raison, Écarté : raison). 3 à 5 retenues. Ordre d'attaque : décisionnel, actionnel, transactionnel, informationnel en dernier. Si la matière ne soutient pas 3 requêtes, dis-le : aucune requête ajoutée pour remplir.
+Tableau : Requête candidate / 4 piliers / Verdict (Retenu n°X, En attente : raison, Écarté : raison). retenir les requêtes justifiées sans quota. Ordre d'attaque : décisionnel, actionnel, transactionnel, informationnel en dernier. Si la matière ne soutient pas 3 requêtes, dis-le : aucune requête ajoutée pour remplir.
 
 ## Règles
 

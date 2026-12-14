@@ -1,0 +1,4 @@
+interface:
+  display_name: "Questions SEO des utilisateurs"
+  short_description: "Repérer les recherches qui précèdent une décision"
+  default_prompt: "Utilise $seo-questions-utilisateurs pour trouver les questions précises de nos utilisateurs et les classer selon la demande et les preuves disponibles."

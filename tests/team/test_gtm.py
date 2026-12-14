@@ -144,7 +144,13 @@ class GTMTests(unittest.TestCase):
         result['stage_payload']['candidates'][0]['offer'] = 'Vente de véhicules électriques'
         with self.assertRaisesRegex(ValueError, 'Offre candidate'): contracts.validate(task, result)
         self.approve(task['mission'])
-        task = self.task(self.to_phase('opportunites'))
+        # L'offre est contrôlée indépendamment du calcul de la mission suivante.
+        selected=self.to_phase('priorisation')
+        self.approve(selected)
+        task=self.task(self.to_phase('analyse-semantique'))
+        task['upstream'].extend(m for m in self.team.status(self.project)['missions'] if m['phase']=='diagnostic' and m['status']=='approved')
+        task['mission']=dict(task['mission'],phase='opportunites',role='business')
+        task['upstream'].append(dict(id='test-sem',phase='analyse-semantique',role='analyse-semantique',status='approved',sha='fixture',result={'stage_payload':{}}))
         for field in ('offer', 'conversion'):
             result = fixture_v4(task)
             result['stage_payload']['opportunities'][0][field] = 'Valeur étrangère au GTM'

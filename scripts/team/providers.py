@@ -20,6 +20,7 @@ from paths import base_file, skill_file
 
 DOCTRINE = ('doc', 'wiki/moc/doctrine-seo-reference.md')
 METHODS = {
+    'analyse-semantique': [('skill','analyse-semantique-seo-geo')],
     'go-to-market': [('skill', 'go-to-market')],
     'pilote': [('skill', 'strategie-geo')],
     'business': [('doc', 'wiki/methodes/opportunites-business.md')],
@@ -70,6 +71,8 @@ def build_prompt(task):
     paths = [resolve_method(entry) for entry in [DOCTRINE] + METHODS[mission['role']]]
     if mission['role'] == 'go-to-market':
         paths += [resolve_reference('go-to-market', name) for name in GTM_REFERENCES[mission['phase']]]
+    if mission['role']=='analyse-semantique':
+        paths.append(skill_file('analyse-semantique-seo-geo','architecture.md',KB))
     texts, provenance = [], []
     for path in dict.fromkeys(paths):
         raw = path.read_bytes()
@@ -101,6 +104,8 @@ Une méthode chargée n'est pas un outil externe appelé. Décris les vérificat
 Le résultat doit être une proposition lisible pour l'utilisateur avec sources et limites, pas une déclaration de succès.
 Cette invocation est une sous-mission : les obligations de dashboard et journal commun sont prises en charge par le pilote.
 '''
+    if task['project']['brief'].get('semantic_after')=='priorisation':
+        prompt=prompt[:prompt.index('Pour le workflow 3')] + 'Sélection business puis analyse sémantique. Réunir audit et clusters avant la stratégie définitive. Spécialistes et briefs ensuite. ' + prompt[prompt.index('Les accords upstream'):]
     prompt += '''\nENVIRONNEMENT
 Coffre du client : %s
 Base commune SEOKB2 : %s
@@ -256,6 +261,22 @@ def run(task, workspace):
     workspace = Path(workspace).resolve()
     workspace.mkdir(parents=True, exist_ok=True)
     task = dict(task, workspace=str(workspace))
+    if task['mission']['phase'] == 'analyse-semantique':
+        from semantic_stage import prepare
+        task['semantic_analysis'] = prepare(task, workspace)
+        options=task['project']['brief'].get('semantic_options', {})
+        if task['project']['brief'].get('semantic_after')=='priorisation' and not options.get('review'):
+            return dict(status='blocked',summary='Arbitrage métier à documenter.',
+                        artifact_markdown='# Analyse locale\nPartition et instantané dans '+str(workspace/'analyse'),
+                        facts=[], blockers=['Partition exploratoire sans revue des intentions.'],
+                        next_actions=['Préparer revue.json, relancer architecture.py depuis le snapshot puis remettre les trois fichiers par revise et submit.'],
+                        _execution=dict(provider='local',workspace=str(workspace),mode='calcul seul'))
+        if options.get('external_review_authorized') is not True:
+            return dict(status='blocked', summary='Calcul local terminé. Interprétation à effectuer localement.',
+                        artifact_markdown='# Analyse locale\nClasseurs et aperçus à relire dans ' + str(workspace/'analyse'),
+                        facts=[], blockers=['Transmission au fournisseur externe non autorisée.'],
+                        next_actions=['Interpréter localement et remettre par submit avec les deux classeurs dans le coffre.'],
+                        _execution=dict(provider='local', workspace=str(workspace), mode='calcul seul'))
     prompt, methods, hashes = build_prompt(task)
     agent = choose_agent()
     (workspace / 'schema.json').write_text(json.dumps(RESPONSE_SCHEMA), encoding='utf-8')

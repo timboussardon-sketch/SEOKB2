@@ -44,3 +44,15 @@ python3 seokb2-distribution/scripts/install.py --target "/chemin/vers/mon-coffre
 ```
 
 Restaurer les sauvegardes dans l'ordre inverse des installations. L'installateur de distribution doit rester disponible pour cette commande.
+
+## Analyse sémantique SEO et GEO
+
+La mise à jour installe le skill et ses scripts, sans installer de logiciel externe. Pour cette analyse, utiliser un environnement Python 3.11 ou plus récent et installer si autorisé `numpy scipy scikit-learn openpyxl` dans cet environnement. Pour le coordinateur, définir `SEOKB_SEMANTIC_PYTHON` avec le chemin absolu de son interpréteur si différent du Python courant. Pour reproduire une analyse, conserver la version exacte du modèle, ses appuis, l’ordre des textes et le snapshot.
+
+Le générateur XLSX requiert Node et le moteur de tableurs Codex. Si la détection locale échoue, définir `CODEX_PRIMARY_RUNTIME_NODE` avec le chemin de Node et `CODEX_PRIMARY_RUNTIME_NODE_MODULES` avec le dossier node_modules qui contient @oai/artifact-tool. Vérifier les prérequis depuis le coffre avec le Python retenu.
+
+```sh
+python -X utf8 .claude/skills/analyse-semantique-seo-geo/scripts/environnement.py
+```
+
+Sans moteur, le calcul seul reste possible avec cosinus.py. Sans accès Google autorisé, garder les classeurs locaux vérifiés et indiquer que les documents Google ne sont pas livrés. Ne pas envoyer le corpus à un tiers sans accord. Voir le guide architecture.md du skill pour les options, le format de revue et les contrôles.

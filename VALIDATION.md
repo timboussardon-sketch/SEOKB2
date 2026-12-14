@@ -1,3 +1,10 @@
+# Vérifications SEOKB2 2.10.0 — 14 décembre 2026
+
+- 186 tests réussis sur macOS. Les suites couvrent le socle (56), la stratégie (91), le contenu (9), les stratégies par mot-clé (10), la roadmap (15), le maillage (1) et le clustering (4).
+- Installation neuve et migrations depuis 2.7.0, 2.9.0 et 2.9.1 dans des coffres temporaires. Le diagnostic a vérifié 1 385 fichiers dans chaque coffre. La validation enregistrée dans Mots-clés est restée intacte et la prochaine mission Stratégie a gardé son identifiant. Les nouveaux dossiers passent par l’analyse après la sélection business.
+- Six formulations fictives, quinze paires. Le contrôle a refusé la partition sans revue métier. La reprise des vecteurs a permis de séparer les deux produits et de distinguer prix, achat et location. Les trois classeurs locaux ont passé le contrôle commun. L’absence du moteur de tableurs a aussi été simulée.
+- Les essais de distribution ne couvrent ni un compte Google connecté ni une collecte SERP en direct. Les arbitrages métier et les vérifications après import restent nécessaires chez chaque client.
+
 # Vérifications Team Cadrage 2.1.0 dans SEOKB2 2.9.0 — 11 décembre 2026
 
 - Installation dans un coffre de test avec `scripts/install.py`. Le diagnostic vérifie 1 366 fichiers gérés, sans écart. Les 21 fichiers du skill personnel ont été comparés à la distribution. Validateur de skill, liens internes, modèle d’inventaire et 14 sections du dossier vérifiés.

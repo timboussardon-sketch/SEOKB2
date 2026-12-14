@@ -5,7 +5,7 @@ description: "Équipe d'agents pour une stratégie SEO GEO complète. « strat S
 
 ## Quand utiliser ce skill
 
-Piloter une équipe pour une stratégie SEO GEO complète ou une stratégie client : cadrage go-to-market, stratégie SEO/GEO complète, sélection de 5 à 10 mots-clés business prioritaires ensuite, puis un agent strategie-mot-cle par terme et roadmap affinée. Déclencheurs : « stratégie SEO GEO », « strat SEO GEO », « strat client », « stratégie SEO complète », « stratégie GEO », « team stratégie ». « C'est quoi la suite ? » reprend cette équipe quand le contexte concerne une stratégie client ; sans projet identifiable, demander lequel.
+Piloter une équipe pour une stratégie SEO GEO complète ou une stratégie client : go-to-market, audit, sélection business, analyse sémantique, stratégie et roadmap. Déclencheurs : « stratégie SEO GEO », « strat SEO GEO », « strat client », « stratégie SEO complète », « stratégie GEO », « team stratégie ». « C'est quoi la suite ? » reprend cette équipe quand le contexte concerne une stratégie client ; sans projet identifiable, demander lequel.
 
 # Team stratégie SEO et GEO
 
@@ -13,7 +13,7 @@ L'utilisateur s'adresse au pilote ; le coordinateur conserve les projets, les mi
 
 ## Prérequis
 
-- Claude Code (commande `claude`) ou Codex (commande `codex`, connexion ChatGPT) dans le PATH. Le coordinateur lance chaque spécialiste avec cet agent. `SEOKB_TEAM_AGENT=claude` ou `codex` impose le choix ; sans variable, Claude Code passe en premier. Chaque mission consomme l'accès de l'utilisateur à cet agent : limiter les vagues avec `--max-jobs`, et fixer un plafond par mission avec `SEOKB_TEAM_MAX_BUDGET_USD` si l'accès est facturé à l'usage.
+- Claude Code (commande `claude`) ou Codex (commande `codex`, connexion ChatGPT) dans le PATH. Le coordinateur lance chaque spécialiste avec cet agent. `SEOKB_TEAM_AGENT=claude` ou `codex` impose le choix ; sans variable, Claude Code passe en premier. Chaque mission consomme l'accès de l'utilisateur à cet agent : lancer une seule mission à la fois et fixer un plafond par mission avec `SEOKB_TEAM_MAX_BUDGET_USD` si l'accès est facturé à l'usage.
 - Python 3.10+. Un dossier d'opportunités chiffré passe par un validateur qui requiert `python -m pip install jsonschema` ; un dossier qualitatif, sans estimation chiffrée, n'en a pas besoin.
 - Les skills `go-to-market`, `strategie-geo`, `strategie-mot-cle`, `strategie-contenu`, `roadmap-seo`, `geo-citations`, `seo-recherche-mots-cles`, `indexation-check`, `maillage-systeme` et `seo-core-web-vitals`. Un fichier de méthode absent arrête la mission et nomme le fichier manquant : mettre SEOKB2 à jour (`python .seokb/runtime/update.py`), puis relancer la session.
 
@@ -21,9 +21,26 @@ Dans la suite, RACINE désigne `.seokb/runtime/team` (relatif à la racine du co
 
 ## Entrée et routage
 
-**Ordre : cadrage commercial Go-to-market → stratégie SEO/GEO complète → sélection de 5 à 10 mots-clés business prioritaires → un agent strategie-mot-cle pour chacun → consolidation de la roadmap.**
+## Analyse sémantique et ordre des équipes
 
-L'entrée est le client, son site, ses offres, ses objectifs, son coffre et les données disponibles. Aucune liste de mots-clés n'est obligatoire au lancement. Les termes éventuellement fournis sont des pistes d'exploration ; leur présence ne vaut pas sélection finale. Après le cadrage initial du pilote, l'agent `go-to-market` exécute son diagnostic, ses choix d'offre, son parcours commercial et sa transmission en phases validées. La stratégie globale exécute ensuite la méthode GEO/SEO et ses validations, puis le pilote en extrait les 5 à 10 priorités business justifiées. Ne pas remplacer cette stratégie complète par un simple cadrage ou par une liste de termes. Ne pas inventer des mots-clés pour atteindre un quota : une sélection insuffisamment étayée reste en attente. Un mot-clé explicitement demandé seul conserve son workflow isolé.
+1. Team Cadrage prépare le dossier commercial, le pré-audit et les données initiales.
+2. Team Stratégie fixe le positionnement, le parcours, l’acquisition et les axes.
+3. Team Audit transmet le diagnostic technique, l’indexation, les mesures GSC, les contenus, le maillage existant, le GEO et les risques de cannibalisation.
+4. Team Mots-clés sélectionne les termes business documentés, rassemble intentions, questions, objections et entités, puis exécute `analyse-semantique-seo-geo` avant les briefs. Conserver toute la sélection validée, même pour deux termes. Livrer trois Google Sheets distincts et vérifiés, Similarité cosinus, Proximité vectorielle et Clusters et architecture SEO. Les exports demandés seuls restent possibles.
+5. Team Stratégie consolide audit et clusters avant les décisions d’autorité, d’architecture, de priorisation, de GEO et de roadmap.
+6. Team Stratégie Contenu décline les termes, pages commerciales, piliers et satellites, études, données propriétaires, expertise, guides, FAQ, maillage et briefs.
+7. Team Rédaction traite chaque contenu avec ses preuves et son contrôle qualité.
+8. Les agents spécialisés assurent technique, maillage, indexation, GSC, GEO et reporting selon les accès autorisés.
+
+Les branches Audit et Mots-clés peuvent avancer en parallèle si nécessaire. Le coordinateur Stratégie lance un seul spécialiste à la fois. Contrôler sa remise, consigner le rôle, le mode, le fichier et le verdict avant le suivant. Ne pas modifier un site, payer une collecte ou transmettre des données à un tiers sans accord. Les projets déjà enregistrés conservent leur parcours.
+
+## Utiliser le coordinateur
+
+Les nouveaux briefs du workflow 4 enregistrent `semantic_after=priorisation`. Dans `semantic_options`, les chemins source, context et review sont relatifs au coffre client. Le pilote peut préciser anchor, sheet, dim, notes, refit et large. Lire `.claude/skills/analyse-semantique-seo-geo/architecture.md`. Sans fichier, le calcul part des termes sélectionnés et questions rattachées. Compléter le corpus avec les pièces pertinentes du dossier.
+
+La première partition reste provisoire sans arbitrage métier. Le pilote examine le snapshot, produit revue.json et relance architecture.py sur les coordonnées conservées. Ne fournir `external_review_authorized: true` que si le partage de ces données avec le fournisseur choisi est explicitement autorisé. Sinon, conserver la remise locale, utiliser `revise` après blocage puis `submit`. Référencer les trois chemins absolus sous files[].source_file dans l’ordre similarites.xlsx, proximite.xlsx et clusters.xlsx, dans le coffre. Citer exploration, transmission GTM et sélection avec leurs empreintes. Vérifier les documents natifs, reporter leurs liens et les limites dans le dossier final. Une collecte absente reste à vérifier.
+
+L’entrée est le site, les offres, les objectifs, le coffre et les sources. Les termes éventuellement fournis sont des pistes à instruire.
 
 Lire `.seokb/AGENTS.md`, `.seokb/base/wiki/moc/doctrine-seo-reference.md`, `.seokb/base/wiki/agents/team-strategie.md` et `.seokb/base/wiki/agents/team-strategie-mode-emploi.md`. La méthode GEO reste `.claude/skills/strategie-geo/SKILL.md` ; son rôle devient métier sous ce pilote. Le workflow technique n'atteste jamais une collecte.
 
@@ -50,10 +67,10 @@ Le pilote emploie ensuite :
 ```sh
 python -X utf8 RACINE/team.py next ID_PROJET
 python -X utf8 RACINE/team.py prepare ID_PROJET
-python -X utf8 RACINE/team.py run-ready ID_PROJET --max-jobs 3 --workers 3
+python -X utf8 RACINE/team.py run-ready ID_PROJET
 ```
 
-`next` lit seulement. `prepare` crée de façon idempotente les prochaines missions dont les prérequis sont validés. `run-ready` exécute une vague bornée de missions disponibles ; il ne valide aucun retour et ne franchit aucune phase humaine. Répéter les vagues pour les autres agents de la même phase autorisée, selon les limites disponibles. Les échecs demandent un diagnostic puis une reprise explicite.
+`next` lit seulement. `prepare` crée de façon idempotente les prochaines missions dont les prérequis sont validés. `run-ready` lance une mission disponible. Relire la remise avant la suite. Utiliser `revise` pour une correction et `retry` pour un échec technique.
 
 Présenter les livrables et leur portée. Après l'accord exact de l'utilisateur sur la version présentée :
 
@@ -73,10 +90,11 @@ Une validation groupée doit identifier les mots-clés et versions ; enregistrer
 | Parcours et canaux | Go-to-market ; offre validée | Parcours, goulot, canaux, moyens et économie avec limites |
 | Tests et transmission | Go-to-market ; parcours validé | Expériences proposées, mesure, roadmap conditionnelle et fiche SEO/GEO versionnée par ID GTM |
 | Diagnostic et exploration | SEO et recherche ; transmission GTM validée | Constats, candidats business, intentions et questions sourcées à l'échelle du site |
-| Panel et observations GEO | Visibilité IA ; exploration validée | Protocole validé puis réponses originales, sources et limites |
+| Sélection business | Team Mots-clés | Termes et questions justifiés |
+| Analyse sémantique | Team Mots-clés | Trois vues vérifiées |
+| Panel IA | Visibilité IA ; exploration validée | Protocole validé puis réponses originales, sources et limites |
 | Opportunités, architecture et roadmap globales | Business puis architecture-roadmap | Stratégie globale construite par étapes validées, avec preuves, distribution et mesure |
 | Stratégie SEO/GEO complète | Pilote ; phases globales approuvées | Dossier complet en treize parties GEO, choix et limites |
-| Priorités business | Business ; stratégie complète validée | 5 à 10 mots-clés prioritaires issus de la stratégie, rang justifié et références |
 | Stratégies par mot-clé | Un agent par mot-clé sélectionné | Intentions → questions terrain → preuves, avec accord séparé à chaque phase |
 | Consolidation | Architecture-roadmap ; toutes les stratégies mot-clé validées | Roadmap affinée et commune, collectes et dépendances dédoublonnées |
 | Contrôle final | Qualité ; stratégie globale, sélection et consolidation approuvées | Conformité ou corrections |
@@ -85,7 +103,7 @@ Le rôle `go-to-market` applique `.claude/skills/go-to-market/SKILL.md` et les r
 
 Réutiliser un dossier GTM existant en vérifiant ses sources, sa fraîcheur et les accords exacts ; un test ou un ancien diagnostic non validé n'est pas une transmission approuvée. La fiche partagée conserve offres, segments, zones, langues, rôles, besoins, alternatives, preuves, prix, moyens, conversions et rôle du SEO/GEO par références aux phases approuvées. Les candidats SEO portent leurs IDs GTM. Une modification commerciale implique une révision de la phase concernée et de ses dépendants.
 
-L'ajout du rôle ne lance aucun test commercial, campagne ou dépense. Le rôle Business conserve l'évaluation des opportunités de recherche et la sélection des mots-clés après la stratégie complète ; il ne remplace pas le Go-to-market.
+L'ajout du rôle ne lance aucun test commercial, campagne ou dépense. Le rôle Business conserve l'évaluation des opportunités de recherche et la sélection des mots-clés après exploration ; il ne remplace pas le Go-to-market.
 
 Le mode `seo` omet panel et observations IA. La phase globale conserve ses validations : on ne lance pas une mission monolithique qui les contourne. L'exploration peut étudier davantage de candidats que les priorités finales. Aucun agent `strategie-mot-cle` n'est créé avant validation de la stratégie complète et de la sélection. Chaque agent conserve son identité logique et ses phases précédentes.
 
@@ -103,7 +121,7 @@ Le contrôle final validé avec un verdict conforme, la suite est `team-strategi
 
 La transmission porte deux entrées, toujours ensemble :
 
-- **la team** : les livrables validés du projet team-strategie, avec ID de mission, version et chemin (transmission GTM, stratégie complète, sélection des 5 à 10 mots-clés, stratégies par mot-clé, roadmap consolidée, contrôle final) ;
+- **la team** : les livrables validés du projet team-strategie, avec ID de mission, version et chemin (transmission GTM, stratégie complète, sélection des mots-clés, stratégies par mot-clé, roadmap consolidée, contrôle final) ;
 - **la stratégie** : le dossier stratégie GEO du client (livrable en treize parties, `offres.md`, `intentions.md`, `questions.md`, `urls.md`, `roadmap.md`) rangé dans le coffre, y compris quand il a été produit hors de la team.
 
 Un écart entre les deux (offre, mot-clé, URL, ordre de la roadmap) est signalé à l'utilisateur dans la remise ; le pilote ne tranche pas à sa place.

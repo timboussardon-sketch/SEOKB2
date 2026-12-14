@@ -10,7 +10,7 @@ Chaque page produite comporte un frontmatter (type, title, created, updated, tag
 
 Appliquer les skills SEO installés. Chaque phase suit proposition → accord explicite → phase suivante, sauf autorisation d'exécution complète. Une publication ou un envoi nécessite sa propre autorisation. Ne jamais confondre lecture d'une méthode, exécution locale et appel d'un outil externe.
 
-Pour une stratégie SEO/GEO complète (« stratégie GEO », « strat client », « stratégie SEO complète »), passer par le skill `team-strategie` : un coordinateur local (`.seokb/runtime/team/`) lance un spécialiste par phase avec Claude Code ou Codex, et rien ne franchit une phase sans l'accord explicite de l'utilisateur. Les méthodes métier restent les skills `go-to-market`, `strategie-geo`, `strategie-mot-cle`, `strategie-contenu` et `roadmap-seo`. Chaque spécialiste consomme l'accès de l'utilisateur à l'agent : annoncer le nombre d'appels avant de lancer une vague.
+Pour une stratégie SEO/GEO complète (« stratégie GEO », « strat client », « stratégie SEO complète »), passer par le skill `team-strategie` : un coordinateur local (`.seokb/runtime/team/`) lance un spécialiste par phase avec Claude Code ou Codex, et rien ne franchit une phase sans l'accord explicite de l'utilisateur. Les méthodes métier restent les skills `go-to-market`, `strategie-geo`, `strategie-mot-cle`, `strategie-contenu` et `roadmap-seo`. Chaque spécialiste consomme l'accès de l'utilisateur à l'agent : annoncer le nombre d'appels avant de lancer les missions.
 
 Pour préparer un call de découverte, cadrer un nouveau projet SEO/GEO ou réviser ses angles commerciaux (« team cadrage », « cadrage client », « pré-call de découverte »), passer par `team-cadrage`. Le pilote lit le coffre Obsidian, présente l’inventaire et demande les pièces manquantes avant d’exécuter ou de reprendre `seo-pre-audit`. Les trois accords explicites sont suivis par `.seokb/runtime/teams/etat.py`. Le cadrage transmet des angles candidats à Team Stratégie pour instruction. Une analyse isolée garde son skill.
 
@@ -29,3 +29,16 @@ Brief du jour : skill `brief-matin` (décisions d'abord, faits sourcés, infére
 À la création ou reprise d'un projet, afficher son dashboard : `python -X utf8 .seokb/runtime/dashboard.py --port 0`, vérifier le lien local et le transmettre. Le dashboard lit les fichiers du coffre.
 
 Mise à jour : `python -X utf8 .seokb/runtime/update.py`. Diagnostic : `python -X utf8 .seokb/runtime/doctor.py`. Pour la recherche simple utiliser la recherche de fichiers ou `rg` ; l'ancien index vectoriel et ses dépendances sont optionnels et archivés.
+
+## Analyse sémantique et ordre des équipes
+
+1. Team Cadrage prépare le dossier commercial, le pré-audit et les données initiales.
+2. Team Stratégie fixe le positionnement, le parcours, l’acquisition et les axes.
+3. Team Audit transmet le diagnostic technique, l’indexation, les mesures GSC, les contenus, le maillage existant, le GEO et les risques de cannibalisation.
+4. Team Mots-clés sélectionne les termes business documentés, rassemble intentions, questions, objections et entités, puis exécute `analyse-semantique-seo-geo` avant les briefs. Conserver toute la sélection validée, même pour deux termes. Livrer trois Google Sheets distincts et vérifiés, Similarité cosinus, Proximité vectorielle et Clusters et architecture SEO. Les exports demandés seuls restent possibles.
+5. Team Stratégie consolide audit et clusters avant les décisions d’autorité, d’architecture, de priorisation, de GEO et de roadmap.
+6. Team Stratégie Contenu décline les termes, pages commerciales, piliers et satellites, études, données propriétaires, expertise, guides, FAQ, maillage et briefs.
+7. Team Rédaction traite chaque contenu avec ses preuves et son contrôle qualité.
+8. Les agents spécialisés assurent technique, maillage, indexation, GSC, GEO et reporting selon les accès autorisés.
+
+Les branches Audit et Mots-clés peuvent avancer en parallèle si nécessaire. Le coordinateur Stratégie lance un seul spécialiste à la fois. Contrôler sa remise, consigner le rôle, le mode, le fichier et le verdict avant le suivant. Ne pas modifier un site, payer une collecte ou transmettre des données à un tiers sans accord. Les projets déjà enregistrés conservent leur parcours.

@@ -1,5 +1,4 @@
 """Deterministic strategy workflow; creation and execution never approve results."""
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
 
 def enabled(project):
@@ -62,8 +61,8 @@ def check_portfolio_revision(project, missions, mission, result):
     if project['brief'].get('workflow_version', 1) < 3 or mission['phase'] != 'priorisation' or result['status'] != 'review':
         return
     proposed = result.get('stage_payload', {}).get('keywords')
-    if not isinstance(proposed, list) or not 5 <= len(proposed) <= 10 or any(not isinstance(k, str) or not k.strip() or k != ' '.join(k.split()) for k in proposed):
-        raise ValueError('Priorisation : 5 à 10 mots-clés business distincts et normalisés sont requis.')
+    if not isinstance(proposed, list) or not proposed or (project['brief'].get('semantic_after')!='priorisation' and not 5 <= len(proposed) <= 10) or any(not isinstance(k, str) or not k.strip() or k != ' '.join(k.split()) for k in proposed):
+        raise ValueError('Priorisation : sélection business vide, hors périmètre ou non normalisée.')
     if len(set(k.casefold() for k in proposed)) != len(proposed):
         raise ValueError('Priorisation : mots-clés dupliqués.')
     existing = [m['subject']['keyword'] for m in missions if m['role'] == 'strategie-mot-cle' and m['phase'] == 'intentions']
@@ -97,6 +96,14 @@ def specifications(project, missions=()):
     diagnostic = step('diagnostic-seo', 'diagnostic', 'Diagnostic SEO vérifié', [commercial])
     exploration = step('recherche', 'exploration', 'Exploration du marché et des besoins acheteurs', [commercial])
     evidence = [diagnostic, exploration]
+    position = project['brief'].get('semantic_after')
+    def semantic(inputs):
+        return step('analyse-semantique', 'analyse-semantique', 'Analyse sémantique SEO et GEO', inputs)
+    if position == 'priorisation':
+        selection = step('business','priorisation','Team Mots-clés · Sélection business',[exploration])
+        evidence = [diagnostic,semantic([selection])]
+    if position == 'exploration':
+        evidence = [semantic(evidence)]
     if project['brief']['mode'] in ('seo-geo', 'geo'):
         panel = step('visibilite-ia', 'panel', 'Panel IA et protocole de collecte', evidence)
         observations = step('visibilite-ia', 'observations', 'Observations IA et limites', [panel])
@@ -105,14 +112,18 @@ def specifications(project, missions=()):
     architecture = step('architecture-roadmap', 'architecture', 'Architecture du site et destinations', [opportunities])
     roadmap = step('architecture-roadmap', 'roadmap', 'Roadmap globale, distribution et mesure', [architecture])
     strategy = step('pilote', 'strategie-globale', 'Stratégie SEO/GEO complète', [roadmap])
-    selection = step('business', 'priorisation', 'Sélection des 5 à 10 mots-clés business prioritaires', [strategy])
+    if position!='priorisation':
+        selection = step('business', 'priorisation', 'Sélection des 5 à 10 mots-clés business prioritaires', [strategy])
     proofs = []
     for keyword in selected:
-        previous = selection
+        previous = strategy if position=='priorisation' else selection
         for phase in ('intentions', 'questions', 'preuves'):
             previous = step('strategie-mot-cle', phase, keyword + ' — ' + phase, [previous], keyword)
         proofs.append(previous)
-    consolidation = step('architecture-roadmap', 'consolidation', 'Consolidation des stratégies mot-clé et roadmap affinée', proofs or [selection])
+    inputs = proofs or [strategy if position=='priorisation' else selection]
+    if position == 'specialistes':
+        inputs = [semantic(inputs)]
+    consolidation = step('architecture-roadmap', 'consolidation', 'Consolidation des stratégies mot-clé et roadmap affinée', inputs)
     step('qualite', 'controle', 'Contrôle qualité du dossier final', [consolidation])
     return specs
 
@@ -228,12 +239,12 @@ def inspect(team, project_id):
             except ValueError as exc:
                 blocked.append(dict(final, blocking_reason=str(exc)))
         labels = lambda items: ', '.join(m.get('label', m['phase']) for m in items)
-        if review:
+        if running:
+            recommendation = 'Attendre la remise : ' + labels(running)
+        elif review:
             recommendation = 'Présenter pour validation : ' + labels(review)
         elif ready:
-            recommendation = 'Exécuter les missions disponibles : ' + labels(ready)
-        elif running:
-            recommendation = 'Attendre les missions en cours : ' + labels(running)
+            recommendation = 'Exécuter la prochaine mission : ' + labels(ready[:1])
         elif complete:
             recommendation = 'Stratégie et contrôle final validés. Présenter le dossier et proposer la Team Stratégie Contenu (skill team-strategie-contenu), lancée seulement après accord ; aucune publication autorisée par cet état.'
         elif any(p['can_prepare'] for p in planned):
@@ -254,16 +265,15 @@ def run_ready(team, project_id, max_jobs=1, workers=1, provider=None):
     if isinstance(workers, bool) or not isinstance(workers, int) or not 1 <= workers <= 3:
         raise ValueError('workers doit être compris entre 1 et 3.')
     prepare(team, project_id)
-    # Snapshot once: results from this wave cannot admit another phase in this call.
-    snapshot = inspect(team, project_id)['ready'][:max_jobs]
+    # Legacy limits remain accepted. Each call starts at most one mission.
+    state = inspect(team, project_id)
+    if state['running'] or state['review'] or not state['ready']:
+        return dict(project_id=project_id, attempted=[], results=[], errors=[], next=state)
+    identity = state['ready'][0]['id']
     results, errors = [], []
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(team.run, m['id'], provider): m['id'] for m in snapshot}
-        for future in as_completed(futures):
-            identity = futures[future]
-            try:
-                results.append(future.result())
-            except Exception as exc:
-                errors.append({'mission_id': identity, 'error': str(exc)[:600]})
-    return dict(project_id=project_id, attempted=[m['id'] for m in snapshot], results=results,
+    try:
+        results.append(team.run(identity, provider))
+    except Exception as exc:
+        errors.append({'mission_id': identity, 'error': str(exc)[:600]})
+    return dict(project_id=project_id, attempted=[identity], results=results,
                 errors=errors, next=inspect(team, project_id))

@@ -12,7 +12,7 @@ import uuid
 
 from paths import pid_alive, team_root, vault_root
 
-ROLES = ('pilote', 'go-to-market', 'business', 'recherche', 'strategie-mot-cle', 'diagnostic-seo', 'visibilite-ia', 'architecture-roadmap', 'qualite')
+ROLES = ('analyse-semantique', 'pilote', 'go-to-market', 'business', 'recherche', 'strategie-mot-cle', 'diagnostic-seo', 'visibilite-ia', 'architecture-roadmap', 'qualite')
 PHASES = ('intentions', 'questions', 'preuves')
 
 
@@ -88,6 +88,10 @@ class Team:
         version = brief.get('workflow_version', 4)
         if type(version) is not int or version not in (1, 2, 3, 4):
             raise ValueError('Version workflow attendue : 1, 2, 3 ou 4.')
+        if version == 4:
+            brief = dict(brief, semantic_after='priorisation')
+        elif 'semantic_after' in brief:
+            raise ValueError('Parcours historique sans étape sémantique.')
         keywords = brief.get('seeds', brief.get('keywords', [])) if version >= 3 else brief.get('keywords')
         if not isinstance(keywords, list) or (version < 3 and not 5 <= len(keywords) <= 10):
             raise ValueError('Fournir de 5 à 10 mots-clés business validés pour le workflow historique.')
@@ -218,7 +222,10 @@ class Team:
             if p['brief'].get('workflow_version', 1) >= 3:
                 from orchestration import portfolio
                 keywords = portfolio(p, missions, approved_only=True)
-                predecessor = next(m for m in missions if m['phase'] == 'priorisation' and m['role'] == 'business')
+                gate = 'strategie-globale' if p['brief'].get('semantic_after')=='priorisation' else 'priorisation'
+                predecessor = next((m for m in missions if m['phase']==gate),None)
+                if predecessor is None:
+                    raise ValueError('Stratégie et analyse sémantique à valider avant les spécialistes.')
             else:
                 keywords = p['brief']['keywords']
                 predecessor = next(m for m in missions if m['phase'] == 'cadrage' and m['role'] == 'pilote')
@@ -341,6 +348,7 @@ class Team:
             m = self._get(db, 'missions', identity)
             if m['status'] == 'running':
                 raise ValueError('Mission en cours : seul son fournisseur peut remettre le résultat.')
+            self._require_previous_review(db, m)
             return self._submit(db, m, result, execution)
 
     def approve(self, identity, fingerprint, message, user_approved=False):
@@ -425,10 +433,21 @@ class Team:
             self._event(db, m['project_id'], identity, 'recovered', {'owner_pid': pid})
             return m
 
+    def _require_previous_review(self, db, mission):
+        for other in self._missions(db, mission['project_id']):
+            if other['id'] == mission['id']:
+                continue
+            label = f"{other['role']} / {other['phase']}"
+            if other['status'] == 'running':
+                raise ValueError(f'Mission en cours : attendre la remise de {label}.')
+            if other['status'] == 'review':
+                raise ValueError(f'Contrôle en attente : examiner la remise de {label}.')
+
     def run(self, identity, provider=None):
         with self.db() as db:
             m = self._get(db, 'missions', identity)
             self._ready(db, m)
+            self._require_previous_review(db, m)
             project = self._get(db, 'projects', m['project_id'])
             upstream = self._upstream(db, m)
             m['status'] = 'running'
