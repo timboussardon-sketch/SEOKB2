@@ -41,6 +41,8 @@ Règles :
 - **Aucune phase sautée**, y compris pour un article court ou urgent. La rédaction n'utilise que la data posée et validée en phase 3 et la FAQ validée en phase 4 : une info absente de ces phases n'entre pas dans le texte.
 - Sauvegarder chaque phase validée dans le fichier de travail, avec la date de validation.
 
+Appliquer la section « Couverture des connaissances indispensables » de `.claude/skills/seo-workflow-article/SKILL.md` à la remise des données sous les Hn puis sur la version finale avant le Juge contenu.
+
 ## Vue d'ensemble
 
 L'ordre des livrables est brief → structure Hn → data → FAQ → rédaction. Le décodage sémantique alimente le brief et les données ; la FAQ Query est validée avant rédaction ; le contrôle des faits fait partie de la phase rédaction. Les numéros des sections techniques ci-dessous sont des repères d'outils, pas un second cycle de validation.

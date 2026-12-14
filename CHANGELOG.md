@@ -1,5 +1,9 @@
 # Versions
 
+## 2.11.0 — 2026-12-14
+
+L’auditeur d’omissions contrôle la couverture des connaissances indispensables avant la validation des données et avant le jugement éditorial final.
+
 ## 2.10.0 — 2026-12-14
 
 La Team Mots-clés livre trois analyses après la sélection business et avant les briefs, puis la Team Stratégie rapproche les clusters de l’audit.

@@ -171,6 +171,12 @@ Assembler les 7 outputs précédents en un article complet. Vérifier fluidité,
 
 Output : article complet + checklist qualité.
 
+### Couverture des connaissances indispensables
+
+Avant de soumettre les données sous les Hn à validation, le pilote lance l’agent `auditeur-omissions` en mode production. Il lui transmet le projet, la version du dossier, le lecteur, les sources accessibles et les restrictions. L’agent recherche les connaissances indépendamment du brief. Le pilote consigne le verdict dans le wiki du projet et traite les omissions démontrées avant la validation des données. Il présente à l’arbitrage les points indéterminés qui empêchent de valider la couverture.
+
+Après les contrôles d’exactitude et de raisonnement prévus par le projet, le même rôle réalise une passe indépendante sur la version finale avant le jugement éditorial. Une omission démontrée revient à la phase concernée. Le pilote fait contrôler la version corrigée avant de poursuivre. Pour un pilote en lecture seule, relever les résultats sans corriger les contenus.
+
 ### Contrôle final d’utilité éditoriale
 
 Quand `seo-workflow-article` est utilisé seul, effectuer cette vérification à la fin de l’étape 8. Dans `team-redaction`, le pilote déclenche le même contrôle après le fact-check et ses éventuelles corrections.
