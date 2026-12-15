@@ -392,6 +392,7 @@ class ProfileTest(unittest.TestCase):
         (self.p/"avis").write_text("CONFORME", encoding="utf8")
         for trace, message in (
             ("CONFORME", "Trace de compréhension JSON"),
+            ('{"page":{"verdict":"CONFORME"}}', "Deux lectures distinctes"),
             ('{"introduction":{"verdict":"CONFORME"},"page":{"verdict":"CONFORME"}}', "Quatre réponses"),
             (json.dumps(self.reading_evidence("citation inventée")), "Passage non retrouvé"),
         ):
@@ -400,6 +401,38 @@ class ProfileTest(unittest.TestCase):
                 self.call("review", stage=e.COMPREHENSION, token=reader["token"], agent=reader["agent"],
                           answer="avis", trace="trace")
         self.answer(reader)
+
+    def test_reopened_data_requires_a_new_final_review(self):
+        self.prepare()
+        self.answer(self.ask("final"))
+        self.answer(self.reader())
+        self.check("final")
+
+        reopened = self.audit_data()
+        with self.assertRaisesRegex(ValueError, "Contrôle des données manquant"):
+            self.check("final")
+        self.answer(reopened, "CRITIQUE")
+        with self.assertRaisesRegex(ValueError, "Avis conforme manquant : omissions-donnees"):
+            self.check("data")
+
+        self.answer(self.audit_data())
+        self.check("data")
+        with self.assertRaisesRegex(ValueError, "Nouvelle réécriture à vérifier"):
+            self.check("final")
+
+    def test_lecture_refuse_la_session_ou_le_jeton_d_un_autre_controle(self):
+        self.prepare()
+        verification = self.ask("final")
+        self.answer(verification)
+        reader = self.reader()
+        for credentials in (
+            {"agent": verification["agent"], "token": reader["token"]},
+            {"agent": reader["agent"], "token": verification["token"]},
+        ):
+            with self.subTest(agent=credentials["agent"]), self.assertRaisesRegex(ValueError, "Mission indépendante"):
+                self.call("review", stage=e.COMPREHENSION, answer="avis", trace="trace", **credentials)
+        self.answer(reader)
+        self.check()
 
     def test_rendu_different_ne_vaut_pas_avis(self):
         self.prepare()
