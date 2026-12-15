@@ -1,5 +1,11 @@
 # Versions
 
+## 2.12.3 — candidat local
+
+En profil juridique, la réécriture conserve les termes exacts et explique leur effet lorsque le contexte l’exige. La validation du rendu final exige un troisième avis indépendant sur la compréhension. Le lecteur découvre le titre et l’introduction seuls, puis la page entière. Les trois avis et la trace de réécriture portent sur le même rendu.
+
+Les missions juridiques dont les règles ont changé conservent leurs preuves. Le pilote reprend le travail sous un nouvel identifiant et obtient les avis sur les règles à jour.
+
 ## 2.12.2 — candidat local
 
 Les nouvelles missions juridiques requièrent un audit d’omissions indépendant avant l’accord sur les données et après la dernière retouche du texte. Le contrôle de couverture détecte un passage manquant même lorsque la condition reste à instruire. Dans un worktree, la vérification de la fraîcheur prend en compte les mises à jour du dépôt Git commun.
