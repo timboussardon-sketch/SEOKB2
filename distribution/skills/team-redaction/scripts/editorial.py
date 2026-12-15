@@ -215,6 +215,12 @@ def execute(root, folder, action, kw, event):
                 expected_role = "auditeur-omissions" if stage in OMISSIONS else "verificateur"
                 require(strict and stage in REVIEW_STAGES and role == expected_role, "Rôle incorrect pour cette phase")
                 files = {"objet":artifact(root, kw.get("file"))}
+                if state.get("omissions_donnees") and stage in ("data", "omissions-donnees"):
+                    state.pop("data_ok", None)
+                    state.pop("rewrite", None)
+                    for phase in ("final", "omissions"):
+                        state["audit"].pop(phase, None)
+                        state["pending"].pop(phase, None)
                 if stage in ("final", "omissions"):
                     require(state.get("data_ok"), "Validation des données requise")
                     files["donnees"] = approved("data")["files"]["objet"]

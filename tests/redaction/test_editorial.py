@@ -67,6 +67,23 @@ class ProfileTest(unittest.TestCase):
         self.check("data")
         self.call("rewrite", agent="Auteur", original="original", file="texte")
 
+    def test_reopened_data_requires_a_new_final_review(self):
+        self.prepare()
+        self.answer(self.ask("final"))
+        self.check("final")
+
+        reopened = self.audit_data()
+        with self.assertRaisesRegex(ValueError, "Contrôle des données manquant"):
+            self.check("final")
+        self.answer(reopened, "CRITIQUE")
+        with self.assertRaisesRegex(ValueError, "Avis conforme manquant : omissions-donnees"):
+            self.check("data")
+
+        self.answer(self.audit_data())
+        self.check("data")
+        with self.assertRaisesRegex(ValueError, "Nouvelle réécriture à vérifier"):
+            self.check("final")
+
     def test_standard(self):
         self.set_profile("standard")
         self.assertEqual(self.start()["specifications"],{})
