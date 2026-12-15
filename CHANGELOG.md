@@ -1,5 +1,9 @@
 # Versions
 
+## 2.12.4
+
+Le profil rédactionnel juridique joint cinq références Recours et conserve le vocabulaire métier dans tout le guide. Les lecteurs étayent séparément la compréhension de l’introduction et celle de la page par des questions, réponses et citations vérifiables.
+
 ## 2.12.3 — candidat local
 
 En profil juridique, la réécriture conserve les termes exacts et explique leur effet lorsque le contexte l’exige. La validation du rendu final exige un troisième avis indépendant sur la compréhension. Le lecteur découvre le titre et l’introduction seuls, puis la page entière. Les trois avis et la trace de réécriture portent sur le même rendu.

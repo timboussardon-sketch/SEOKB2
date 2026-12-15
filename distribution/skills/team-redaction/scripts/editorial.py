@@ -10,6 +10,7 @@ import sys
 import tempfile
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 
 HOME = Path(__file__).resolve().parents[1]
@@ -22,7 +23,7 @@ VERDICTS = ("CONFORME", "À CORRIGER", "CRITIQUE", "INDÉTERMINÉ")
 GATES = ("data", "final")
 # « omissions-donnees » : l'auditeur d'omissions contrôle les données sous les Hn avant leur validation,
 # « omissions » : il contrôle le texte final. Les deux contrôles sont exigés pour les missions juridiques
-# ouvertes avec le champ « omissions_donnees ».
+# ouvertes depuis le changement du 14/12/2026 à 23 h 50, qui portent le champ « omissions_donnees ».
 OMISSIONS = ("omissions-donnees", "omissions")
 REVIEW_STAGES = (*GATES, *OMISSIONS, COMPREHENSION)
 FINAL_STAGES = ("final", "omissions", COMPREHENSION)
@@ -84,6 +85,98 @@ def profile(root):
                 and spec.get("introduction_isolee"), "Consignes de compréhension manquantes")
     signature = digest(raw + json.dumps(spec, sort_keys=True).encode())
     return code, spec, rules, signature
+
+
+
+def reference_articles(code, catalogue):
+    """Joint au mandat les copies contrôlées citées par le catalogue du profil."""
+    directory = HOME / "references/profiles" / code
+    articles = {}
+    for section in catalogue.split("\n## "):
+        link = re.search(r"\[Copie validée\]\((articles-recours/[^)]+)\)", section)
+        if link:
+            name = link.group(1)
+            expected = re.search(r"SHA-256 `([a-f0-9]{64})`", section)
+            content = read(local(directory, name))
+            require(expected and digest(content) == expected.group(1),
+                    "Copie de référence différente de la version validée : " + name)
+            articles[name] = content.decode()
+    require(articles, "Aucune copie validée dans le catalogue")
+    return articles
+
+
+class RenderedText(HTMLParser):
+    """Extrait le texte du corps HTML pour rapprocher une citation de son support."""
+
+    invisible = {"head", "script", "style", "svg", "template"}
+
+    def __init__(self):
+        super().__init__()
+        self.skipped = []
+        self.chunks = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.invisible:
+            self.skipped.append(tag)
+
+    def handle_endtag(self, tag):
+        if self.skipped and self.skipped[-1] == tag:
+            self.skipped.pop()
+        if not self.skipped and tag in {"p", "div", "li", "h1", "h2", "h3", "br", "td", "th", "summary"}:
+            self.chunks.append(" ")
+
+    def handle_data(self, data):
+        if not self.skipped:
+            self.chunks.append(data)
+
+
+def verify_comprehension(root, render, trace, verdict):
+    """Vérifie la présence et l'ancrage des réponses, puis laisse juger leur pertinence."""
+    try:
+        evidence = json.loads(trace)
+    except json.JSONDecodeError as exc:
+        raise ValueError("Trace de compréhension JSON requise") from exc
+    phases = ("introduction", "page")
+    topics = ("compris", "verification", "condition", "limite")
+    require(isinstance(evidence, dict) and set(evidence) == set(phases),
+            "Deux lectures distinctes sont requises")
+    source = local(root, render["path"])
+    content = read(source).decode()
+    if source.suffix.lower() in {".html", ".htm", ".xhtml"}:
+        parsed = RenderedText()
+        parsed.feed(content)
+        content = "".join(parsed.chunks)
+    normalized = " ".join(content.split())
+    if not normalized:  # Un rendu matériellement vide ne porte jamais un avis favorable.
+        require(verdict != "CONFORME", "Rendu sans texte contrôlable")
+    grades = []
+    for phase in phases:
+        readout = evidence[phase]
+        require(isinstance(readout, dict) and readout.get("verdict") in VERDICTS,
+                "Verdict de lecture manquant : " + phase)
+        grade = readout["verdict"]
+        grades.append(grade)
+        if grade == "CONFORME":
+            answers = readout.get("reponses")
+            require(isinstance(answers, dict) and set(answers) == set(topics),
+                    "Quatre réponses de compréhension sont requises : " + phase)
+            for topic, item in answers.items():
+                require(isinstance(item, dict) and all(isinstance(item.get(k), str)
+                        and any(c.isalnum() for c in item[k]) for k in ("question", "reponse", "passage")),
+                        "Question, réponse et passage requis : " + phase + "/" + topic)
+                reply = " ".join(item["reponse"].split())
+                quote = " ".join(item["passage"].split())
+                require(reply.casefold() not in {quote.casefold(), "conforme", "oui", "non", "n/a"},
+                        "Reformulation de la réponse requise : " + phase + "/" + topic)
+                require(quote in normalized, "Passage non retrouvé dans le rendu : " + phase + "/" + topic)
+            questions = {" ".join(item["question"].lower().split()) for item in answers.values()}
+            replies = {" ".join(item["reponse"].lower().split()) for item in answers.values()}
+            require(len(questions) == len(replies) == len(topics), "Réponses distinctes requises : " + phase)
+        else:
+            require(isinstance(readout.get("motif"), str) and readout["motif"].strip(),
+                    "Motif de lecture requis : " + phase)
+    require(verdict == "CONFORME" if all(grade == "CONFORME" for grade in grades) else verdict != "CONFORME",
+            "Avis global incompatible avec les deux lectures")
 
 
 def artifact(root, filename):
@@ -204,6 +297,9 @@ def execute(root, folder, action, kw, event):
         require(action == "assign" or role == "pilote", "Le pilote ouvre la mission")
         require(action != "assign" or role != "pilote", "Choisir un agent")
         result.update(role=role, consigne=spec["roles"][role], specifications=rules, controles_requis=strict)
+        catalogue = rules.get("03-YMYL-references-recours.md")
+        if role == "redacteur" and catalogue:
+            result["articles_reference"] = reference_articles(code, catalogue)
         event["role"] = role
         if action == "assign":
             agent = (kw.get("agent") or "").strip()
@@ -328,13 +424,8 @@ def execute(root, folder, action, kw, event):
         trace = artifact(root, kw.get("trace"))
         require(trace["path"] != artifact(root, kw["answer"])["path"], "Séparer trace et réponse")
         if stage == COMPREHENSION:
-            content = read(local(root, kw["trace"])).decode()
-            parts = re.findall(r"^(Introduction seule|Page complète) : ([^\n]+)$", content, re.MULTILINE)
-            require([part for part, _ in parts] == ["Introduction seule", "Page complète"]
-                    and all(grade in VERDICTS for _, grade in parts),
-                    "Consigner un verdict pour l’introduction seule puis pour la page complète")
-            require(verdict != "CONFORME" or all(grade == "CONFORME" for _, grade in parts),
-                    "Une difficulté de première lecture reste ouverte")
+            verify_comprehension(root, ticket["files"]["rendu"],
+                                 read(local(root, kw["trace"])).decode(), verdict)
         for label, name in (("trace",kw["trace"]), ("avis",kw["answer"])):
             dest = folder / (ticket["token"] + "-" + label)
             put(dest, read(local(root, name)))
