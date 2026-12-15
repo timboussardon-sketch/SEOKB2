@@ -225,4 +225,6 @@ En parcours coordonné, reprendre les briefs validés de la Team Stratégie Cont
 
 ## Auditeur indépendant du profil juridique
 
+Avant de valider les données d’une mission juridique qui exige ce contrôle, confier le dossier à l’auditeur avec `assign --role auditeur-omissions --stage omissions-donnees`. Enregistrer son verdict et sa trace avec `review --stage omissions-donnees`. Le vérificateur et l’auditeur examinent indépendamment le même dossier de données et les mêmes sources. Le champ `portes` de `start` ou `resume` indique si cet avis est requis. Voir `references/pilotage.md` pour la reprise des missions existantes.
+
 Avant la validation finale, missionner un auditeur distinct du vérificateur et du rédacteur avec `assign --role auditeur-omissions --stage omissions`. Lui transmettre le paquet complet, le texte, les originaux et le rendu soumis au vérificateur. Enregistrer son verdict et sa trace par `review --stage omissions`. Toute correction rouvre les contrôles sur la nouvelle version. Un écart ou une incertitude reste soumis à l’arbitrage humain et bloque la clôture automatique.

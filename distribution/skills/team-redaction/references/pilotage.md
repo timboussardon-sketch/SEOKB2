@@ -32,7 +32,7 @@ Garder les validations, l’audit d’omissions, la relecture et le jugement éd
 L’auditeur et le vérificateur travaillent indépendamment du rédacteur. Pour ces deux missions, commencer par la promesse et la cible seules. Demander au vérificateur de consigner sa référence indépendante avant d’ouvrir les conclusions du rédacteur. Ne pas lui fournir un verdict attendu. Réserver la section de tests de la spécification 02 aux évaluations, en cachant les réponses dans les épreuves en aveugle.
 
 1. Avant le brief, contrôler les versions et les connaissances applicables. Ouvrir le registre du projet, le RAG disponible, les renvois entre codes, les sources officielles et les décisions originales. Interroger chaque démarche séparément, même secondaire. Une recherche vide ne dispense jamais de vérifier les originaux. Écarter les synthèses incertaines. Contrôler les dates des actes, les exceptions, les obligations fiscales et administratives, les régularisations et les causes d’irrecevabilité. Aucun cabinet, forum ou service commercial. Sur évolution d’une source, identifier les contenus qui en dépendent, rouvrir les contrôles concernés et actualiser le relevé des sources.
-2. Avant l’accord sur les données, appliquer le contrôle de couverture et demander l’avis indépendant sur le dossier de données. Le fichier des sources date chaque original, précise le champ, les passages et la version. L’actualiser dès qu’une preuve change. La trace séparée du pilote identifie les pièces, vérifications réellement exécutées et limites. Ne pas générer soi-même un avis favorable.
+2. Avant l’accord sur les données, appliquer le contrôle de couverture. Le vérificateur (`data`) et l’auditeur (`omissions-donnees`) rendent chacun un avis indépendant sur le même fichier et les mêmes sources. Le fichier des sources date chaque original, précise le champ, les passages et la version. L’actualiser dès qu’une preuve change. La trace séparée du pilote identifie les pièces, vérifications réellement exécutées et limites. Ne pas générer soi-même un avis favorable.
 3. Le rédacteur applique la spécification 01 pendant la rédaction et après les retouches, y compris les passes de français clair. Préserver le fichier initial, les passages déjà clairs, les titres, liens, format et réserves. Transmettre les points incertains. Aucune recommandation individualisée.
 4. Après la dernière modification, refaire la couverture sur le texte livré. Demander au vérificateur la comparaison complète de la spécification 02, sur l’original, les données, le dernier texte et le rendu disponible. Inclure les nouvelles démarches. Conserver les autres passes du workflow et répéter le contrôle juridique si une passe ultérieure modifie le résultat.
 
@@ -40,6 +40,8 @@ L’auditeur et le vérificateur travaillent indépendamment du rédacteur. Pour
 piloter_redaction assign --role verificateur --agent controle-1 --stage data --file dossier/data.md --sources dossier/sources.md
 # Recueillir la réponse authentique et reprendre le token du paquet précédent.
 piloter_redaction review --agent controle-1 --stage data --token "$jeton_data" --answer dossier/avis-data.md --trace dossier/preuves-data.md
+piloter_redaction assign --role auditeur-omissions --agent audit-1 --stage omissions-donnees --file dossier/data.md --sources dossier/sources.md
+piloter_redaction review --agent audit-1 --stage omissions-donnees --token "$jeton_omissions_donnees" --answer dossier/avis-omissions-donnees.md --trace dossier/preuves-omissions-donnees.md
 piloter_redaction validate --stage data --file dossier/data.md
 # Après les accords habituels et la dernière passe. --original donne le premier jet en création.
 piloter_redaction rewrite --agent auteur-1 --file dossier/final.md --original dossier/premier-jet.md
@@ -50,6 +52,12 @@ piloter_redaction assign --role verificateur --agent controle-2 --stage final --
 piloter_redaction review --agent controle-2 --stage final --token "$jeton_final" --answer dossier/avis-final.md --trace dossier/preuves-final.md
 piloter_redaction validate --stage final --file dossier/final.md --render dossier/rendu.html
 ```
+
+### Reprise des contrôles d’omissions
+
+La sortie `portes` indique les avis à obtenir. Pour une mission juridique ouverte sous cette version ou plus tard, `validate --stage data` exige le vérificateur et l’auditeur sur les mêmes données et sources. Les missions ouvertes sous une version antérieure reprennent leur validation des données avec le vérificateur. La validation finale exige les deux avis indépendants sur le même texte, les mêmes données, les mêmes sources et le même rendu.
+
+Un avis manquant ou incompatible bloque la validation. Après une modification, refaire `assign` puis `review` sur les pièces corrigées. Une mission demande un avis authentique par intervenant. Le rédacteur, le vérificateur et l’auditeur sont distincts.
 
 Le fichier d’avis contient le verdict en première ligne sans balisage. S’il n’y a aucune anomalie, le vérificateur rend uniquement `CONFORME`. Les rapports internes de l’auditeur générique et la note du juge restent distincts. Pour `À CORRIGER`, `CRITIQUE` ou `INDÉTERMINÉ`, localiser le problème, le risque, la preuve ou son absence et la correction minimale. Reprendre le brief, les données ou la rédaction selon l’origine. Vérifier les dépendances, puis refaire `assign`, `review` et `validate` sur les versions corrigées. Aucune note éditoriale ne lève un blocage. Ne pas convertir un ancien verdict « VALIDÉ » en contrôle juridique.
 

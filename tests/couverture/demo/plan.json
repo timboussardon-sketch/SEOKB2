@@ -1,0 +1,8 @@
+{
+  "docs": ["offre.md","inscription.md","archives.md"],
+  "queries": {
+    "sujet": "atelier AND collectif AND prix",
+    "action": "inscription AND (conditions OR participation OR tarif*)"
+  },
+  "k": 5
+}

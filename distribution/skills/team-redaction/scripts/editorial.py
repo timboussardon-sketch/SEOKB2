@@ -18,7 +18,11 @@ ROLES = ("pilote", "recherche", "redacteur", "verificateur", "auditeur-omissions
 OPERATIONS = ("creation", "reecriture", "optimisation", "mise-a-jour")
 VERDICTS = ("CONFORME", "À CORRIGER", "CRITIQUE", "INDÉTERMINÉ")
 GATES = ("data", "final")
-REVIEW_STAGES = (*GATES, "omissions")
+# « omissions-donnees » : l'auditeur d'omissions contrôle les données sous les Hn avant leur validation,
+# « omissions » : il contrôle le texte final. Les deux contrôles sont exigés pour les missions juridiques
+# ouvertes avec cette version, qui portent le champ « omissions_donnees ».
+OMISSIONS = ("omissions-donnees", "omissions")
+REVIEW_STAGES = (*GATES, *OMISSIONS)
 
 
 def require(ok, reason):
@@ -151,6 +155,7 @@ def execute(root, folder, action, kw, event):
         state = {"root":str(root), "id":folder.name, "operation":op, "configuration":signature,
                  "audit":{}, "tickets":{}, "agents":{}, "pending":{}, "original":None}
         if strict:
+            state["omissions_donnees"] = True
             if kw.get("original"):
                 original = local(root, kw["original"])
                 dest = folder / "original"
@@ -166,6 +171,10 @@ def execute(root, folder, action, kw, event):
                 "Démarrage de cette mission requis dans ce coffre")
         require(state["configuration"] == signature, "Profil ou règles modifiés, ouvrir une nouvelle mission")
     result.update(operation=state["operation"], original=state["original"], limite=state.get("limite"))
+    if strict:
+        result["portes"] = {
+            "data": ["verificateur"] + (["auditeur-omissions (omissions-donnees)"] if state.get("omissions_donnees") else []),
+            "final": ["verificateur", "auditeur-omissions (omissions)"]}
     event["operation"] = state["operation"]
     verify(root, state["original"])
 
@@ -203,7 +212,7 @@ def execute(root, folder, action, kw, event):
             state["agents"].setdefault(role, []).append(agent)
             result["agent"] = event["agent"] = agent
             if stage:
-                expected_role = "auditeur-omissions" if stage == "omissions" else "verificateur"
+                expected_role = "auditeur-omissions" if stage in OMISSIONS else "verificateur"
                 require(strict and stage in REVIEW_STAGES and role == expected_role, "Rôle incorrect pour cette phase")
                 files = {"objet":artifact(root, kw.get("file"))}
                 if stage in ("final", "omissions"):
@@ -229,6 +238,13 @@ def execute(root, folder, action, kw, event):
                         "Comparer les formulaires primaires et leurs réserves aux synthèses. Une condition facultative "
                         "devenue obligatoire change le sens. Localiser le passage, la conséquence et la preuve. "
                         "Consigner les rapprochements dans la trace séparée. En cas de preuve décisive manquante : INDÉTERMINÉ.")
+                elif stage == "omissions-donnees":
+                    result["attendu"] = ("Relever chaque démarche que la page fera faire au lecteur et la rechercher dans les "
+                        "originaux, indépendamment du scénario de l'article. Reconstituer pour chacune les conditions, "
+                        "exceptions, coûts, pièces, délais et conséquences d'un manquement, puis vérifier leur présence "
+                        "sous le bon titre des données. Une condition applicable absente des données est une omission. "
+                        "Localiser le titre concerné, la conséquence et la preuve. Consigner les rapprochements dans la "
+                        "trace séparée. En cas de preuve décisive manquante : INDÉTERMINÉ.")
                 result.update(ticket)
                 event.update(ticket)
         if action == "resume":
@@ -286,6 +302,11 @@ def execute(root, folder, action, kw, event):
                 for item in ("sources", "rendu", "donnees"):
                     require(omission["files"].get(item) == report["files"].get(item), "Pièces différentes entre contrôles : " + item)
                 event["controle_omissions"] = omission["token"]
+            if stage == "data" and state.get("omissions_donnees"):
+                omission = compare("omissions-donnees")
+                require(omission["files"].get("sources") == report["files"].get("sources"),
+                        "Pièces différentes entre contrôles : sources")
+                event["controle_omissions_donnees"] = omission["token"]
             if kw.get("render"):
                 require(artifact(root, kw["render"]) == report["files"].get("rendu"), "Rendu non contrôlé")
             if stage == "data":

@@ -1,4 +1,4 @@
-"""Régression des deux parcours, sans accès externe ni article réel."""
+"""Régressions des profils éditoriaux, sans accès externe ni article réel."""
 import json
 import sys
 import shutil
@@ -40,9 +40,15 @@ class ProfileTest(unittest.TestCase):
         return self.call("assign", role="auditeur-omissions", agent="O", stage="omissions",
                          file="texte", sources="sources", **kw)
 
+    def audit_data(self, agent="O", **kw):
+        return self.call("assign", role="auditeur-omissions", agent=agent, stage="omissions-donnees",
+                         file="data", sources="sources", **kw)
+
     def ask(self, phase="data", **kw):
         if phase == "final":
             self.answer(self.audit(**kw))
+        else:
+            self.answer(self.audit_data(**kw))
         return self.call("assign", role="verificateur", agent="V", stage=phase,
                          file="data" if phase=="data" else "texte", sources="sources", **kw)
 
@@ -168,7 +174,7 @@ class ProfileTest(unittest.TestCase):
             if phase=="data":
                 self.call("rewrite",agent="Auteur",file="texte",original="original")
         events=[json.loads(x) for x in self.log.read_text().splitlines()]
-        self.assertEqual(len([x for x in events if x["action"]=="review" and x.get("phase")!="omissions"]),8)
+        self.assertEqual(len([x for x in events if x["action"]=="review" and x.get("phase") not in e.OMISSIONS]),8)
         self.assertTrue(all(x["profil"]=="ymyl_juridique" for x in events))
 
     def test_no_silent_approval(self):
@@ -237,6 +243,60 @@ class ProfileTest(unittest.TestCase):
         self.answer(self.ask("final"))
         self.check()
         self.assertEqual((self.p/"texte").read_text(),"texte")
+
+    def test_donnees_exigent_l_auditeur(self):
+        self.start()
+        self.author()
+        self.answer(self.call("assign", role="verificateur", agent="V", stage="data", file="data", sources="sources"))
+        with self.assertRaises(ValueError):
+            self.check("data")
+        self.answer(self.audit_data(), "CRITIQUE\nCondition applicable absente des données.")
+        with self.assertRaises(ValueError):
+            self.check("data")
+        self.answer(self.audit_data())
+        self.check("data")
+        events = [json.loads(x) for x in self.log.read_text().splitlines()]
+        self.assertTrue(any(x.get("controle_omissions_donnees") for x in events if x["action"] == "validate"))
+
+    def test_auditeur_donnees_independant(self):
+        self.start()
+        self.author()
+        self.answer(self.call("assign", role="verificateur", agent="V", stage="data", file="data", sources="sources"))
+        for agent in ("V", "Auteur"):
+            with self.subTest(agent=agent), self.assertRaises(ValueError):
+                self.audit_data(agent=agent)
+        with self.assertRaises(ValueError):
+            self.call("assign", role="verificateur", agent="V2", stage="omissions-donnees", file="data", sources="sources")
+
+    def test_donnees_corrigees_recontrolees(self):
+        self.start()
+        self.author()
+        self.answer(self.ask())
+        self.check("data")
+        (self.p/"data").write_text("donnée corrigée", encoding="utf8")
+        self.answer(self.call("assign", role="verificateur", agent="V", stage="data", file="data", sources="sources"))
+        with self.assertRaises(ValueError):
+            self.check("data")
+        self.answer(self.audit_data())
+        self.check("data")
+
+    def test_mission_ouverte_avant_le_controle_des_donnees(self):
+        self.start()
+        etat = self.p/".editorial/missions/test/etat.json"
+        state = json.loads(etat.read_text())
+        state.pop("omissions_donnees")
+        etat.write_text(json.dumps(state))
+        self.author()
+        self.answer(self.call("assign", role="verificateur", agent="V", stage="data", file="data", sources="sources"))
+        self.check("data")
+        self.call("rewrite", agent="Auteur", original="original", file="texte")
+        self.answer(self.ask("final"))
+        self.check()
+
+    def test_portes_annoncees(self):
+        portes = self.start()["portes"]
+        self.assertIn("auditeur-omissions (omissions-donnees)", portes["data"])
+        self.assertIn("auditeur-omissions (omissions)", portes["final"])
 
 
 if __name__=="__main__":

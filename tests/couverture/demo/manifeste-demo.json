@@ -1,0 +1,8 @@
+{
+  "compilateur": "demo-v1",
+  "sha256": {
+    "docs/archives.md": "45871c598bede875268fa19dfbbc70af9ed45a8a0cf054b946cc89457400c520",
+    "docs/inscription.md": "bc3d37c3f91d42bb14652b25a37b47e06fc95c28ae17863f5d41cadb69c78708",
+    "docs/offre.md": "a9a9a861e87a7eac5a0ef2e14bac64d862260650ecc90702584b4b7d6c9875b8"
+  }
+}

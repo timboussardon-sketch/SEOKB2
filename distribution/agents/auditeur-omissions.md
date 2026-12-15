@@ -30,6 +30,8 @@ Aucun quota, objectif de longueur, ajout encyclopédique, conseil hors intention
 
 ## Modes et remise
 
+Si le paquet juridique porte la phase `omissions-donnees`, audite les actions et conditions sous les Hn à partir des originaux. Si la phase est `omissions`, audite la version du texte et le rendu indiqués par le paquet. Pour ces deux avis juridiques, donner le verdict demandé par le pilote (`CONFORME`, `À CORRIGER`, `CRITIQUE` ou `INDÉTERMINÉ`) sur la première ligne et joindre la trace séparément. En cas de conformité, le fichier d’avis contient uniquement `CONFORME`.
+
 - **Initial** — audite les contenus existants par lots et lie chaque version aux identifiants de connaissances examinés, y compris les omissions.
 - **Production** — audite les données sous les Hn avant validation. Sur le texte final, recommence la recherche indépendamment et contrôle la version effectivement livrée.
 - **Incrémental** — pour une connaissance ajoutée, modifiée ou retirée, retrouve les contenus associés par identifiant puis par sujet, action et conditions d’application. Pour une modification, considère l’ancienne et la nouvelle portée. Conserve une trace des identifiants retirés. Relance uniquement les contenus concernés. Réutilise les verdicts dont les preuves et versions restent valides.

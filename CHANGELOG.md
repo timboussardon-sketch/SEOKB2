@@ -1,5 +1,9 @@
 # Versions
 
+## 2.12.2 — candidat local
+
+Les nouvelles missions juridiques requièrent un audit d’omissions indépendant avant l’accord sur les données et après la dernière retouche du texte. Le contrôle de couverture détecte un passage manquant même lorsque la condition reste à instruire. Dans un worktree, la vérification de la fraîcheur prend en compte les mises à jour du dépôt Git commun.
+
 ## 2.12.1 — candidat local
 
 En profil juridique, la validation finale exige deux avis indépendants sur le même texte, les mêmes sources et le même rendu. Le journal conserve la preuve du contrôle des omissions et les changements de version rouvrent les contrôles.
