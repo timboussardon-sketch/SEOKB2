@@ -2,6 +2,8 @@
 
 Le système SEO et la base de connaissances commune de Tim, installables dans le coffre de chaque élève. SEOKB2 prend la suite du système `organikk-seo-system`. La version de distribution figure dans [VERSION](VERSION).
 
+**[Mon TOP 21 skills SEO & GEO — catalogue public](skills-a-partager/TOP-21.md)** : sélection des 21 skills avec liens vers leurs versions maintenues et instructions d’installation.
+
 **Pour installer ou migrer : lire [INSTALLATION.md](INSTALLATION.md).** Donner le lien de ce dépôt à un agent ne suffit pas : il doit exécuter l'installateur en ciblant le coffre de l'élève.
 
 L'installateur ajoute la bibliothèque commune dans `.seokb/base/`, les skills dans `.claude/skills/` et les commandes de diagnostic, dashboard et mise à jour dans `.seokb/runtime/`. Les données personnelles `raw/` et les productions `wiki/` restent dans le coffre. Les remplacements sont sauvegardés ; un conflit local interrompt l'installation avant toute écriture.
