@@ -126,7 +126,10 @@ def read_original(task, row):
                  'source_id': row['source_id'], 'receipt_sha256': row['receipt_sha256']}
         require(event in [json.loads(line) for line in trace.read_text(encoding='utf-8').splitlines() if line.strip()],
                 'Réponse fournisseur non liée à la trace du collecteur.')
-    return json.loads(path.read_text(encoding='utf-8'))
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if row.get('format') == 'geo-citations':
+        return legacy_original(data, row.get('record_index'), row['receipt_sha256'])
+    return data
 
 
 def validate(task, panel, payload):
@@ -149,6 +152,7 @@ def validate(task, panel, payload):
         if protocol['paid']:
             require(row.get('provenance') == 'imported_original', 'Le workflow importe les passages payants exécutés séparément avec accord.')
         original = read_original(task, row)
+        require(isinstance(original, dict), 'Recherche effective non attestée dans le reçu GEO.')
         for field in ('question', 'response', 'mode', 'engine', 'model', 'provider', 'source_id', 'collected_at',
                       'country', 'language', 'native_citations', 'text_links'):
             require(field in original and original[field] == row.get(field), 'Original GEO différent : ' + field)
@@ -173,3 +177,50 @@ def validate(task, panel, payload):
     require(seen == expected, 'Chaque cellule GEO doit apparaître, y compris en l’absence de mesure.')
     require(isinstance(payload.get('limitations'), list), 'Limites GEO requises.')
     return metrics(panel, rows, task['project']['brief']['site'])
+
+
+def legacy_original(document, index, source_hash):
+    """Read a stored geo-citations batch without running the collector."""
+    if type(index) is not int or not 0 <= index < len(document['results']):
+        raise ValueError('Index de passage absent du lot GEO.')
+    entry = document['results'][index]
+    stamp = datetime.strptime(document['date'], '%Y-%m-%dT%H-%M-%S').isoformat() + '+00:00'
+    if entry.get('error') or entry.get('searchInvoked') is not True:
+        return None
+    response = entry['text']
+    citations = list(dict.fromkeys(c['url'] for c in entry['citedSources'] if c.get('url')))
+    text_links = [match.rstrip('.,;:!?)]}') for match in re.findall(r"https?://[^\s<>\"']+", response)]
+    return dict(question=entry['question'], response=response, mode='api_search', engine=entry['engine'],
+                model=entry['model'], provider=entry['engine'], source_id=f'{source_hash}:{index}',
+                collected_at=stamp, country='unknown', language='unknown', native_citations=citations,
+                text_links=list(dict.fromkeys(text_links)))
+
+
+def project_legacy_batch(panel, path, vault, site):
+    relative = str(path.relative_to(vault))
+    source_hash = digest(path)
+    document = json.loads(path.read_text(encoding='utf-8'))
+    require(site_key(site).split('/')[0] in {site_key(target).split('/')[0] for target in document['targets']},
+            'Domaine du lot GEO différent du projet.')
+    protocol = panel['protocol']
+    require((protocol['mode'], protocol['country'], protocol['language']) == ('api_search', 'unknown', 'unknown'),
+            'Cet export utilise une API avec recherche et ne documente ni la langue ni le pays.')
+    question_ids = {q['question']: q['id'] for q in panel['questions']}
+    require(len(question_ids) == len(panel['questions']), 'Deux cellules du panel utilisent le même texte.')
+    rows = []
+    allowed = set(cells(panel))
+    for index, original in enumerate(document['results']):
+        base = dict(question_id=question_ids.get(original['question']), engine=original['engine'],
+                    repetition=original['run'], question=original['question'], mode='api_search')
+        if cell(base) not in allowed:
+            continue
+        canonical = legacy_original(document, index, source_hash)
+        if canonical is None:
+            base.update(status='error' if original.get('error') else 'not_tested',
+                        error='Erreur dans le lot d’origine.' if original.get('error') else 'Recherche effective non attestée.')
+        else:
+            base.update(canonical, status='ok', source_file=relative, receipt_sha256=source_hash,
+                        record_index=index, format='geo-citations', recommendations={}, provenance='imported_original')
+        rows.append(base)
+    require(rows, 'Aucune cellule du panel dans ce lot GEO.')
+    return {'slot': 'geo', 'value': rows}

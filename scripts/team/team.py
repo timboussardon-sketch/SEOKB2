@@ -627,6 +627,20 @@ class Team:
         phases = {m['phase']: m for m in self._upstream(db, final)}
         return project, final, phases
 
+    def geo_import(self, project_id, source_file):
+        from evidence import file_in
+        from geo_evidence import project_legacy_batch
+        with self.db() as db:
+            project = self._get(db, 'projects', project_id)
+            if project['brief'].get('workflow_version') != 5:
+                raise ValueError('L’import de lots GEO est disponible à partir du workflow 5.')
+            panel = next((m for m in self._missions(db, project_id) if m['phase'] == 'panel'), None)
+            if panel is None:
+                raise ValueError('Panel approuvé requis avant projection.')
+            panel = self._approved(db, panel['id'])['result']['stage_payload']
+            vault = Path(project['brief']['vault']).resolve()
+            return project_legacy_batch(panel, file_in(vault, source_file), vault, project['site'])
+
     def delivery(self, project_id):
         from delivery import DESTINATIONS, handoff, performance_actions, render, skill_available
         with self.db() as db:
@@ -694,6 +708,7 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     p = sub.add_parser('start'); p.add_argument('brief', type=Path)
     p = sub.add_parser('refresh'); p.add_argument('project'); p.add_argument('--message', required=True); p.add_argument('--access', type=Path)
+    p = sub.add_parser('geo-import'); p.add_argument('project'); p.add_argument('source_file')
     p = sub.add_parser('delivery'); p.add_argument('project')
     p = sub.add_parser('receive'); p.add_argument('project'); p.add_argument('recipient'); p.add_argument('sha')
     p = sub.add_parser('status'); p.add_argument('project', nargs='?')
@@ -711,6 +726,7 @@ def main():
     try:
         if args.command == 'start': result = team.start(json.loads(args.brief.read_text(encoding='utf-8')))
         elif args.command == 'refresh': result = team.refresh(args.project, args.message, json.loads(args.access.read_text(encoding='utf-8')) if args.access else None)
+        elif args.command == 'geo-import': result = team.geo_import(args.project, args.source_file)
         elif args.command == 'delivery': result = team.delivery(args.project)
         elif args.command == 'receive': result = team.receive(args.project, args.recipient, args.sha)
         elif args.command == 'status': result = team.status(args.project)
