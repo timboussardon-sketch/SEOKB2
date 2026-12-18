@@ -61,15 +61,20 @@ def metrics(panel, rows, site):
             valid = [row for row in samples if row['status'] == 'ok']
             mentions = Counter()
             recommendations = Counter()
-            cited = 0
+            cited = citation_responses = classified = 0
             urls = Counter()
             for row in valid:
                 for brand in brands:
                     if any(re.search(r'(?<!\w)' + re.escape(alias) + r'(?!\w)', row['response'], re.I)
                            for alias in brand['aliases']):
                         mentions[brand['id']] += 1
-                recommendations.update(row['recommendations'].keys())
-                cited += any(host(link) == site_host for link in row['native_citations'])
+                if row['recommendations'] is not None:
+                    recommendations.update(row['recommendations'].keys())
+                    classified += 1
+                contains_citation = any(host(link) == site_host for link in row['native_citations'])
+                if contains_citation or row.get('unresolved_citations', 0) == 0:
+                    cited += contains_citation
+                    citation_responses += 1
                 urls.update(set(row['native_citations']))
             den = len(valid)
             total_mentions = sum(mentions.values())
@@ -79,8 +84,10 @@ def metrics(panel, rows, site):
               not_tested=sum(r['status'] == 'not_tested' for r in samples),
               state='unmeasured' if not den else 'exploratory' if den < 30 else 'observed',
               client_mentions=[mentions[client], den] if den else None,
-              client_recommendations=[recommendations[client], den] if den else None,
-              client_citations=[cited, den] if den else None,
+              client_recommendations=[recommendations[client], classified] if classified else None,
+              client_citations=[cited, citation_responses] if citation_responses else None,
+              recommendation_coverage=classified, citation_coverage=citation_responses,
+              models=dict(Counter(r['model'] for r in valid)),
               mention_share={b['id']: [mentions[b['id']], total_mentions] if total_mentions else None for b in brands},
               sources=dict(sorted(urls.items())), domains=dict(sorted(Counter(
                   domain for row in valid for domain in {host(link) for link in row['native_citations']}).items()))))
@@ -168,10 +175,14 @@ def validate(task, panel, payload):
             require(isinstance(row[key], list), 'Liens GEO structurés requis.')
             for link in row[key]:
                 host(link)
+        unresolved = original.get('unresolved_citations', 0)
+        require(type(unresolved) is int and unresolved >= 0 and row.get('unresolved_citations', 0) == unresolved,
+                'Nombre de citations non résolues incohérent.')
         recommendations = row.get('recommendations')
-        require(isinstance(recommendations, dict), 'Recommandations avec extraits requis.')
+        require('recommendations' in row and (recommendations is None or isinstance(recommendations, dict)),
+                'Recommandations avec extraits ou état non qualifié requis.')
         brands = {b['id']: b['aliases'] for b in protocol['brands']}
-        for brand, excerpt in recommendations.items():
+        for brand, excerpt in (recommendations or {}).items():
             require(brand in brands and isinstance(excerpt, str) and excerpt.strip() and excerpt in row['response']
                     and any(alias.casefold() in excerpt.casefold() for alias in brands[brand]), 'Recommandation sans extrait de réponse.')
     require(seen == expected, 'Chaque cellule GEO doit apparaître, y compris en l’absence de mesure.')
@@ -193,7 +204,7 @@ def legacy_original(document, index, source_hash):
     return dict(question=entry['question'], response=response, mode='api_search', engine=entry['engine'],
                 model=entry['model'], provider=entry['engine'], source_id=f'{source_hash}:{index}',
                 collected_at=stamp, country='unknown', language='unknown', native_citations=citations,
-                text_links=list(dict.fromkeys(text_links)))
+                text_links=list(dict.fromkeys(text_links)), unresolved_citations=entry.get('unresolvedCitations', 0))
 
 
 def project_legacy_batch(panel, path, vault, site):
@@ -220,7 +231,7 @@ def project_legacy_batch(panel, path, vault, site):
                         error='Erreur dans le lot d’origine.' if original.get('error') else 'Recherche effective non attestée.')
         else:
             base.update(canonical, status='ok', source_file=relative, receipt_sha256=source_hash,
-                        record_index=index, format='geo-citations', recommendations={}, provenance='imported_original')
+                        record_index=index, format='geo-citations', recommendations=None, provenance='imported_original')
         rows.append(base)
     require(rows, 'Aucune cellule du panel dans ce lot GEO.')
     return {'slot': 'geo', 'value': rows}

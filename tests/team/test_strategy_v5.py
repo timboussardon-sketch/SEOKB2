@@ -12,7 +12,7 @@ import unittest
 import contracts
 from delivery import SECTIONS, sections
 from evidence import DIRECTORY, DIAGNOSTICS, OWNERS, digest, inventory
-from geo_evidence import project_rows, validate as validate_geo
+from geo_evidence import project_legacy_batch, project_rows, validate as validate_geo
 from keyword_adapter import load_methods
 from semantic_stage import SCHEMA, prepare
 from team import Team
@@ -241,6 +241,25 @@ class StrategyV5(unittest.TestCase):
         path.write_text(json.dumps(record))
         project = self.team.start(self.brief)['project']
         self.assertEqual(project['evidence']['slots']['offer']['state'], 'reusable')
+
+    def test_legacy_batch_import_does_not_count_unresolved_citations_or_unclassified_recommendations(self):
+        panel = dict(questions=[dict(id='X', question=QUESTION)], protocol=dict(
+            engines=['fixture'], repetitions=2, mode='api_search', country='unknown', language='unknown',
+            paid=True, brands=[dict(id='fixture', aliases=['Fixture'])]))
+        origin = self.vault / 'old-collector.json'
+        raw = dict(question=QUESTION, engine='fixture', run=1, text='Fixture dans la réponse.',
+                   model='fixture', searchInvoked=True, citedSources=[], unresolvedCitations=1)
+        origin.write_text(json.dumps({'results': [raw, dict(raw, run=2, searchInvoked=False)],
+                                       'date': '2026-01-07T10-00-00', 'targets': ['example.invalid']}))
+        projection = project_legacy_batch(panel, origin, self.vault, self.brief['site'])
+        self.register('geo', projection['value'], originals=[origin])
+        project = self.team.start(self.brief)['project']
+        metric = validate_geo(dict(project=project), panel,
+                              project_rows(panel, projection['value'], {origin.name}))[0]
+        self.assertEqual(metric['client_mentions'], [1, 1])
+        self.assertIsNone(metric['client_citations'])
+        self.assertIsNone(metric['client_recommendations'])
+        self.assertEqual(metric['not_tested'], 1)
 
     def test_geo_native_citations_and_recommendations_require_original(self):
         panel = dict(questions=[dict(id='X', question=QUESTION)], protocol=dict(

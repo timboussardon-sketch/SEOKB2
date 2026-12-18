@@ -235,7 +235,7 @@ def local_result(task):
                        unknowns=[], sources=[], user_context=project['brief']['request'])
     elif phase == 'diagnostic' and all(slot in available for slot in DIAGNOSTICS):
         payload = dict(checks=[check for slot in DIAGNOSTICS for check in fields[slot]], actions=[],
-                       gsc=fields.get('gsc', {'status': 'unmeasured', 'reason': 'Aucune référence GSC validée pour ce périmètre.'}))
+                       access_ia=fields.get('access_ia'), gsc=fields.get('gsc', {'status': 'unmeasured', 'reason': 'Aucune référence GSC validée pour ce périmètre.'}))
     elif phase == 'exploration' and 'demand' in fields:
         payload = dict(fields['demand'])
         payload['candidates'] = [dict(item, source_refs=refs) for item in payload['candidates']]

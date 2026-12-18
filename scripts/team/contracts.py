@@ -658,6 +658,8 @@ def validate_reuse(task, payload):
     if phase == 'diagnostic':
         for slot in DIAGNOSTICS:
             require(all(row in payload.get('checks', []) for row in available.get(slot, [])), 'Constat approuvé modifié ou perdu : ' + slot)
+        if 'access_ia' in available:
+            require(payload.get('access_ia') == available['access_ia'], 'Constat d’accès IA approuvé modifié.')
         if 'gsc' in available:
             require(payload.get('gsc') == available['gsc'], 'Référence Search Console approuvée modifiée.')
         if entries['gsc']['state'] == 'unavailable':
