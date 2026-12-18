@@ -25,3 +25,5 @@ Fondement : documentations Team Stratégie et Team Stratégie Contenu du 7 déce
 Client/site/propriété, marché/langue, mode, version/statut, GO et date, objectif et conversion, offres/priorités déclarées, exclusions, lien et version de la base, note de pré-audit, pièces demandées et statut, baseline GSC et limites, fiches A-ID, questions ouvertes, droits d'usage, décisions à instruire. Pas de donnée privée superflue. L'ordre des pistes ne constitue pas un rang. Utiliser le modèle `assets/handoff.md`.
 
 Référencer les transcriptions, faits et exports effectivement utilisés dans Obsidian pour que l’équipe aval puisse les reprendre. Conserver le statut des trois GO y compris sur une remise provisoire. Une demande d’exécution automatique reste une consigne de travail. Les hypothèses stratégiques issues du pré-audit restent dans leur note source, avec leur périmètre et leurs limites.
+
+Pour une transmission Stratégie workflow 5, relier chaque offre, acheteur, question et référence GSC à son fichier signé dans le registre du coffre. En cas de besoin isolé, reprendre le seul élément indiqué dans `specialist_requests`.

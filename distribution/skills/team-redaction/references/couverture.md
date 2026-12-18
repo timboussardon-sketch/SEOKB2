@@ -35,6 +35,8 @@ Le script compare chaque fichier du périmètre à l'ancêtre commun de la copie
 
 La référence est la version publiée ou approuvée, pas le dossier local. Une référence distante (`origin/...`) n'est tenue pour à jour que si le dernier `git fetch` date de moins de 24 heures. Sinon, lancer `git fetch` ou passer `--attendu <commit publié>` : le contrôle rend 2 tant que la fraîcheur n'est pas attestée.
 
+Pour un worktree, le contrôle prend la date du `FETCH_HEAD` le plus récent entre le dossier Git commun et celui de la copie liée.
+
 - Index plus ancien que les fichiers : lire les sources directement, ou reconstruire l'index avant de s'y fier. Un résultat vide de la recherche ne prouve jamais l'absence d'une condition.
 - Aucune fusion, réinitialisation ni publication pour « réparer » un écart. Le dire à la personne responsable avec le résultat du script.
 - Source décisive de version inconnue (document distant, export) : le passage concerné reste en attente ou sa portée est limitée par écrit.
@@ -100,7 +102,7 @@ Chaque condition applicable est rangée sous le titre qui l'utilise, avec sa sou
 }
 ```
 
-Une condition applicable est traitée ou écartée avec sa raison. Elle n'est jamais omise sans trace. Le champ `accord` est écrit par le pilote après le verdict du vérificateur ou de la personne responsable. Le rédacteur ne le remplit pas.
+Ajouter aux `preuves` chaque condition trouvée pendant la recherche, même si sa fiche reste à créer dans le registre. Une condition applicable est traitée ou écartée avec sa raison. Le champ `accord` est écrit par le pilote après le verdict du vérificateur ou de la personne responsable.
 
 Une condition décisive que les sources ne permettent pas d'établir n'est pas omise en silence : la promesse de la page est réduite, ou l'incertitude est dite au lecteur. Aucune fabrication. Un complément de culture générale ne déclenche ni section ni alerte.
 
@@ -116,8 +118,8 @@ python3 .claude/skills/team-redaction/scripts/couverture/couverture.py controle 
 | Statut | Lecture | Suite |
 |---|---|---|
 | `TRACE_PRESENTE` | Les extraits déclarés sont dans les données et le texte. | Le vérificateur contrôle le sens. |
-| `TRACE_MANQUANTE` | Une condition connue et applicable a disparu. | Rouvrir la phase données, puis celles qui en dépendent. |
-| `A_INSTRUIRE` | Action sans condition enregistrée, condition non validée, preuve modifiée, profil inconnu. | Recherche ou validation. |
+| `TRACE_MANQUANTE` | Un extrait manque pour une condition applicable ou dont l’applicabilité doit encore être instruite. Ce contrôle couvre aussi les conditions propres à l’article. | Rouvrir la phase données, puis celles qui en dépendent. |
+| `A_INSTRUIRE` | Action sans condition enregistrée ou condition à vérifier. La sortie précise si la trace est présente. | Recherche ou validation. |
 | `ECARTEE` | La rédaction a écarté la condition, sans accord enregistré. | Le vérificateur ou la personne responsable tranche. |
 | `ECARTEE_VALIDEE` | Écartée avec accord. | Rien. |
 | `HORS_PERIMETRE` | Le profil du lecteur exclut la condition. | Rien. |

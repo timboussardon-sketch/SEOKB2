@@ -2,6 +2,8 @@
 import os
 from paths import skills_dir, python_executable
 import json
+import re
+import unicodedata
 from pathlib import Path
 import subprocess
 
@@ -34,6 +36,16 @@ def corpus(task):
                 rows.append(dict(text=q['question'],source='Hypothèse GEO' if q['status']=='hypothesis' else 'Question '+q['origin'],
                                  original_id=q['id'],keyword=m['subject']['keyword'],proof=q.get('source')))
     return rows
+
+def insufficient_corpus(task):
+    brief = task['project']['brief']
+    options = brief.get('semantic_options', {})
+    if brief.get('workflow_version') != 5 or any(options.get(k) for k in ('source', 'context')):
+        return False
+    unique = {' '.join(re.findall(r'[^\W_]+', unicodedata.normalize('NFKC', row['text']).casefold()))
+              for row in corpus(task)}
+    return len(unique) < 4
+
 
 def run_local(script,*args):
     proc=subprocess.run([PYTHON,'-X','utf8','-B',SCRIPTS/script,*args],text=True,capture_output=True,encoding="utf-8",timeout=1200)
@@ -72,7 +84,18 @@ def prepare(task,workspace):
         args.append('--architecture')
         if 'review' in options: args.extend(['--review',local('review')])
         files.append('clusters.xlsx')
-    run_local('deux_analyses.py',source,out,*args)
+    cache_key = None
+    if brief.get('workflow_version') == 5:
+        from semantic_cache import calculation_key, restore
+        cache_key = calculation_key(PYTHON, SCRIPTS, source, args)
+        reused = restore(workspace, cache_key, out)
+    else:
+        reused = False
+    if not reused:
+        run_local('deux_analyses.py', source, out, *args)
+    if cache_key:
+        from semantic_cache import record
+        record(workspace, cache_key, out)
     snap=json.loads((out/'snapshot.json').read_text())
     n=len(snap['rows'])
     return dict(model=snap['model'],dimension=len(snap['vectors'][0]),count=n,pairs=n*(n-1)//2,
@@ -82,6 +105,11 @@ def prepare(task,workspace):
 
 def validate(task,p):
     from contracts import require,text
+    if p.get('status') == 'unmeasured':
+        require(insufficient_corpus(task) and not any(k in p for k in ('files', 'count', 'pairs', 'model', 'dimension')),
+                'Un calcul sémantique non mesuré doit correspondre à un corpus insuffisant.')
+        text(p.get('limits'), 'Limite du corpus')
+        return
     for key in ('model','anchor','synonyms','misleading','limits','decisions'):
         text(p.get(key),key)
     for key in ('count','pairs','dimension'):

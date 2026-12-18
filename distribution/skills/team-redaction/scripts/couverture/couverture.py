@@ -171,7 +171,8 @@ def charger_registre(coffre, dossier=DOSSIER_REGISTRE):
 # ---------------------------------------------------------------- contrôle
 
 def _etat_regle(rule, profil, date):
-    """Rend (statut, raison) si la condition ne peut pas être tracée, sinon None."""
+    """Rend (statut, raison) si la condition est hors périmètre ou reste à instruire, sinon None.
+    Une condition à instruire garde son contrôle de trace : voir verifier()."""
     cond = rule.get('quand', {})
     if any(profil.get(k) is not None and profil[k] != v for k, v in cond.items()):
         return 'HORS_PERIMETRE', 'Contexte explicitement différent'
@@ -229,6 +230,34 @@ def verifier(reg, mission, base, date, phase='texte', racine=None):
         name = mission[step]
         outputs[step] = norm(collect(base, [name])[name])
     preuves = mission.get('preuves', {})
+
+    def trace_de(ident):
+        """('ECARTEE' ou 'ECARTEE_VALIDEE', raison), ('TRACE_MANQUANTE', étape), ou None si les extraits sont présents."""
+        trace = preuves.get(ident) or {}
+        if not isinstance(trace, dict):
+            raise ValueError(f'Preuve mal formée : {ident}')
+        if str(trace.get('ecartee', '')).strip():
+            accord = str(trace.get('accord', '')).strip()
+            return ('ECARTEE_VALIDEE' if accord else 'ECARTEE',
+                    trace['ecartee'].strip() + (' · accord : ' + accord if accord else ''))
+        for step in steps:
+            passage = norm(trace.get(step, ''))
+            if not passage or passage not in outputs[step]:
+                return 'TRACE_MANQUANTE', step
+        return None
+
+    def signaler(ident, etat, resultat):
+        # Une condition à instruire (proposée, à revoir, profil inconnu, propre à l'article) reste applicable :
+        # son absence des données ou du texte se signale avant sa validation, pas après.
+        if resultat and resultat[0] == 'TRACE_MANQUANTE':
+            signal(ident, 'TRACE_MANQUANTE', resultat[1] + (' · ' + etat[1] if etat else ''))
+        elif etat:
+            signal(ident, 'A_INSTRUIRE', etat[1] + ' · ' + ('trace présente' if not resultat else 'écartée : ' + resultat[1]))
+        elif resultat:
+            signal(ident, *resultat)
+        else:
+            signal(ident, 'TRACE_PRESENTE', 'Sens et limites à contrôler indépendamment')
+
     for action in sorted(set(mission['actions'])):
         if not any(r['action'] == action and r['statut'] != 'remplace' for r in index.values()):
             signal(action, 'A_INSTRUIRE', 'Action sans règle référencée. Recherche indépendante requise.')
@@ -236,26 +265,17 @@ def verifier(reg, mission, base, date, phase='texte', racine=None):
         if r['action'] not in mission['actions'] or r['statut'] == 'remplace':
             continue
         etat = _etat_regle(r, mission['profil'], date)
-        if etat:
+        if etat and etat[0] == 'HORS_PERIMETRE':
             signal(ident, *etat)
             continue
-        defaut = _etat_preuve(r, racine, (mission['data'], mission.get('texte')))
-        if defaut:
-            signal(ident, 'A_INSTRUIRE', defaut)
-            continue
-        trace = preuves.get(ident, {})
-        if str(trace.get('ecartee', '')).strip():
-            accord = str(trace.get('accord', '')).strip()
-            signal(ident, 'ECARTEE_VALIDEE' if accord else 'ECARTEE',
-                   trace['ecartee'].strip() + (' · accord : ' + accord if accord else ''))
-            continue
-        for step in steps:
-            passage = norm(trace.get(step, ''))
-            if not passage or passage not in outputs[step]:
-                signal(ident, 'TRACE_MANQUANTE', step)
-                break
-        else:
-            signal(ident, 'TRACE_PRESENTE', 'Sens et limites à contrôler indépendamment')
+        if not etat:
+            defaut = _etat_preuve(r, racine, (mission['data'], mission.get('texte')))
+            etat = ('A_INSTRUIRE', defaut) if defaut else None
+        signaler(ident, etat, trace_de(ident))
+    # Conditions trouvées par la recherche de l'article et absentes du registre : même contrôle.
+    for ident in sorted(set(preuves) - set(index)):
+        signaler(ident, ('A_INSTRUIRE', "Condition propre à l'article, absente du registre : à y inscrire au statut propose"),
+                 trace_de(ident))
     return events
 
 

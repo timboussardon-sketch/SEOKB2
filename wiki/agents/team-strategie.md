@@ -102,4 +102,4 @@ Quand toutes les stratégies mot-clé sont validées, le rôle Architecture-road
 
 L'agent applique le skill [[agents/go-to-market]]. Ses phases sont diagnostic commercial, segments/offre, parcours/canaux et tests/transmission. Les lectures et les propositions précèdent chaque accord humain. Le rôle Business continue de traiter les opportunités de recherche et les priorités par mot-clé.
 
-Le workflow 4 est le défaut des nouveaux projets. Changer les mots-clés sélectionnés après la création des agents exige une nouvelle version explicite de projet ; les missions existantes ne sont pas effacées.
+Le workflow 5 traite les nouveaux projets avec le registre de preuves. Le workflow 4 reste disponible pour les anciens dossiers. Changer les mots-clés sélectionnés après la création des agents exige une nouvelle version explicite de projet ; les missions existantes ne sont pas effacées.

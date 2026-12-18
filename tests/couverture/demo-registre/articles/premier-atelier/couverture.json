@@ -1,0 +1,12 @@
+{
+  "coffre": "exemple-fictif",
+  "registre": "../..",
+  "actions": ["chiffrer-atelier-collectif"],
+  "profil": {"adherent": "non"},
+  "data": "03-data.md",
+  "texte": "05-page.md",
+  "preuves": {
+    "prix": {"data": "35 unités par atelier collectif", "texte": "La séance coûte 35 unités"},
+    "adhesion": {"data": "12 unités d'adhésion obligatoire", "texte": "l'adhésion annuelle obligatoire coûte 12 unités"}
+  }
+}

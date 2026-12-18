@@ -138,10 +138,14 @@ def analyse(base, names, reference=None, expected=None, manifest=None, compiler=
         except ValueError:
             nom_complet = ''
         if nom_complet.startswith('refs/remotes/'):
-            trace = Path(os.fsdecode(git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'FETCH_HEAD').strip()))
-            if trace.is_file():
-                age_h = (time.time() - trace.stat().st_mtime) / 3600
-                dernier_fetch = time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(trace.stat().st_mtime))
+            # Dans une copie liée (worktree), le fetch fait depuis le dépôt principal écrit son FETCH_HEAD
+            # dans le dossier commun : les deux emplacements comptent, le plus récent l'emporte.
+            traces = {Path(os.fsdecode(git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'FETCH_HEAD').strip())),
+                      Path(os.fsdecode(git(root, 'rev-parse', '--path-format=absolute', '--git-common-dir').strip())) / 'FETCH_HEAD'}
+            dates = [t.stat().st_mtime for t in traces if t.is_file()]
+            if dates:
+                age_h = (time.time() - max(dates)) / 3600
+                dernier_fetch = time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(max(dates)))
                 rafraichie = age_h <= FRAICHEUR_H
             else:
                 dernier_fetch = 'aucun'

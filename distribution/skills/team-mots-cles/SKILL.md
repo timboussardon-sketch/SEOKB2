@@ -95,3 +95,7 @@ CORRECTION DE L'UTILISATEUR : <mots exacts, seulement si la phase est refaite>
 ## Réponse à l'utilisateur
 
 À chaque phase : la phase, le livrable (chemins cliquables), ce qui est retenu, ce qui est bloqué et par quoi, l'accord attendu. Au rapport : le diagnostic en trois lignes, le tableau de pré-décision par marché, ce qui attend sa décision et ce qui attend une lecture de SERP.
+
+## Transmission de la Team Stratégie
+
+Lorsque le pilote transmet une demande du workflow 5, traiter les entrées manquantes indiquées dans le paquet. Rattacher candidats, demande observée, questions et exclusions à leurs pièces approuvées dans le registre. La Team Stratégie arbitre les priorités, les URL et le calendrier. Reprendre sa sélection validée pour les phases aval sans fixer de quota.

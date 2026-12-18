@@ -1,8 +1,9 @@
-"""Régression des deux parcours, sans accès externe ni article réel."""
+"""Régressions des profils éditoriaux, sans accès externe ni article réel."""
 import json
 import sys
 import shutil
 import unittest
+from uuid import uuid4
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -36,30 +37,68 @@ class ProfileTest(unittest.TestCase):
     def author(self):
         return self.call("assign", role="redacteur", agent="Auteur")
 
+    def test_articles_recours_remis_au_redacteur(self):
+        self.start()
+        articles = self.author()["articles_reference"]
+        self.assertEqual(len(articles), 5)
+        for name, content in articles.items():
+            self.assertEqual(content, (ROOT / "references/profiles/ymyl_juridique" / name).read_text())
+        self.assertNotIn("articles_reference", self.reader())
+
     def audit(self, **kw):
         return self.call("assign", role="auditeur-omissions", agent="O", stage="omissions",
-                         file="texte", sources="sources", **kw)
+                         file="texte", sources="sources", **{"render": "rendu", **kw})
+
+    def audit_data(self, agent="O", **kw):
+        return self.call("assign", role="auditeur-omissions", agent=agent, stage="omissions-donnees",
+                         file="data", sources="sources", **kw)
 
     def ask(self, phase="data", **kw):
         if phase == "final":
             self.answer(self.audit(**kw))
+        else:
+            self.answer(self.audit_data(**kw))
         return self.call("assign", role="verificateur", agent="V", stage=phase,
-                         file="data" if phase=="data" else "texte", sources="sources", **kw)
+                         file="data" if phase=="data" else "texte", sources="sources",
+                         **({"render": "rendu", **kw} if phase == "final" else kw))
 
     def answer(self, task, verdict="CONFORME"):
         (self.p/"avis").write_text(verdict, encoding="utf8")
+        if task["phase"] == e.COMPREHENSION:
+            first = verdict.splitlines()[0]
+            passage = (self.p/task["files"]["rendu"]["path"]).read_text()
+            evidence = self.reading_evidence(passage)
+            if first != "CONFORME":
+                evidence["introduction"] = {"verdict": first, "motif": "Difficulté établie"}
+            (self.p/"trace").write_text(json.dumps(evidence), encoding="utf8")
         return self.call("review", stage=task["phase"], agent=task["agent"], token=task["token"],
                          answer="avis",trace="trace")
 
+    def reading_evidence(self, passage="rendu"):
+        answers = {
+            key: {"question": "Question utile " + key, "reponse": "Réponse expliquée " + key, "passage": passage}
+            for key in ("compris", "verification", "condition", "limite")
+        }
+        return {phase: {"verdict": "CONFORME", "reponses": answers} for phase in ("introduction", "page")}
+
+    def reader(self, agent=None, **kw):
+        agent = agent or str(uuid4())
+        return self.call("assign", role=e.READER, stage=e.COMPREHENSION, agent=agent,
+                         file="texte", **{"render": "rendu", **kw})
+
+    def rewrite(self, **kw):
+        return self.call("rewrite", agent="Auteur", file="texte", render="rendu", trace="trace", **kw)
+
     def check(self, phase="final"):
-        return self.call("validate", stage=phase, file="data" if phase=="data" else "texte")
+        return self.call("validate", stage=phase, file="data" if phase=="data" else "texte",
+                         render="rendu" if phase=="final" else None)
 
     def prepare(self):
         self.start()
         self.author()
         self.answer(self.ask())
         self.check("data")
-        self.call("rewrite", agent="Auteur", original="original", file="texte")
+        self.rewrite(original="original")
 
     def test_standard(self):
         self.set_profile("standard")
@@ -80,9 +119,9 @@ class ProfileTest(unittest.TestCase):
                 self.start()
         self.assertTrue(all(json.loads(x)["etat"]=="BLOQUÉ" for x in self.log.read_text().splitlines()))
 
-    def test_juridique_exige_deux_sessions_et_deux_avis_sur_la_meme_version(self):
+    def test_juridique_exige_des_avis_independants_sur_la_meme_version(self):
         self.prepare()
-        final = self.call("assign", role="verificateur", agent="V", stage="final", file="texte", sources="sources")
+        final = self.call("assign", role="verificateur", agent="V", stage="final", file="texte", sources="sources", render="rendu")
         self.answer(final)
         with self.assertRaises(ValueError):
             self.check()
@@ -92,10 +131,10 @@ class ProfileTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check()
         self.answer(self.audit())
-        self.check()
-        self.answer(self.audit(render="rendu"))
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, e.COMPREHENSION):
             self.check()
+        self.answer(self.reader())
+        self.check()
 
     def test_no_start(self):
         with self.assertRaises(ValueError):
@@ -127,7 +166,7 @@ class ProfileTest(unittest.TestCase):
     def test_roles_and_operations(self):
         for op in e.OPERATIONS:
             m = e.run(self.p, op,"start",operation=op,original="original")
-            self.assertEqual(len(m["specifications"]),2)
+            self.assertEqual(len(m["specifications"]),3)
             for i,role in enumerate(e.ROLES[1:]):
                 msg=e.run(self.p,op,"assign",role=role,agent=str(i))
                 self.assertEqual(msg["specifications"],m["specifications"])
@@ -164,11 +203,13 @@ class ProfileTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.check(phase)
             self.answer(self.ask(phase))
+            if phase == "final":
+                self.answer(self.reader())
             self.check(phase)
             if phase=="data":
-                self.call("rewrite",agent="Auteur",file="texte",original="original")
+                self.rewrite(original="original")
         events=[json.loads(x) for x in self.log.read_text().splitlines()]
-        self.assertEqual(len([x for x in events if x["action"]=="review" and x.get("phase")!="omissions"]),8)
+        self.assertEqual(len([x for x in events if x["action"]=="review" and x.get("phase") in e.GATES]),8)
         self.assertTrue(all(x["profil"]=="ymyl_juridique" for x in events))
 
     def test_no_silent_approval(self):
@@ -180,6 +221,7 @@ class ProfileTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check()
         self.answer(ticket)
+        self.answer(self.reader())
         self.check()
         with self.assertRaises(ValueError):
             self.answer(ticket)
@@ -193,10 +235,11 @@ class ProfileTest(unittest.TestCase):
         (self.p/"texte").write_text("retouche")
         with self.assertRaises(ValueError):
             self.check()
-        self.call("rewrite",agent="Auteur",file="texte")
+        self.rewrite()
         with self.assertRaises(ValueError):
             self.check()
         self.answer(self.ask("final"))
+        self.answer(self.reader())
         self.check()
         (self.p/"data").write_text("autre donnée")
         with self.assertRaises(ValueError):
@@ -205,6 +248,7 @@ class ProfileTest(unittest.TestCase):
     def test_render_and_sources(self):
         self.prepare()
         self.answer(self.ask("final",render="rendu"))
+        self.answer(self.reader())
         self.check()
         for f in ["rendu","sources"]:
             (self.p/f).write_text("différent")
@@ -233,10 +277,172 @@ class ProfileTest(unittest.TestCase):
         self.author()
         self.answer(self.ask())
         self.check("data")
-        self.call("rewrite",file="texte",agent="Auteur")
+        self.rewrite()
         self.answer(self.ask("final"))
+        self.answer(self.reader())
         self.check()
         self.assertEqual((self.p/"texte").read_text(),"texte")
+
+    def test_donnees_exigent_l_auditeur(self):
+        self.start()
+        self.author()
+        self.answer(self.call("assign", role="verificateur", agent="V", stage="data", file="data", sources="sources"))
+        with self.assertRaises(ValueError):
+            self.check("data")
+        self.answer(self.audit_data(), "CRITIQUE\nCondition applicable absente des données.")
+        with self.assertRaises(ValueError):
+            self.check("data")
+        self.answer(self.audit_data())
+        self.check("data")
+        events = [json.loads(x) for x in self.log.read_text().splitlines()]
+        self.assertTrue(any(x.get("controle_omissions_donnees") for x in events if x["action"] == "validate"))
+
+    def test_auditeur_donnees_independant(self):
+        self.start()
+        self.author()
+        self.answer(self.call("assign", role="verificateur", agent="V", stage="data", file="data", sources="sources"))
+        for agent in ("V", "Auteur"):
+            with self.subTest(agent=agent), self.assertRaises(ValueError):
+                self.audit_data(agent=agent)
+        with self.assertRaises(ValueError):
+            self.call("assign", role="verificateur", agent="V2", stage="omissions-donnees", file="data", sources="sources")
+
+    def test_donnees_corrigees_recontrolees(self):
+        self.start()
+        self.author()
+        self.answer(self.ask())
+        self.check("data")
+        (self.p/"data").write_text("donnée corrigée", encoding="utf8")
+        self.answer(self.call("assign", role="verificateur", agent="V", stage="data", file="data", sources="sources"))
+        with self.assertRaises(ValueError):
+            self.check("data")
+        self.answer(self.audit_data())
+        self.check("data")
+
+    def test_mission_ouverte_avant_le_controle_des_donnees(self):
+        self.start()
+        etat = self.p/".editorial/missions/test/etat.json"
+        state = json.loads(etat.read_text())
+        state.pop("omissions_donnees")
+        etat.write_text(json.dumps(state))
+        self.author()
+        self.answer(self.call("assign", role="verificateur", agent="V", stage="data", file="data", sources="sources"))
+        self.check("data")
+        self.rewrite(original="original")
+        self.answer(self.ask("final"))
+        self.answer(self.reader())
+        self.check()
+
+    def test_portes_annoncees(self):
+        portes = self.start()["portes"]
+        self.assertIn("auditeur-omissions (omissions-donnees)", portes["data"])
+        self.assertIn("auditeur-omissions (omissions)", portes["final"])
+        self.assertIn(e.READER, portes["final"])
+
+    def test_lecture_aveugle_et_independante(self):
+        self.start()
+        self.author()
+        with self.assertRaisesRegex(ValueError, "indépendamment"):
+            self.reader(agent="Auteur")
+        with self.assertRaisesRegex(ValueError, "seulement"):
+            self.reader(sources="sources")
+        task = self.reader()
+        self.assertEqual(set(task["paquet_lecteur"]), {"consigne", "rendu", "introduction"})
+        self.assertNotIn("sources", task["files"])
+        with self.assertRaisesRegex(ValueError, "Nouvelle session"):
+            self.reader(agent=task["agent"])
+        with self.assertRaisesRegex(ValueError, "déjà affectée"):
+            self.call("assign", role="juge-contenu", agent=task["agent"])
+        self.answer(task)
+
+    def test_reformulation_tardive_rouvre_la_lecture(self):
+        self.prepare()
+        self.answer(self.ask("final"))
+        self.answer(self.reader(), "À CORRIGER\nLe lecteur comprend que la facture est mensuelle.")
+        with self.assertRaisesRegex(ValueError, e.COMPREHENSION):
+            self.check()
+        self.answer(self.reader())
+        self.check()
+        self.rewrite()
+        self.answer(self.ask("final"))
+        with self.assertRaisesRegex(ValueError, e.COMPREHENSION):
+            self.check()
+
+    def test_rewrite_exige_la_trace_de_francais_sur_le_rendu(self):
+        self.prepare()
+        with self.assertRaisesRegex(ValueError, "Chemin requis"):
+            self.call("rewrite", agent="Auteur", file="texte", render="rendu")
+        with self.assertRaisesRegex(ValueError, "Séparer la trace"):
+            self.call("rewrite", agent="Auteur", file="texte", render="rendu", trace="rendu")
+
+    def test_une_introduction_incomprise_bloque_la_lecture(self):
+        self.prepare()
+        reader = self.reader()
+        (self.p/"avis").write_text("CONFORME", encoding="utf8")
+        evidence = self.reading_evidence()
+        evidence["introduction"] = {"verdict": "À CORRIGER", "motif": "Condition qui change la réponse incomprise"}
+        (self.p/"trace").write_text(json.dumps(evidence), encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "incompatible"):
+            self.call("review", stage=e.COMPREHENSION, token=reader["token"], agent=reader["agent"],
+                      answer="avis", trace="trace")
+
+    def test_comprehension_rejette_un_verdict_nu_ou_un_passage_invente(self):
+        self.prepare()
+        reader = self.reader()
+        (self.p/"avis").write_text("CONFORME", encoding="utf8")
+        for trace, message in (
+            ("CONFORME", "Trace de compréhension JSON"),
+            ('{"page":{"verdict":"CONFORME"}}', "Deux lectures distinctes"),
+            ('{"introduction":{"verdict":"CONFORME"},"page":{"verdict":"CONFORME"}}', "Quatre réponses"),
+            (json.dumps(self.reading_evidence("citation inventée")), "Passage non retrouvé"),
+        ):
+            (self.p/"trace").write_text(trace, encoding="utf8")
+            with self.assertRaisesRegex(ValueError, message):
+                self.call("review", stage=e.COMPREHENSION, token=reader["token"], agent=reader["agent"],
+                          answer="avis", trace="trace")
+        self.answer(reader)
+
+    def test_reopened_data_requires_a_new_final_review(self):
+        self.prepare()
+        self.answer(self.ask("final"))
+        self.answer(self.reader())
+        self.check("final")
+
+        reopened = self.audit_data()
+        with self.assertRaisesRegex(ValueError, "Contrôle des données manquant"):
+            self.check("final")
+        self.answer(reopened, "CRITIQUE")
+        with self.assertRaisesRegex(ValueError, "Avis conforme manquant : omissions-donnees"):
+            self.check("data")
+
+        self.answer(self.audit_data())
+        self.check("data")
+        with self.assertRaisesRegex(ValueError, "Nouvelle réécriture à vérifier"):
+            self.check("final")
+
+    def test_lecture_refuse_la_session_ou_le_jeton_d_un_autre_controle(self):
+        self.prepare()
+        verification = self.ask("final")
+        self.answer(verification)
+        reader = self.reader()
+        for credentials in (
+            {"agent": verification["agent"], "token": reader["token"]},
+            {"agent": reader["agent"], "token": verification["token"]},
+        ):
+            with self.subTest(agent=credentials["agent"]), self.assertRaisesRegex(ValueError, "Mission indépendante"):
+                self.call("review", stage=e.COMPREHENSION, answer="avis", trace="trace", **credentials)
+        self.answer(reader)
+        self.check()
+
+    def test_rendu_different_ne_vaut_pas_avis(self):
+        self.prepare()
+        self.answer(self.ask("final"))
+        (self.p/"autre-rendu").write_text("Rendu différent", encoding="utf8")
+        self.answer(self.reader(render="autre-rendu"))
+        with self.assertRaisesRegex(ValueError, "Rendu différent"):
+            self.check()
+        self.answer(self.reader())
+        self.check()
 
 
 if __name__=="__main__":

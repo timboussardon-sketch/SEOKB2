@@ -10,15 +10,23 @@ import sys
 import tempfile
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 
 HOME = Path(__file__).resolve().parents[1]
 CONFIG = "config/editorial.yaml"
 ROLES = ("pilote", "recherche", "redacteur", "verificateur", "auditeur-omissions", "juge-contenu")
+READER = "lecteur-comprehension"
+COMPREHENSION = "comprehension"
 OPERATIONS = ("creation", "reecriture", "optimisation", "mise-a-jour")
 VERDICTS = ("CONFORME", "À CORRIGER", "CRITIQUE", "INDÉTERMINÉ")
 GATES = ("data", "final")
-REVIEW_STAGES = (*GATES, "omissions")
+# « omissions-donnees » : l'auditeur d'omissions contrôle les données sous les Hn avant leur validation,
+# « omissions » : il contrôle le texte final. Les deux contrôles sont exigés pour les missions juridiques
+# ouvertes depuis le changement du 14/12/2026 à 23 h 50, qui portent le champ « omissions_donnees ».
+OMISSIONS = ("omissions-donnees", "omissions")
+REVIEW_STAGES = (*GATES, *OMISSIONS, COMPREHENSION)
+FINAL_STAGES = ("final", "omissions", COMPREHENSION)
 
 
 def require(ok, reason):
@@ -72,8 +80,103 @@ def profile(root):
     if spec["mode"] == "double_review":
         require(len(rules) >= 2 and all(spec["roles"].get(r) for r in ROLES),
                 "Spécifications ou consignes de rôle manquantes")
+    if spec.get("comprehension"):
+        require(spec["mode"] == "double_review" and spec["roles"].get(READER)
+                and spec.get("introduction_isolee"), "Consignes de compréhension manquantes")
     signature = digest(raw + json.dumps(spec, sort_keys=True).encode())
     return code, spec, rules, signature
+
+
+
+def reference_articles(code, catalogue):
+    """Joint au mandat les copies contrôlées citées par le catalogue du profil."""
+    directory = HOME / "references/profiles" / code
+    articles = {}
+    for section in catalogue.split("\n## "):
+        link = re.search(r"\[Copie validée\]\((articles-recours/[^)]+)\)", section)
+        if link:
+            name = link.group(1)
+            expected = re.search(r"SHA-256 `([a-f0-9]{64})`", section)
+            content = read(local(directory, name))
+            require(expected and digest(content) == expected.group(1),
+                    "Copie de référence différente de la version validée : " + name)
+            articles[name] = content.decode()
+    require(articles, "Aucune copie validée dans le catalogue")
+    return articles
+
+
+class RenderedText(HTMLParser):
+    """Extrait le texte du corps HTML pour rapprocher une citation de son support."""
+
+    invisible = {"head", "script", "style", "svg", "template"}
+
+    def __init__(self):
+        super().__init__()
+        self.skipped = []
+        self.chunks = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.invisible:
+            self.skipped.append(tag)
+
+    def handle_endtag(self, tag):
+        if self.skipped and self.skipped[-1] == tag:
+            self.skipped.pop()
+        if not self.skipped and tag in {"p", "div", "li", "h1", "h2", "h3", "br", "td", "th", "summary"}:
+            self.chunks.append(" ")
+
+    def handle_data(self, data):
+        if not self.skipped:
+            self.chunks.append(data)
+
+
+def verify_comprehension(root, render, trace, verdict):
+    """Vérifie la présence et l'ancrage des réponses, puis laisse juger leur pertinence."""
+    try:
+        evidence = json.loads(trace)
+    except json.JSONDecodeError as exc:
+        raise ValueError("Trace de compréhension JSON requise") from exc
+    phases = ("introduction", "page")
+    topics = ("compris", "verification", "condition", "limite")
+    require(isinstance(evidence, dict) and set(evidence) == set(phases),
+            "Deux lectures distinctes sont requises")
+    source = local(root, render["path"])
+    content = read(source).decode()
+    if source.suffix.lower() in {".html", ".htm", ".xhtml"}:
+        parsed = RenderedText()
+        parsed.feed(content)
+        content = "".join(parsed.chunks)
+    normalized = " ".join(content.split())
+    if not normalized:  # Un rendu matériellement vide ne porte jamais un avis favorable.
+        require(verdict != "CONFORME", "Rendu sans texte contrôlable")
+    grades = []
+    for phase in phases:
+        readout = evidence[phase]
+        require(isinstance(readout, dict) and readout.get("verdict") in VERDICTS,
+                "Verdict de lecture manquant : " + phase)
+        grade = readout["verdict"]
+        grades.append(grade)
+        if grade == "CONFORME":
+            answers = readout.get("reponses")
+            require(isinstance(answers, dict) and set(answers) == set(topics),
+                    "Quatre réponses de compréhension sont requises : " + phase)
+            for topic, item in answers.items():
+                require(isinstance(item, dict) and all(isinstance(item.get(k), str)
+                        and any(c.isalnum() for c in item[k]) for k in ("question", "reponse", "passage")),
+                        "Question, réponse et passage requis : " + phase + "/" + topic)
+                reply = " ".join(item["reponse"].split())
+                quote = " ".join(item["passage"].split())
+                require(reply.casefold() not in {quote.casefold(), "conforme", "oui", "non", "n/a"},
+                        "Reformulation de la réponse requise : " + phase + "/" + topic)
+                require(quote in normalized, "Passage non retrouvé dans le rendu : " + phase + "/" + topic)
+            questions = {" ".join(item["question"].lower().split()) for item in answers.values()}
+            replies = {" ".join(item["reponse"].lower().split()) for item in answers.values()}
+            require(len(questions) == len(replies) == len(topics), "Réponses distinctes requises : " + phase)
+        else:
+            require(isinstance(readout.get("motif"), str) and readout["motif"].strip(),
+                    "Motif de lecture requis : " + phase)
+    require(verdict == "CONFORME" if all(grade == "CONFORME" for grade in grades) else verdict != "CONFORME",
+            "Avis global incompatible avec les deux lectures")
 
 
 def artifact(root, filename):
@@ -137,12 +240,13 @@ def run(root, mission, action, **kw):
 def execute(root, folder, action, kw, event):
     code, spec, rules, signature = profile(root)
     strict = spec["mode"] == "double_review"
+    comprehension = bool(spec.get("comprehension"))
     event.update(profil=code, configuration=signature, specs={n:digest(v.encode()) for n,v in rules.items()})
     statefile = folder / "etat.json"
     state = json.loads(read(statefile)) if statefile.exists() else {}
     role = kw.get("role") or "pilote"
     stage = kw.get("stage")
-    require(role in ROLES, "Rôle non déclaré")
+    require(role in ROLES or (comprehension and role == READER), "Rôle non déclaré")
     result = {"profile": code, "etat": "OK", "mission": folder.name}
     if action == "start":
         require(not state, "Mission déjà ouverte, utiliser resume ou un nouvel identifiant")
@@ -151,6 +255,7 @@ def execute(root, folder, action, kw, event):
         state = {"root":str(root), "id":folder.name, "operation":op, "configuration":signature,
                  "audit":{}, "tickets":{}, "agents":{}, "pending":{}, "original":None}
         if strict:
+            state["omissions_donnees"] = True
             if kw.get("original"):
                 original = local(root, kw["original"])
                 dest = folder / "original"
@@ -166,6 +271,12 @@ def execute(root, folder, action, kw, event):
                 "Démarrage de cette mission requis dans ce coffre")
         require(state["configuration"] == signature, "Profil ou règles modifiés, ouvrir une nouvelle mission")
     result.update(operation=state["operation"], original=state["original"], limite=state.get("limite"))
+    if strict:
+        result["portes"] = {
+            "data": ["verificateur"] + (["auditeur-omissions (omissions-donnees)"] if state.get("omissions_donnees") else []),
+            "final": ["verificateur", "auditeur-omissions (omissions)"]}
+        if comprehension:
+            result["portes"]["final"].append(READER)
     event["operation"] = state["operation"]
     verify(root, state["original"])
 
@@ -186,6 +297,9 @@ def execute(root, folder, action, kw, event):
         require(action == "assign" or role == "pilote", "Le pilote ouvre la mission")
         require(action != "assign" or role != "pilote", "Choisir un agent")
         result.update(role=role, consigne=spec["roles"][role], specifications=rules, controles_requis=strict)
+        catalogue = rules.get("03-YMYL-references-recours.md")
+        if role == "redacteur" and catalogue:
+            result["articles_reference"] = reference_articles(code, catalogue)
         event["role"] = role
         if action == "assign":
             agent = (kw.get("agent") or "").strip()
@@ -193,6 +307,17 @@ def execute(root, folder, action, kw, event):
             if strict:
                 authors = state["agents"].get("redacteur", [])
                 reviewers = state["agents"].get("verificateur", []) + state["agents"].get("auditeur-omissions", [])
+                if comprehension:
+                    distinct = {"redacteur", "verificateur", "auditeur-omissions", "juge-contenu", "recherche"}
+                    if role == READER:
+                        require(stage == COMPREHENSION, "Phase de compréhension requise")
+                        require(agent not in state["agents"].get(READER, []),
+                                "Nouvelle session de première lecture requise")
+                        require(all(agent not in state["agents"].get(r, []) for r in distinct),
+                                "Le lecteur doit découvrir la page indépendamment")
+                    elif role in distinct:
+                        require(agent not in state["agents"].get(READER, []),
+                                "Session déjà affectée au lecteur de compréhension")
                 if role in ("auditeur-omissions", "verificateur"):
                     other = "verificateur" if role == "auditeur-omissions" else "auditeur-omissions"
                     require(agent not in state["agents"].get(other, []), "Les deux contrôles doivent être indépendants")
@@ -203,32 +328,58 @@ def execute(root, folder, action, kw, event):
             state["agents"].setdefault(role, []).append(agent)
             result["agent"] = event["agent"] = agent
             if stage:
-                expected_role = "auditeur-omissions" if stage == "omissions" else "verificateur"
+                expected_role = {
+                    **dict.fromkeys(OMISSIONS, "auditeur-omissions"),
+                    COMPREHENSION: READER,
+                }.get(stage, "verificateur")
                 require(strict and stage in REVIEW_STAGES and role == expected_role, "Rôle incorrect pour cette phase")
                 files = {"objet":artifact(root, kw.get("file"))}
-                if stage in ("final", "omissions"):
+                if stage == COMPREHENSION:
+                    require(not kw.get("sources"), "Le lecteur reçoit seulement le rendu visible")
+                    files["rendu"] = artifact(root, kw.get("render"))
+                elif stage in FINAL_STAGES:
                     require(state.get("data_ok"), "Validation des données requise")
                     files["donnees"] = approved("data")["files"]["objet"]
                     require(state.get("rewrite") == files["objet"], "Réécriture à confirmer sur cette version")
-                    if kw.get("render"):
-                        files["rendu"] = artifact(root, kw["render"])
+                    if comprehension or kw.get("render"):
+                        files["rendu"] = artifact(root, kw.get("render"))
+                    if comprehension:
+                        require(files["rendu"] == state.get("rewrite_render"),
+                                "Rendu distinct de la passe de français clair")
                 else:
-                    for key in ("data_ok", "rewrite"):
+                    for key in ("data_ok", "rewrite", "rewrite_render", "rewrite_trace"):
                         state.pop(key, None)
-                    for phase in ("final", "omissions"):
+                    for phase in FINAL_STAGES:
                         state["audit"].pop(phase, None)
                         state["pending"].pop(phase, None)
-                files["sources"] = artifact(root, kw.get("sources"))
+                if stage != COMPREHENSION:
+                    files["sources"] = artifact(root, kw.get("sources"))
                 state["audit"].pop(stage, None)
                 ticket = {"phase":stage,"agent":agent,"files":files,"token":secrets.token_hex(16)}
                 state["pending"][stage] = ticket
                 result["attendu"] = "Avis juridique indépendant sur cette version. Transmettre les preuves séparément."
-                if stage == "omissions":
+                if stage == COMPREHENSION:
+                    # Le pilote conserve le paquet complet. Le lecteur reçoit le sous-ensemble aveugle.
+                    result["paquet_lecteur"] = {
+                        "rendu": files["rendu"], "consigne": spec["roles"][READER],
+                        "introduction": spec["introduction_isolee"],
+                    }
+                    result["attendu"] = "Transmettre uniquement paquet_lecteur et le rendu visible."
+                elif stage == "omissions":
                     result["attendu"] = ("Vérifier les démarches dans les originaux. Reconstituer chaque acteur, destinataire, "
                         "copie, forme, temporalité et condition, et rapprocher chaque élément de la formulation du texte. "
                         "Comparer les formulaires primaires et leurs réserves aux synthèses. Une condition facultative "
                         "devenue obligatoire change le sens. Localiser le passage, la conséquence et la preuve. "
                         "Consigner les rapprochements dans la trace séparée. En cas de preuve décisive manquante : INDÉTERMINÉ.")
+                elif stage == "omissions-donnees":
+                    result["attendu"] = ("Relever chaque démarche que la page fera faire au lecteur et la rechercher dans les "
+                        "originaux, indépendamment du scénario de l'article. Reconstituer pour chacune les conditions, "
+                        "exceptions, coûts, pièces, délais et conséquences d'un manquement, puis vérifier leur présence "
+                        "sous le bon titre des données. Une condition applicable absente des données est une omission. "
+                        "Localiser le titre concerné, la conséquence et la preuve. Consigner les rapprochements dans la "
+                        "trace séparée. En cas de preuve décisive manquante : INDÉTERMINÉ.")
+                if stage != COMPREHENSION:
+                    result["attendu"] += " Aucun changement direct. Renvoyer les corrections au rédacteur pour une nouvelle passe 01."
                 result.update(ticket)
                 event.update(ticket)
         if action == "resume":
@@ -243,7 +394,16 @@ def execute(root, folder, action, kw, event):
             state["original"] = artifact(root, folder / "original")
             result["original"] = event["original"] = state["original"]
         state["rewrite"] = artifact(root, kw.get("file"))
-        for phase in ("final", "omissions"):
+        if comprehension:
+            render = artifact(root, kw.get("render"))
+            trace = local(root, kw.get("trace"))
+            require(trace not in (root / state["rewrite"]["path"], root / render["path"]),
+                    "Séparer la trace de réécriture du texte et du rendu")
+            frozen_trace = folder / ("rewrite-" + secrets.token_hex(16) + "-trace")
+            put(frozen_trace, read(trace))
+            state.update(rewrite_render=render, rewrite_trace=artifact(root, frozen_trace))
+            event.update(rendu=render, trace=state["rewrite_trace"])
+        for phase in FINAL_STAGES:
             state["audit"].pop(phase, None)
             state["pending"].pop(phase, None)
         event.update(agent=kw["agent"], version=state["rewrite"])
@@ -254,7 +414,7 @@ def execute(root, folder, action, kw, event):
                 "Mission indépendante non retrouvée ou déjà utilisée")
         for item in ticket["files"].values():
             verify(root, item)
-        if stage in ("final", "omissions"):
+        if stage in FINAL_STAGES and stage != COMPREHENSION:
             approved("data")
         answer = read(local(root, kw.get("answer"))).decode().strip()
         require(answer, "Avis vide")
@@ -263,6 +423,9 @@ def execute(root, folder, action, kw, event):
         require(verdict != "CONFORME" or answer == verdict, "CONFORME doit être la réponse entière")
         trace = artifact(root, kw.get("trace"))
         require(trace["path"] != artifact(root, kw["answer"])["path"], "Séparer trace et réponse")
+        if stage == COMPREHENSION:
+            verify_comprehension(root, ticket["files"]["rendu"],
+                                 read(local(root, kw["trace"])).decode(), verdict)
         for label, name in (("trace",kw["trace"]), ("avis",kw["answer"])):
             dest = folder / (ticket["token"] + "-" + label)
             put(dest, read(local(root, name)))
@@ -286,6 +449,18 @@ def execute(root, folder, action, kw, event):
                 for item in ("sources", "rendu", "donnees"):
                     require(omission["files"].get(item) == report["files"].get(item), "Pièces différentes entre contrôles : " + item)
                 event["controle_omissions"] = omission["token"]
+                if comprehension:
+                    reader = compare(COMPREHENSION)
+                    require(reader["files"]["rendu"] == report["files"]["rendu"] == state["rewrite_render"],
+                            "Rendu différent entre la réécriture et les trois contrôles")
+                    require(artifact(root, kw.get("render")) == state["rewrite_render"], "Rendu final non contrôlé")
+                    verify(root, state["rewrite_trace"])
+                    event["controle_comprehension"] = reader["token"]
+            if stage == "data" and state.get("omissions_donnees"):
+                omission = compare("omissions-donnees")
+                require(omission["files"].get("sources") == report["files"].get("sources"),
+                        "Pièces différentes entre contrôles : sources")
+                event["controle_omissions_donnees"] = omission["token"]
             if kw.get("render"):
                 require(artifact(root, kw["render"]) == report["files"].get("rendu"), "Rendu non contrôlé")
             if stage == "data":

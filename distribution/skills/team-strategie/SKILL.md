@@ -54,9 +54,13 @@ Exécuter `python -X utf8 RACINE/team.py status`. Retrouver le client par site, 
 
 Lancer le dashboard : `python -X utf8 RACINE/server.py --port 0`, vérifier que l'adresse imprimée répond, puis la transmettre. `--port 9013` fixe le port par défaut. Ne pas arrêter un autre service occupant le port.
 
-## Lancer le workflow complet
+## Nouveaux dossiers · Workflow 5
 
-Préparer un brief JSON dans `wiki/projets/team-strategie/data/briefs/` : `name`, `site`, `objective`, `request` exact, `mode` (`seo` ou `seo-geo`), `vault` absolu du client (le coffre actuel par défaut), `keywords` facultatif (pistes seulement), `sources`, contexte commercial et contraintes. Le format de projet est le workflow 4 par défaut. `web: true` autorise la recherche publique nécessaire, jamais une dépense API implicite.
+Lire `.seokb/base/wiki/agents/team-strategie-contrat.md` avant le lancement. Le brief contient le nom, le site et les états d’accès. Chercher les données dans le coffre, rapprocher les accords et les empreintes, puis exécuter les seules sous-missions requises dans l’ordre indiqué par `next`. Une seule mission active. Réutiliser les livraisons compatibles par projection locale. Partir des questions réelles et arbitrer les mots-clés business sans quota forcé. Garder l’écart entre preuve, hypothèse et mesure absente. Une réponse générée par le pilote ne constitue jamais un relevé. Après contrôle conforme et accord, présenter la lecture courte, les quinze rubriques et les paquets `delivery`. En reprise, utiliser `refresh` pour actualiser les sources concernées et conserver les versions précédentes. Les sections historiques ci-dessous restent applicables aux workflows 1 à 4.
+
+## Lancer le workflow 4 historique
+
+Préparer un brief JSON dans `wiki/projets/team-strategie/data/briefs/` : `name`, `site`, `objective`, `request` exact, `mode` (`seo` ou `seo-geo`), `vault` absolu du client (le coffre actuel par défaut), `keywords` facultatif (pistes seulement), `sources`, contexte commercial et contraintes. Renseigner `workflow_version: 4` pour ce parcours historique. `web: true` autorise la recherche publique nécessaire, jamais une dépense API implicite.
 
 Si la Team Cadrage a déjà livré un dossier approuvé pour le même périmètre, vérifier sa version et sa fraîcheur, puis référencer dans `sources` le contexte, la base commerciale et la baseline compatibles. Lire les fiches d'angles comme des pistes à instruire. Les choix Go-to-market, l'arbitrage des angles et les accords de Team Stratégie suivent leurs propres phases.
 
@@ -107,7 +111,7 @@ L'ajout du rôle ne lance aucun test commercial, campagne ou dépense. Le rôle 
 
 Le mode `seo` omet panel et observations IA. La phase globale conserve ses validations : on ne lance pas une mission monolithique qui les contourne. L'exploration peut étudier davantage de candidats que les priorités finales. Aucun agent `strategie-mot-cle` n'est créé avant validation de la stratégie complète et de la sélection. Chaque agent conserve son identité logique et ses phases précédentes.
 
-Les workflows 1, 2 et 3 restent lisibles et exécutables ; le workflow 4 s'applique aux nouveaux projets. Changer la liste prioritaire après le lancement des agents demande une nouvelle version explicite de projet ; ne pas effacer les missions précédentes.
+Les workflows 1, 2 et 3 restent lisibles et exécutables ; le workflow 4 reste disponible pour les anciens dossiers. Changer la liste prioritaire après le lancement des agents demande une nouvelle version explicite de projet ; ne pas effacer les missions précédentes.
 
 Chaque retour doit respecter son contrat métier dans `contracts.py` : un Markdown générique ne suffit pas. Les références aux entrées portent leur mission et leur empreinte ; modifier une entrée invalide les dépendances. Les payloads mots-clés gardent le validateur canonique dans `keyword_adapter.py`.
 

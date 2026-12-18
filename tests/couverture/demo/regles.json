@@ -1,0 +1,35 @@
+{
+  "coffre": "exemple-fictif",
+  "regles": [
+    {
+      "id": "prix",
+      "action": "chiffrer_atelier_collectif",
+      "enjeu": "Prix unitaire",
+      "quand": {},
+      "statut": "valide",
+      "depuis": "2026-01-01",
+      "revoir_le": "2036-12-31",
+      "source": {
+        "fichier": "docs/offre.md",
+        "sha256": "a9a9a861e87a7eac5a0ef2e14bac64d862260650ecc90702584b4b7d6c9875b8",
+        "passage": "L'atelier collectif à distance coûte 35 unités par personne."
+      }
+    },
+    {
+      "id": "adhesion",
+      "action": "chiffrer_atelier_collectif",
+      "enjeu": "Change le coût total pour un nouvel élève",
+      "quand": {
+        "adherent": "non"
+      },
+      "statut": "valide",
+      "depuis": "2026-01-01",
+      "revoir_le": "2036-12-31",
+      "source": {
+        "fichier": "docs/inscription.md",
+        "sha256": "bc3d37c3f91d42bb14652b25a37b47e06fc95c28ae17863f5d41cadb69c78708",
+        "passage": "L'inscription nécessite une adhésion annuelle de 12 unités, payée séparément."
+      }
+    }
+  ]
+}

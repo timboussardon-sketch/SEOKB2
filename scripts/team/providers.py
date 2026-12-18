@@ -69,6 +69,12 @@ def resolve_reference(skill, name):
 def build_prompt(task):
     mission = task['mission']
     paths = [resolve_method(entry) for entry in [DOCTRINE] + METHODS[mission['role']]]
+    if task['project']['brief'].get('workflow_version') == 5:
+        selected = {'cadrage': [], 'strategie-globale': [], 'architecture': [('skill', 'strategie-contenu')],
+                    'roadmap': [('skill', 'roadmap-seo')], 'consolidation': [('skill', 'roadmap-seo')]}
+        if mission['phase'] in selected:
+            paths = [resolve_method(entry) for entry in [
+                DOCTRINE, ('doc', 'wiki/agents/team-strategie-contrat.md'), *selected[mission['phase']]]]
     if mission['role'] == 'go-to-market':
         paths += [resolve_reference('go-to-market', name) for name in GTM_REFERENCES[mission['phase']]]
     if mission['role']=='analyse-semantique':
@@ -118,7 +124,7 @@ Workspace de la mission : %s
         prompt += '\nRetourne le contrat métier dans stage_payload_json (chaîne JSON), et keyword_payload_json = "{}".\n'
     else:
         prompt += '\nRetourne stage_payload_json = "{}" pour cette mission.\n'
-    if task['project']['brief'].get('workflow_version', 1) >= 4:
+    if task['project']['brief'].get('workflow_version', 1) == 4:
         prompt += '''\nWorkflow 4 : le cadrage initial est suivi par l'agent go-to-market en quatre phases validées :
 diagnostic commercial, segments/offre, parcours/canaux, tests/transmission. Les agents SEO/GEO reçoivent
 ensuite cette transmission approuvée avec ses sources et limites. Les décisions GTM restent proposées
@@ -277,6 +283,19 @@ def run(task, workspace):
                         facts=[], blockers=['Transmission au fournisseur externe non autorisée.'],
                         next_actions=['Interpréter localement et remettre par submit avec les deux classeurs dans le coffre.'],
                         _execution=dict(provider='local', workspace=str(workspace), mode='calcul seul'))
+    if task['project']['brief'].get('workflow_version') == 5:
+        if task['mission']['phase'] == 'observations':
+            return dict(status='blocked', summary='Attendre les reçus de la collecte GEO.',
+                        artifact_markdown='Appliquer le panel approuvé avec le collecteur autorisé, puis importer les originaux.',
+                        facts=[], blockers=['Reçus GEO absents du coffre.'],
+                        next_actions=['Consigner le résultat ou l’absence d’accès dans le relevé local.'],
+                        _execution=dict(provider='local', workspace=str(workspace), mode='attente de collecte'))
+        if task['project']['brief']['access'].get('external_review') != 'available':
+            return dict(status='blocked', summary='Mission à mener dans le coffre.',
+                        artifact_markdown='Examiner les sources et remettre le résultat local par submit.',
+                        facts=[], blockers=['Transfert au fournisseur externe sans accord enregistré.'],
+                        next_actions=['Exécuter la mission ciblée dans la session autorisée.'],
+                        _execution=dict(provider='local', workspace=str(workspace), mode='mission locale'))
     prompt, methods, hashes = build_prompt(task)
     agent = choose_agent()
     (workspace / 'schema.json').write_text(json.dumps(RESPONSE_SCHEMA), encoding='utf-8')

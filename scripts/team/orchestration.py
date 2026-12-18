@@ -1,8 +1,9 @@
 """Deterministic strategy workflow; creation and execution never approve results."""
+from hashlib import sha256
 
 
 def enabled(project):
-    return project['brief'].get('workflow_version', 1) in (2, 3, 4)
+    return project['brief'].get('workflow_version', 1) in (2, 3, 4, 5)
 
 
 def key(role, phase, keyword=None):
@@ -66,17 +67,20 @@ def check_portfolio_revision(project, missions, mission, result):
     if len(set(k.casefold() for k in proposed)) != len(proposed):
         raise ValueError('Priorisation : mots-clés dupliqués.')
     existing = [m['subject']['keyword'] for m in missions if m['role'] == 'strategie-mot-cle' and m['phase'] == 'intentions']
-    if existing and proposed != existing:
+    if existing and proposed != existing and project['brief'].get('workflow_version') != 5:
         raise ValueError('Le portefeuille a déjà des agents : ouvrir un nouveau projet pour changer les mots-clés ou leur ordre ; historique conservé.')
 
 
 def specifications(project, missions=()):
     if project['brief'].get('workflow_version', 1) < 3:
         return specifications_v2(project)
+    v5 = project['brief']['workflow_version'] == 5
     selected = portfolio(project, missions)
     specs = []
     def step(role, phase, label, dependencies=(), keyword=None):
         subject = {'keyword': keyword, 'agent_key': project['id'] + ':keyword-' + str(selected.index(keyword) + 1)} if keyword else {}
+        if v5 and keyword:
+            subject['agent_key'] = project['id'] + ':keyword-' + sha256(keyword.encode()).hexdigest()[:20]
         if role == 'go-to-market':
             subject['agent_key'] = project['id'] + ':go-to-market'
         item = dict(key=key(role, phase, keyword), role=role, phase=phase, label=label,
@@ -85,7 +89,7 @@ def specifications(project, missions=()):
         return item['key']
     cadrage = step('pilote', 'cadrage', 'Cadrage business et périmètre')
     commercial = cadrage
-    if project['brief'].get('workflow_version', 1) >= 4:
+    if project['brief'].get('workflow_version', 1) == 4:
         for phase, label in (
             ('gtm-diagnostic', 'Go-to-market — diagnostic commercial et preuves'),
             ('gtm-offre', 'Go-to-market — segments, positionnement et offre'),
@@ -99,12 +103,19 @@ def specifications(project, missions=()):
     position = project['brief'].get('semantic_after')
     def semantic(inputs):
         return step('analyse-semantique', 'analyse-semantique', 'Analyse sémantique SEO et GEO', inputs)
-    if position == 'priorisation':
+    if v5:
+        selection_inputs = [exploration]
+        if project['brief']['mode'] in ('seo-geo', 'geo'):
+            panel = step('visibilite-ia', 'panel', 'Questions commerciales et protocole GEO', [diagnostic, exploration])
+            selection_inputs.append(step('visibilite-ia', 'observations', 'Observations GEO et couverture', [panel]))
+        selection = step('business', 'priorisation', 'Arbitrage des priorités business', selection_inputs)
+        evidence = [diagnostic, semantic([selection])]
+    if not v5 and position == 'priorisation':
         selection = step('business','priorisation','Team Mots-clés · Sélection business',[exploration])
         evidence = [diagnostic,semantic([selection])]
     if position == 'exploration':
         evidence = [semantic(evidence)]
-    if project['brief']['mode'] in ('seo-geo', 'geo'):
+    if not v5 and project['brief']['mode'] in ('seo-geo', 'geo'):
         panel = step('visibilite-ia', 'panel', 'Panel IA et protocole de collecte', evidence)
         observations = step('visibilite-ia', 'observations', 'Observations IA et limites', [panel])
         evidence = [observations]
@@ -169,7 +180,9 @@ def prepare(team, project_id):
             raise ValueError('Workflow historique : pas de migration implicite ; utiliser ses commandes dédiées.')
         specs, found = indexed(project, team._missions(db, project_id))
         for spec in specs.values():
-            if spec['key'] in found:
+            existing = found.get(spec['key'])
+            if existing and not (project['brief'].get('workflow_version') == 5 and
+                                 existing['phase'] == 'consolidation' and existing['status'] == 'queued'):
                 continue
             dependencies = [found.get(dep) for dep in spec['dependencies']]
             if any(dep is None or dep['status'] != 'approved' for dep in dependencies):
@@ -177,8 +190,13 @@ def prepare(team, project_id):
             # Hash/file integrity and recursive approval checks occur before creation.
             for dep in dependencies:
                 team._approved(db, dep['id'])
-            item = team._new(db, project_id, spec['role'], spec['phase'], spec['subject'],
-                             [dep['id'] for dep in dependencies])
+            ids = [dep['id'] for dep in dependencies]
+            if existing:
+                if existing['depends'] != ids:
+                    existing['depends'] = ids
+                    team._save(db, existing)
+                continue
+            item = team._new(db, project_id, spec['role'], spec['phase'], spec['subject'], ids)
             found[spec['key']] = item
             created.append(item)
     return {'project_id': project_id, 'created': created, 'next': inspect(team, project_id)}
@@ -253,9 +271,14 @@ def inspect(team, project_id):
             recommendation = 'Résoudre les blocages : ' + labels(blocked)
         else:
             recommendation = 'Les prochaines phases attendent les validations de leurs prérequis.'
-        return dict(project_id=project_id, ready=ready, review=review, blocked=blocked,
+        extra = {}
+    if project['brief'].get('workflow_version') == 5:
+        from evidence import plan
+        extra = {'revision': project['revision'], 'inventory': project['evidence'],
+                 'specialist_requests': {p: plan(project, p) for p in ('cadrage', 'diagnostic', 'exploration', 'observations')}}
+    return dict(project_id=project_id, ready=ready, review=review, blocked=blocked,
                     running=running, planned=planned, complete=complete, recommendation=recommendation,
-                    keyword_portfolio=portfolio(project, list(found.values())),
+                    keyword_portfolio=portfolio(project, list(found.values())), **extra,
                     keyword_agents_after='strategie-globale et priorisation validées' if project['brief'].get('workflow_version', 1) >= 3 else 'cadrage validé')
 
 

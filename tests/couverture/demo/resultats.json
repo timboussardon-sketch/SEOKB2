@@ -1,0 +1,89 @@
+{
+  "sqlite": "3.53.1",
+  "k": 5,
+  "sha256": {
+    "offre.md": "a9a9a861e87a7eac5a0ef2e14bac64d862260650ecc90702584b4b7d6c9875b8",
+    "inscription.md": "bc3d37c3f91d42bb14652b25a37b47e06fc95c28ae17863f5d41cadb69c78708",
+    "archives.md": "45871c598bede875268fa19dfbbc70af9ed45a8a0cf054b946cc89457400c520"
+  },
+  "essais": [
+    {
+      "mode": "texte",
+      "units": 3,
+      "question": "sujet",
+      "results": [
+        {
+          "doc": "offre.md",
+          "bloc": 0
+        }
+      ],
+      "rangs_de_reference": []
+    },
+    {
+      "mode": "texte",
+      "units": 3,
+      "question": "action",
+      "results": [
+        {
+          "doc": "inscription.md",
+          "bloc": 0
+        }
+      ],
+      "rangs_de_reference": [
+        1
+      ]
+    },
+    {
+      "mode": "section",
+      "units": 7,
+      "question": "sujet",
+      "results": [
+        {
+          "doc": "offre.md",
+          "bloc": 2
+        }
+      ],
+      "rangs_de_reference": []
+    },
+    {
+      "mode": "section",
+      "units": 7,
+      "question": "action",
+      "results": [
+        {
+          "doc": "inscription.md",
+          "bloc": 2
+        }
+      ],
+      "rangs_de_reference": [
+        1
+      ]
+    },
+    {
+      "mode": "section+titre",
+      "units": 7,
+      "question": "sujet",
+      "results": [
+        {
+          "doc": "offre.md",
+          "bloc": 2
+        }
+      ],
+      "rangs_de_reference": []
+    },
+    {
+      "mode": "section+titre",
+      "units": 7,
+      "question": "action",
+      "results": [
+        {
+          "doc": "inscription.md",
+          "bloc": 2
+        }
+      ],
+      "rangs_de_reference": [
+        1
+      ]
+    }
+  ]
+}

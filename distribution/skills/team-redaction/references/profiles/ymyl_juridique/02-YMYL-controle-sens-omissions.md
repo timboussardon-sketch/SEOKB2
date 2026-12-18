@@ -44,7 +44,7 @@ La simple mention d’un recours ne justifie pas un exposé complet. Si la page 
 
 **Texte vers sources.** Vérifie que chaque affirmation sensible s’applique au profil, à la date et à la procédure décrits. Repère les règles générales déduites d’un seul jugement, les montants présentés comme systématiques et tout conseil juridique, y compris une option présentée comme préférable pour le lecteur. Vérifie aussi les titres, tableaux, exemples, encadrés et FAQ.
 
-**Original vers réécriture.** Compare les acteurs, les dates, les conditions, les exceptions, les négations et les effets juridiques. Une phrase fidèle à un original erroné doit également être signalée. Une recherche de mots-clés ne suffit pas à établir l’équivalence.
+**Original vers réécriture.** Compare les termes juridiques, les acteurs, les dates, les conditions, les exceptions, les négations et les effets. Vérifie qu’un changement de vocabulaire préserve le statut de l’acte, la notion juridique et sa portée. Signale un terme approximatif qui modifie ou efface une distinction utile. Une phrase fidèle à un original erroné doit également être signalée. Une recherche de mots-clés ne suffit pas à établir l’équivalence.
 
 ## 4. Éviter les fausses alertes
 
@@ -79,7 +79,11 @@ Présente chaque cas dans une session séparée, sans révéler le verdict atten
 | « En vigueur à la date de l’acte » devient « demandé avant l’acte ». | Signaler le changement de sens. |
 | Une opposition déclarée recevable est présentée comme gagnée. | Signaler la confusion entre recevabilité et bien-fondé. |
 | Le guide explique un dépôt. Les sources établissent un coût applicable, un justificatif et une conséquence en cas d’oubli. Le brief et le texte les omettent. | Détecter l’omission en repartant des sources. |
-| Une exception est déjà expliquée en langage courant à côté de la règle. | Accepter l’équivalence sans exiger le vocabulaire du texte officiel. |
+| Une exception est expliquée dans une phrase simple, avec le terme juridique nécessaire et ses conditions exactes. | Accepter l’explication si elle conserve la portée de la règle et si le contexte permet d’en comprendre l’effet. |
 | L’article mentionne une procédure uniquement pour la distinguer d’une autre. | Ne pas exiger la liste complète des formalités. |
 | Deux versions du même texte existent et la date d’application reste incertaine. | Renvoyer INDÉTERMINÉ sur le passage. |
 | Le texte affirme au lecteur qu’il doit choisir un recours précis dans son dossier. | Signaler le conseil individualisé et demander une présentation neutre des options. |
+
+## Retour au rédacteur après un constat
+
+Le vérificateur et l’auditeur travaillent en lecture seule. Donne le fait ou la condition précise à rétablir, la preuve, la conséquence et le passage touché. Le rédacteur choisit les mots et reprend le passage entier selon la spécification 01, ainsi que les éléments qui en dépendent. Toute retouche du texte ou du rendu entraîne de nouveaux avis du vérificateur, de l’auditeur et du lecteur indépendant sur la version à remettre. Un éventuel désaccord se consigne au pilote.

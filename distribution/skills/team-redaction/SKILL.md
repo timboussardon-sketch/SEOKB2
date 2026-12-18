@@ -7,13 +7,13 @@ description: "Team Rédaction : brief, structure Hn, données dans les Hn, FAQ, 
 
 ## Règle fondamentale du pilote avant toute délégation
 
-Pour **chaque création, réécriture, optimisation ou mise à jour**, même en reprise ou sur un brief fourni, ouvrir `references/pilotage.md` de ce skill. Exécuter `scripts/editorial.py start` (ou `resume`) avec le coffre actif et la mission, avant le brief et avant toute délégation. Le pilote lit `config/editorial.yaml`. Si le profil, les règles ou une preuve sont absents, invalides ou périmés, signaler le motif et bloquer la validation automatique. Aucun profil par défaut. À chaque délégation, exécuter `assign` et joindre la sortie complète au mandat de l’agent. Associer les spécialistes du brief, des Hn, des données et de la FAQ au rôle `recherche`, les auteurs au rôle `redacteur`.
+Pour **chaque création, réécriture, optimisation ou mise à jour**, même en reprise ou sur un brief fourni, ouvrir `references/pilotage.md` de ce skill. Exécuter `scripts/editorial.py start` (ou `resume`) avec le coffre actif et la mission, avant le brief et avant toute délégation. Le pilote lit `config/editorial.yaml`. Si le profil, les règles ou une preuve sont absents, invalides ou périmés, signaler le motif et bloquer la validation automatique. Aucun profil par défaut. À chaque délégation, exécuter `assign` et joindre la sortie complète au mandat de l’agent. Le lecteur de compréhension suit la transmission isolée décrite ci-dessous. Associer les spécialistes du brief, des Hn, des données et de la FAQ au rôle `recherche`, les auteurs au rôle `redacteur`.
 
-Le profil `standard` garde toutes les étapes habituelles. Pour `ymyl_juridique`, charger les deux spécifications vérifiées à chaque mission. Le rédacteur applique la 01 et consigne `rewrite`. Un vérificateur indépendant applique la 02 avant l’accord sur les données et après la toute dernière modification du texte, y compris après le juge et les passes de français. Enregistrer chaque avis avec `review`. Toute anomalie réelle ou incertitude déterminante rouvre la phase concernée. Exiger un nouveau contrôle sur les versions corrigées. Si le texte suffit, conserver le texte et rendre uniquement `CONFORME` pour l’avis juridique.
+Le profil `standard` garde toutes les étapes habituelles. Pour `ymyl_juridique`, charger les spécifications vérifiées et le catalogue Recours à chaque mission. Le rédacteur applique la 01 et consigne `rewrite` avec le rendu et la trace de la passe. La précision juridique prime sur la fluidité. Garder les termes exacts et expliquer leur effet lorsque le contexte ne suffit pas. Un vérificateur indépendant applique la 02 avant l’accord sur les données et après la toute dernière modification du texte, y compris après le juge et les passes de français. Enregistrer chaque avis avec `review`. Toute anomalie réelle ou incertitude déterminante rouvre la phase concernée. Exiger un nouveau contrôle sur les versions corrigées. Si le texte suffit, conserver le texte et rendre uniquement `CONFORME` pour l’avis juridique.
 
 Pour les deux profils, exiger le succès de `validate --stage data` avant validation des données et de `validate --stage final` sur le livrable exact avant clôture. Conserver le journal de mission et les autres contrôles du parcours. Aucun autre verdict, accord ou score ne remplace ces commandes.
 
-Pour le profil juridique, suivre aussi `references/couverture.md` avant le brief, avant l’accord sur les données et sur le texte final. Les scripts portables sont dans `scripts/couverture/`. Désigner un vérificateur indépendant pour chaque contrôle juridique et joindre les preuves datées.
+Pour le profil juridique, suivre aussi `references/couverture.md` avant le brief, avant l’accord sur les données et sur le texte final. Les scripts portables sont dans `scripts/couverture/`. Désigner un vérificateur indépendant pour chaque contrôle juridique et joindre les preuves datées. Contrôler aussi la compréhension du rendu avec un lecteur indépendant.
 
 ## Workflow obligatoire pour toute rédaction et correction (règle du 2026-11-06)
 
@@ -160,7 +160,7 @@ L'input du brief utilisateur (ses idées, points, data par Hn) doit être intég
 
 Avant de rédiger, lire le fichier `references/style-timothee.md` pour le ton et le style.
 
-Points non négociables :
+Points non négociables pour le profil standard. En profil juridique, respecter la neutralité, le niveau de langue et les consignes de la spécification 01.
 - Ton conversationnel direct, phrases courtes
 - Vouvoiement pour le groupe, tutoiement pour les apartés personnels
 - Opinions tranchées, jamais neutre
@@ -215,7 +215,7 @@ La checklist fact-check est sauvegardée séparément :
 - Ne pas sauter le Surprise Gap — c'est ce qui empêche d'écrire un article de plus
 - Ne pas ignorer le brief utilisateur — ses idées/data par Hn SONT le matériau de l'article
 - Ne pas copier la structure des concurrents
-- Ne pas produire de bullet points dans le corps de l'article (prose uniquement)
+- En profil standard, rédiger le corps de l’article en prose. En profil juridique, la spécification 01 autorise une liste dans une rubrique lorsque cela facilite la compréhension.
 - Ne pas ajouter d'intro méta ("Dans cet article, nous allons voir...")
 - Ne pas ajouter de conclusion-résumé qui répète ce qui vient d'être dit
 
@@ -225,4 +225,16 @@ En parcours coordonné, reprendre les briefs validés de la Team Stratégie Cont
 
 ## Auditeur indépendant du profil juridique
 
+Avant de valider les données d’une mission juridique qui exige ce contrôle, confier le dossier à l’auditeur avec `assign --role auditeur-omissions --stage omissions-donnees`. Enregistrer son verdict et sa trace avec `review --stage omissions-donnees`. Le vérificateur et l’auditeur examinent indépendamment le même dossier de données et les mêmes sources. Le champ `portes` de `start` ou `resume` indique si cet avis est requis. Voir `references/pilotage.md` pour la reprise des missions existantes.
+
 Avant la validation finale, missionner un auditeur distinct du vérificateur et du rédacteur avec `assign --role auditeur-omissions --stage omissions`. Lui transmettre le paquet complet, le texte, les originaux et le rendu soumis au vérificateur. Enregistrer son verdict et sa trace par `review --stage omissions`. Toute correction rouvre les contrôles sur la nouvelle version. Un écart ou une incertitude reste soumis à l’arbitrage humain et bloque la clôture automatique.
+
+## Lecteur indépendant du profil juridique
+
+Après la dernière retouche et la passe de français, utiliser `assign --role lecteur-comprehension --stage comprehension` avec le rendu final examiné par le vérificateur et l’auditeur. Ouvrir une session indépendante. Transmettre d’abord la consigne d’introduction et le titre avec l’introduction seuls. Consigner la réponse avant de transmettre la consigne de lecture intégrale et la page visible, FAQ comprise. Le lecteur reçoit ces seuls éléments.
+
+Le lecteur restitue les conditions avec les faits, les pièces et les effets qu’il a compris. Une difficulté déterminante du titre ou de l’introduction reste à corriger. Pour chaque lecture, enregistrer les quatre réponses étayées et leurs citations selon la structure JSON de references/pilotage.md. Enregistrer l’avis par `review --stage comprehension`. La validation finale exige les trois avis conformes sur le même rendu et la trace de la réécriture 01. Après une correction, soumettre le nouveau rendu aux trois contrôles. Voir `references/pilotage.md`.
+
+## Transmission de la Team Stratégie
+
+Un paquet `redaction` de Team Stratégie est une entrée du périmètre éditorial. Rattacher l’ID d’action, l’URL, les intentions, les preuves et la réussite attendue. Conserver les phases et validations du pilote éditorial.
