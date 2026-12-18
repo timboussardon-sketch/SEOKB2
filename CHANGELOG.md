@@ -1,5 +1,10 @@
 # Versions
 
+
+## 2.13.0
+
+La Team Stratégie reprend les preuves approuvées du coffre, révise les phases touchées et remet les transmissions locales par action. Les résultats GEO distinguent réponses valides, erreurs et mesures absentes. Les workflows 1 à 4 et leurs dossiers conservent leur moteur et leurs accords. Le catalogue TOP-21 du publié reste disponible.
+
 ## 2.12.4
 
 Le profil rédactionnel juridique joint cinq références Recours et conserve le vocabulaire métier dans tout le guide. Les lecteurs étayent séparément la compréhension de l’introduction et celle de la page par des questions, réponses et citations vérifiables.

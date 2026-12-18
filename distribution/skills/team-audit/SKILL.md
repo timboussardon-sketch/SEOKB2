@@ -206,3 +206,5 @@ RETOUR : fichiers produits, contrôles effectués, limites et blocages
 ## Transmission
 
 Transmettre les constats sourcés et les limites du rapport Word à la Team Stratégie pour rapprochement avec les clusters. Conserver les parcours entrant et engagé.
+
+Pour une mission ciblée de la Team Stratégie workflow 5, reprendre les vérifications approuvées et produire uniquement les constats demandés avec un ID stable et leurs preuves. Rattacher la projection au registre des transmissions. Réutiliser un relevé GEO compatible par ses reçus et par son panel.

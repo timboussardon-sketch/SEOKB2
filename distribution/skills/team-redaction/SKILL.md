@@ -234,3 +234,7 @@ Avant la validation finale, missionner un auditeur distinct du vérificateur et 
 Après la dernière retouche et la passe de français, utiliser `assign --role lecteur-comprehension --stage comprehension` avec le rendu final examiné par le vérificateur et l’auditeur. Ouvrir une session indépendante. Transmettre d’abord la consigne d’introduction et le titre avec l’introduction seuls. Consigner la réponse avant de transmettre la consigne de lecture intégrale et la page visible, FAQ comprise. Le lecteur reçoit ces seuls éléments.
 
 Le lecteur restitue les conditions avec les faits, les pièces et les effets qu’il a compris. Une difficulté déterminante du titre ou de l’introduction reste à corriger. Pour chaque lecture, enregistrer les quatre réponses étayées et leurs citations selon la structure JSON de references/pilotage.md. Enregistrer l’avis par `review --stage comprehension`. La validation finale exige les trois avis conformes sur le même rendu et la trace de la réécriture 01. Après une correction, soumettre le nouveau rendu aux trois contrôles. Voir `references/pilotage.md`.
+
+## Transmission de la Team Stratégie
+
+Un paquet `redaction` de Team Stratégie est une entrée du périmètre éditorial. Rattacher l’ID d’action, l’URL, les intentions, les preuves et la réussite attendue. Conserver les phases et validations du pilote éditorial.
