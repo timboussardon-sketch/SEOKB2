@@ -1,5 +1,8 @@
 # Versions
 
+## 2.13.1
+
+Le Juge contenu utilise Sonnet sur Claude Code et GPT-6.1 Sol sur Codex pour le premier avis et chaque nouvelle évaluation après correction. Si le modèle prévu est indisponible, le pilote le signale et laisse le jugement en attente. Les autres agents conservent leur modèle.
 
 ## 2.13.0
 

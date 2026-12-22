@@ -15,7 +15,7 @@ Sur `05-page.md` de la page, contre `03-data.md` et `04-faq.md` validés :
 2. Aucune phrase hors de la data et de la FAQ validées. Aucun marqueur de matière manquante dans la page.
 3. Aucun concurrent du client nommé. Aucune source sur un site qui refuse la collecte. Aucun `#` dans une URL ni sommaire en ancres.
 4. `node .claude/skills/redaction-anti-ia/slop.mjs 05-page.md` : zéro alerte. Sans Node.js sur le poste, le point est « non vérifié », jamais « conforme ».
-5. Invoque `juge-contenu` sur la version finale : sept notes justifiées, moyenne sur 10, verdict, corrections prioritaires.
+5. Pour un article, vérifie que le pilote a joint le verdict indépendant de `juge-contenu` sur la version finale. S’il manque ou porte sur une autre version, signale le contrôle en attente au pilote. Pour les autres pages, applique le skill `juge-contenu` sur la version finale. Relève les sept notes justifiées, la moyenne sur 10, le verdict et les corrections prioritaires.
 6. Nombre de mots (`wc -w`, ou `python -X utf8 .claude/skills/team-strategie-contenu/scripts/compteur.py <DOSSIER>` sous Windows).
 
 Sortie : `<dossier-page>/06-controle.md` avec un verdict par point (conforme ou non, preuve), le résultat de `juge-contenu`, le nombre de mots et, si non conforme, la phase à refaire. C'est le seul fichier que tu écris.

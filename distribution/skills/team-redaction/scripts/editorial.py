@@ -325,6 +325,19 @@ def execute(root, folder, action, kw, event):
                     require(agent not in reviewers, "Le rédacteur et le contrôleur doivent être indépendants")
                 if role in ("verificateur","auditeur-omissions"):
                     require(agent not in authors, "Contrôleur indépendant requis")
+            if role == "juge-contenu":
+                require(all(agent not in ids for other, ids in state["agents"].items() if other != role),
+                        "Session indépendante requise pour le Juge contenu")
+                # Consigne de lancement, pas une attestation d'exécution du modèle.
+                result["lancement"] = event["lancement"] = {
+                    "claude": {"subagent_type": role, "model": "sonnet"},
+                    "codex": {"agent_type": role, "model": "gpt-6.1-sol",
+                              "model_reasoning_effort": "low", "fork_turns": "none"},
+                    "si_indisponible": "Signaler le blocage et laisser le jugement en attente sans changer de modèle.",
+                }
+            else:
+                require(agent not in state["agents"].get("juge-contenu", []),
+                        "Session déjà affectée au Juge contenu")
             state["agents"].setdefault(role, []).append(agent)
             result["agent"] = event["agent"] = agent
             if stage:

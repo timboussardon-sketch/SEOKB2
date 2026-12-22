@@ -23,6 +23,14 @@ Opérations possibles : `creation`, `reecriture`, `optimisation`, `mise-a-jour`.
 
 Pour chaque rôle, lancer `assign` avec un identifiant de session distinct par intervenant. Le lecteur de compréhension reçoit les seules consignes du paquet aveugle et le texte visible, dans l’ordre décrit ci-dessous. Transmettre aux autres rôles **la sortie complète** avec la cible, la promesse, le territoire, la période et les pièces pertinentes. Joindre les spécifications en entier dans le paquet ou fournir des fichiers vérifiés de même empreinte. Le coordinateur conserve l’identifiant réel de la session dans le suivi. Aucun travail délégué si la commande échoue. Les règles sont locales, sans recours à la mémoire du modèle.
 
+## Lancement du Juge contenu
+
+Pour le premier avis sur un article et chaque nouvelle évaluation après correction, le pilote lance l’agent indépendant `juge-contenu` avec Sonnet (`sonnet`) dans Claude Code ou GPT-6.1 Sol (`gpt-6.1-sol`) dans Codex. Dans Codex, utiliser `fork_turns="none"` et joindre le dossier de contrôle au mandat. Si l’agent ou son modèle est indisponible, le signaler à l’utilisateur et laisser le jugement en attente, sans utiliser le modèle du pilote. Cette règle concerne uniquement le Juge contenu.
+
+Après le contrôle des faits et des omissions, exécuter `piloter_redaction assign --role juge-contenu --agent juge-1` avec un identifiant de session distinct. Choisir dans `lancement` la ligne du logiciel utilisé. Le modèle est fixé dans la fiche de l’agent. Transmettre le mandat complet, le brief, les sources autorisées, la version exacte du texte, ses preuves et le rendu disponible. Le champ `lancement` du journal indique la configuration demandée. Seul le retour de l’agent atteste que le jugement a eu lieu.
+
+Après le premier verdict, le rédacteur applique `reecriture-francais` pour un texte français puis exécute `slop.mjs`. Si le texte, ses preuves ou son rendu changent, refaire `assign` et relancer le même rôle sur la version corrigée. Conserver dans le suivi l’empreinte de la version, les sept notes justifiées, la moyenne sur 10, le verdict et les corrections ou limites avant validation. Le vérificateur garde la responsabilité du contrôle factuel.
+
 ## Profil standard
 
 Garder les validations, l’audit d’omissions, la relecture et le jugement éditorial existants. Lancer les commandes `validate` ci-dessous avant les validations ordinaires, sans exiger d’avis juridique ou de réécriture supplémentaire. Si aucun changement n’est nécessaire, préserver le texte.

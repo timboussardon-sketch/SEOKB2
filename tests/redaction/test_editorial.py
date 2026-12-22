@@ -339,6 +339,33 @@ class ProfileTest(unittest.TestCase):
         self.assertIn("auditeur-omissions (omissions)", portes["final"])
         self.assertIn(e.READER, portes["final"])
 
+    def test_modeles_du_juge_premier_avis_et_reprise(self):
+        for profil in ("standard", "ymyl_juridique"):
+            with self.subTest(profil=profil):
+                self.set_profile(profil)
+                e.run(self.p, profil, "start", operation="creation")
+                auteur = e.run(self.p, profil, "assign", role="redacteur", agent="auteur")
+                self.assertNotIn("lancement", auteur)
+                with self.assertRaisesRegex(ValueError, "Juge contenu"):
+                    e.run(self.p, profil, "assign", role="juge-contenu", agent="auteur")
+                for session in ("juge-initial", "juge-apres-correction"):
+                    e.run(self.p, profil, "resume")
+                    mandat = e.run(self.p, profil, "assign", role="juge-contenu", agent=session)
+                    lancement = mandat["lancement"]
+                    self.assertEqual(lancement["claude"], {"subagent_type": "juge-contenu", "model": "sonnet"})
+                    self.assertEqual(lancement["codex"], {
+                        "agent_type": "juge-contenu", "model": "gpt-6.1-sol",
+                        "model_reasoning_effort": "low", "fork_turns": "none"})
+                    self.assertIn("sans changer de modèle", lancement["si_indisponible"])
+                    log = self.p / ".editorial/missions" / profil / "journal.jsonl"
+                    trace = json.loads(log.read_text(encoding="utf8").splitlines()[-1])
+                    self.assertEqual(trace["lancement"], lancement)
+                    self.assertEqual(trace["agent"], session)
+                with self.assertRaisesRegex(ValueError, "Juge contenu"):
+                    e.run(self.p, profil, "assign", role="verificateur", agent="juge-initial")
+                controle = e.run(self.p, profil, "assign", role="verificateur", agent="verification")
+                self.assertNotIn("lancement", controle)
+
     def test_lecture_aveugle_et_independante(self):
         self.start()
         self.author()

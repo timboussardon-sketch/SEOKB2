@@ -4,7 +4,7 @@ title: Workflow rédaction 8 étapes (Article Engine)
 aliases: [workflow-redaction-8-etapes, article-engine, pipeline-redaction]
 tags: [doctrine-tim, workflow, redaction, surprise-gap, grounding-score, operationnel]
 created: 2026-04-12
-updated: 2026-12-04
+updated: 2026-12-22
 sources: 2
 confidence: high
 status: stable
@@ -18,7 +18,7 @@ status: stable
 
 En production, les huit opérations alimentent cinq phases. Le consultant valide successivement le brief, la structure Hn, les données dans les Hn, la FAQ et l’article rédigé. Les deux entrées sont `team-redaction` et `seo-workflow-article`.
 
-En fin de rédaction, le vérificateur applique [[methodes/juge-contenu|Juge contenu]] après la réécriture française quand elle s’applique et le contrôle `slop.mjs`. Il consigne les sept notes justifiées, la moyenne sur 10, le verdict, les limites ou corrections et la version évaluée. Le pilote vérifie la trace avant la clôture. L’équipe termine un article avant d’entamer le suivant.
+Le pilote confie le premier avis à l’agent indépendant [[methodes/juge-contenu|Juge contenu]] avec Sonnet dans Claude Code ou GPT-6.1 Sol dans Codex. Après la réécriture française et `slop.mjs`, il le relance si le texte, ses preuves ou son rendu ont changé. Il vérifie les sept notes justifiées, la moyenne sur 10, le verdict et la version évaluée avant validation. L’équipe termine un article avant d’entamer le suivant.
 
 ## Les 8 étapes
 

@@ -6,6 +6,52 @@ class Migration(unittest.TestCase):
  def setUp(self):self.tmp=tempfile.TemporaryDirectory();self.target=Path(self.tmp.name)/'coffre avec espaces';self.target.mkdir()
  def tearDown(self):self.tmp.cleanup()
  def install(self,**kw):return m.install(ROOT,self.target,**kw)
+ def test_juge_profiles_in_manifest_and_rollback(self):
+  personal=self.target/'.codex/config.toml'
+  personal.parent.mkdir()
+  personal.write_text('# personnel')
+  agent=self.target/'.codex/agents/autre.toml'
+  agent.parent.mkdir()
+  agent.write_text('# autre agent')
+  receipt=self.install(editorial_profile='standard')
+  files=json.loads((self.target/'.seokb/manifest.json').read_text())['files']
+  claude='.claude/agents/juge-contenu.md'
+  codex='.codex/agents/juge-contenu.toml'
+  skill='.claude/skills/juge-contenu/SKILL.md'
+  for path in (claude,codex,skill):
+   self.assertEqual(files[path],m.digest((self.target/path).read_bytes()))
+  self.assertEqual([p for p in files if p.startswith('.codex/')],[codex])
+  front=(self.target/claude).read_text(encoding='utf8').split('---',2)[1].splitlines()
+  self.assertIn('name: juge-contenu',front)
+  self.assertIn('model: sonnet',front)
+  config=(self.target/codex).read_text(encoding='utf8')
+  self.assertIn('model = "gpt-6.1-sol"',config.splitlines())
+  self.assertIn('model_reasoning_effort = "low"',config.splitlines())
+  for path in (claude,codex):
+   instructions=(self.target/path).read_text(encoding='utf8')
+   self.assertIn(skill,instructions)
+   self.assertNotIn('~/',instructions)
+  self.assertEqual(self.install()['changes'],0)
+  (self.target/codex).unlink()
+  check=subprocess.run([sys.executable,str(self.target/'.seokb/runtime/doctor.py')],capture_output=True,text=True)
+  self.assertEqual(check.returncode,1)
+  self.assertEqual(json.loads(check.stdout)['modified_or_missing'],[codex])
+  self.assertEqual(self.install()['changes'],1)
+  m.restore(self.target,Path(receipt['backup']))
+  self.assertFalse((self.target/claude).exists())
+  self.assertFalse((self.target/codex).exists())
+  self.assertEqual(personal.read_text(),'# personnel')
+  self.assertEqual(agent.read_text(),'# autre agent')
+ def test_personal_juge_never_overwritten(self):
+  for name in ('.claude/agents/juge-contenu.md','.codex/agents/juge-contenu.toml'):
+   with self.subTest(path=name):
+    path=self.target/name
+    path.parent.mkdir(parents=True)
+    path.write_text('PERSONNEL')
+    with self.assertRaisesRegex(ValueError,'Conflits locaux'):self.install()
+    self.assertEqual(path.read_text(),'PERSONNEL')
+    self.assertFalse((self.target/'.seokb').exists())
+    path.unlink()
  def test_fresh_idempotent_personal_preserved_rollback(self):
   for rel in ['raw/client.md','wiki/client.md','.claude/settings.local.json','.claude/skills/personnel/SKILL.md']:
    p=self.target/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('PERSONNEL')

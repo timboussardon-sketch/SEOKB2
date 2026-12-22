@@ -191,7 +191,11 @@ Ajouter en fin de checklist :
 - Nombre de sources uniques
 - Nombre de chiffres "confiance basse" (prioritaires)
 
-Après le fact-check et les éventuelles corrections, le pilote applique la section « Contrôle final d’utilité éditoriale » de `.claude/skills/seo-workflow-article/SKILL.md`. Le vérificateur exécute `juge-contenu` sur la version finale après la réécriture applicable et `slop.mjs`. Le pilote contrôle la trace dans le suivi avant de présenter la version à valider. La clôture précède le lancement de l’article suivant.
+Après le contrôle des faits et des omissions, le pilote applique la section « Contrôle final d’utilité éditoriale » de `.claude/skills/seo-workflow-article/SKILL.md` et la procédure de lancement de `references/pilotage.md`.
+
+Pour le premier avis sur un article et chaque nouvelle évaluation après correction, le pilote lance l’agent indépendant `juge-contenu` avec Sonnet (`sonnet`) dans Claude Code ou GPT-6.1 Sol (`gpt-6.1-sol`) dans Codex. Dans Codex, utiliser `fork_turns="none"` et joindre le dossier de contrôle au mandat. Si l’agent ou son modèle est indisponible, le signaler à l’utilisateur et laisser le jugement en attente, sans utiliser le modèle du pilote. Cette règle concerne uniquement le Juge contenu.
+
+Après ce premier avis, le rédacteur applique `reecriture-francais` en français et exécute `slop.mjs`. Toute modification du texte, des preuves ou du rendu impose un nouvel avis sur la version finale. Présenter les notes et le verdict avant de demander la validation. Clore l’article avant de lancer le suivant.
 
 ---
 

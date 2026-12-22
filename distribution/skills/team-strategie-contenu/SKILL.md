@@ -101,6 +101,8 @@ Le coffre est celui du client quand il en a un. Sans coffre client, demande où 
 7. **Pages.** Une fois un plan validé, `init contenu-page` (ou `contenu-etude`) pour chaque page dans l'ordre du plan. Lance `contenu-redaction` (ou `contenu-etudes` pour protocole, collecte, résultats) sur la phase prête, `livre`, montre, arrête-toi. La phase `controle` est faite par `contenu-qualite`. Plusieurs pages peuvent avancer en parallèle, chacune avec son accord.
 8. **Bilan.** `compteur.py $D`, puis `$D/bilan.md` : pages contrôlées, pages en cours et leur phase, total de mots contrôlés face aux 100 000, pages prêtes à transmettre à la publication, mesure prévue (citations IA avec un outil que l'utilisateur connecte, Search Console à J+30 et J+90). `node .claude/skills/redaction-anti-ia/slop.mjs $D/bilan.md`. Si le coffre est un dépôt git, commit par chemin, sans push. `livre bilan`, montre-le.
 
+Pour un article, le pilote suit le lancement du Juge contenu dans `.claude/skills/team-redaction/references/pilotage.md` au premier avis et après correction. Il joint à `contenu-qualite` le verdict de l’agent indépendant `juge-contenu` et l’empreinte de la version finale. En l’absence de cet avis, le contrôle de l’article reste en attente.
+
 ## Brief d'un agent
 
 Chaque agent démarre sans l'historique. Son prompt contient :

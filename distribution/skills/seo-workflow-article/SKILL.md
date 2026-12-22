@@ -187,9 +187,13 @@ Le rédacteur corrige le brouillon. Si la correction introduit une donnée, chan
 
 Quand `seo-workflow-article` est utilisé seul, effectuer cette vérification à la fin de l’étape 8. Dans `team-redaction`, le pilote déclenche le même contrôle après le fact-check et ses éventuelles corrections.
 
+Pour le premier avis sur un article et chaque nouvelle évaluation après correction, le pilote lance l’agent indépendant `juge-contenu` avec Sonnet (`sonnet`) dans Claude Code ou GPT-6.1 Sol (`gpt-6.1-sol`) dans Codex. Dans Codex, utiliser `fork_turns="none"` et joindre le dossier de contrôle au mandat. Si l’agent ou son modèle est indisponible, le signaler à l’utilisateur et laisser le jugement en attente, sans utiliser le modèle du pilote. Cette règle concerne uniquement le Juge contenu.
+
+Suivre la section « Lancement du Juge contenu » de `.claude/skills/team-redaction/references/pilotage.md`. Transmettre le paquet `assign`, le brief, les sources, le texte et son rendu. Attendre le premier verdict avant la passe de réécriture.
+
 Pour un article rédigé ou révisé en français, appliquer `reecriture-francais` directement à l’article et conserver les faits, les citations et leurs limites. Exécuter ensuite `node .claude/skills/redaction-anti-ia/slop.mjs <fichier-final>` sur la version à livrer. Consigner le passage de la réécriture applicable et le résultat du contrôle dans le suivi.
 
-Le vérificateur lit et applique intégralement `.claude/skills/juge-contenu/SKILL.md` sur cette version. Il ajoute au suivi de l’article la version évaluée, les sept notes justifiées, la moyenne sur 10, le verdict et les limites ou corrections prioritaires. Le pilote vérifie cette trace avant la validation finale et clôt l’article avant d’ouvrir le suivant. Si un problème de fond impose une correction, reprendre la phase concernée, la faire valider et actualiser le contrôle sur la version corrigée.
+Si le texte, les preuves ou le rendu changent, le pilote relance `juge-contenu` sur la version corrigée. Le vérificateur confirme la fidélité aux sources. Le pilote consigne l’empreinte de la version jugée, les sept notes justifiées, la moyenne sur 10, le verdict et les limites ou corrections prioritaires. Présenter ces résultats avant la validation finale. Reprendre la phase concernée par tout problème de fond puis renouveler les contrôles sur la version corrigée. Clore l’article avant d’ouvrir le suivant.
 
 ## Critère de qualité
 

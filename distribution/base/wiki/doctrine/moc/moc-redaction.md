@@ -4,7 +4,7 @@ title: MOC — Rédaction et ton de voix
 aliases: [moc-redaction, moc-ecriture, moc-ton]
 tags: [moc, redaction, anti-ai-writing, ton-de-voix]
 created: 2026-05-16
-updated: 2026-05-16
+updated: 2026-12-22
 sources: 0
 confidence: high
 status: living-doc
@@ -26,7 +26,7 @@ status: living-doc
 
 ## Équipe rédaction
 
-Suivre le [[workflows/workflow-redaction-production#Équipe rédaction|workflow en cinq phases validées]]. Le vérificateur applique [[methodes/juge-contenu|Juge contenu]] après la réécriture applicable et `slop.mjs`, puis consigne ses notes et son verdict dans le suivi. Le skill s’utilise aussi seul sur un article existant.
+Suivre le [[workflows/workflow-redaction-production|workflow en cinq phases validées]]. Le pilote confie le premier avis à l’agent indépendant [[methodes/juge-contenu|Juge contenu]] avec Sonnet dans Claude Code ou GPT-6.1 Sol dans Codex. Après la réécriture française et `slop.mjs`, il le relance si le texte, ses preuves ou son rendu ont changé. Il vérifie les sept notes justifiées, la moyenne sur 10, le verdict et la version évaluée avant validation. Le skill peut aussi évaluer seul un article existant.
 
 ## Articulation des règles
 

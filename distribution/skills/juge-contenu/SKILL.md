@@ -1,6 +1,6 @@
 ---
 name: juge-contenu
-description: Évalue l’utilité et la densité d’un article sur 10 avec preuves et corrections localisées. Utiliser pour juger ou comparer des articles utiles ou IA slop, et comme contrôle final de chaque article de l’équipe rédaction, après la réécriture et le contrôle mécanique.
+description: Évalue l’utilité et la densité d’un article sur 10 avec preuves et corrections localisées. La Team Rédaction confie le premier avis et les nouvelles évaluations après correction à l’agent indépendant du même nom.
 ---
 
 # Juge contenu
@@ -32,4 +32,6 @@ Repères : **moins de 4** remplissage ou promesse vide, **de 4 à moins de 7** q
 
 Donne le verdict et la note en premier, puis les sept notes, les points forts, les défauts localisés et les corrections prioritaires. Dans une comparaison, tranche et explique l’écart. Ne fabrique ni source, ni donnée, ni test, ni expérience.
 
-Pour chaque article de l’équipe, le vérificateur applique ce contrôle à la version finale après les passes de rédaction, y compris `reecriture-francais` quand elle s’applique, et après le contrôle mécanique `slop.mjs`. Consigne le verdict, les notes justifiées, les corrections ou limites et la version évaluée dans le suivi de l’article. Le coordinateur vérifie cette trace avant la clôture et avant de lancer l’article suivant. Les corrections empruntent la phase de validation concernée. Si une correction de fond change une note, mets à jour l’audit sur la version corrigée. Ce contrôle fait partie de la phase de rédaction.
+Pour le premier avis sur un article et chaque nouvelle évaluation après correction, le pilote lance l’agent indépendant `juge-contenu` avec Sonnet (`sonnet`) dans Claude Code ou GPT-6.1 Sol (`gpt-6.1-sol`) dans Codex. Dans Codex, utiliser `fork_turns="none"` et joindre le dossier de contrôle au mandat. Si l’agent ou son modèle est indisponible, le signaler à l’utilisateur et laisser le jugement en attente, sans utiliser le modèle du pilote. Cette règle concerne uniquement le Juge contenu.
+
+Le premier verdict précède la réécriture française et le contrôle `slop.mjs`. Si le texte, ses preuves ou son rendu changent, le pilote relance le Juge sur la version corrigée. Il consigne l’empreinte de la version, les sept notes justifiées, la moyenne, le verdict et les limites ou corrections avant validation. Le vérificateur contrôle les faits et la fidélité aux sources. Le skill reste disponible seul pour évaluer un article existant.

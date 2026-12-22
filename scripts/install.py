@@ -28,6 +28,8 @@ def plan(source, target):
     for key in existing: files[key]=(source/key.removeprefix('.seokb/base/')).read_bytes()
     tree(source/'distribution/skills','.claude/skills')
     if (source/'distribution/agents').is_dir(): tree(source/'distribution/agents','.claude/agents')
+    # Ce rôle seul est livré pour Codex. La configuration personnelle reste intacte.
+    files['.codex/agents/juge-contenu.toml']=checked(source,'distribution/codex/agents/juge-contenu.toml').read_bytes()
     tree(source/'scripts','.seokb/runtime')
     files['.seokb/AGENTS.md']=(source/'distribution/AGENTS.md').read_bytes()
     files['.seokb/VERSION']=(source/'VERSION').read_bytes()
@@ -101,7 +103,10 @@ def install(source,target,replace=False,dry=False,editorial_profile=None):
     source=source.resolve();target=target.absolute()
     checked(target,'.seokb/manifest.json')
     if target.resolve()==source: raise ValueError('Choisir un coffre distinct du dépôt source.')
-    for required in ['VERSION','distribution/AGENTS.md','distribution/skills/team-redaction/scripts/editorial.py','distribution/skills/mise-a-jour/SKILL.md','scripts/update.py','wiki/index.md']:
+    for required in ['VERSION','distribution/AGENTS.md','distribution/skills/team-redaction/scripts/editorial.py',
+                     'distribution/skills/juge-contenu/SKILL.md','distribution/agents/juge-contenu.md',
+                     'distribution/codex/agents/juge-contenu.toml','distribution/skills/mise-a-jour/SKILL.md',
+                     'scripts/update.py','wiki/index.md']:
         if not (source/required).is_file(): raise ValueError('Distribution incomplète : '+required)
     mf=target/'.seokb/manifest.json'; previous=json.loads(mf.read_text()) if mf.exists() else {'files':{}}
     payload=plan(source,target); conflicts=[]

@@ -4,7 +4,7 @@ title: MOC — Rédaction et ton de voix
 aliases: [moc-redaction, moc-ecriture, moc-ton]
 tags: [moc, redaction, anti-ai-writing, ton-de-voix]
 created: 2026-05-16
-updated: 2026-12-04
+updated: 2026-12-22
 sources: 0
 confidence: high
 status: living-doc
@@ -26,7 +26,7 @@ status: living-doc
 
 ## Équipe rédaction
 
-[[methodes/juge-contenu|Juge contenu]] est le contrôle obligatoire de la version finale, après la réécriture française quand elle s’applique et `slop.mjs`. Le vérificateur rend sept notes justifiées et un verdict dans le suivi. Le même skill sert aussi à évaluer un article existant de façon autonome.
+Le pilote confie le premier avis à l’agent indépendant [[methodes/juge-contenu|Juge contenu]] avec Sonnet dans Claude Code ou GPT-6.1 Sol dans Codex. Après la réécriture française et `slop.mjs`, il le relance si le texte, ses preuves ou son rendu ont changé. Il vérifie les sept notes justifiées, la moyenne sur 10, le verdict et la version évaluée avant validation. Le skill peut aussi évaluer seul un article existant.
 
 ## Articulation des règles
 
