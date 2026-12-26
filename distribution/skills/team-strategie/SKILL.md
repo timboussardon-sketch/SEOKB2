@@ -9,6 +9,8 @@ Piloter une équipe pour une stratégie SEO GEO complète ou une stratégie clie
 
 # Team stratégie SEO et GEO
 
+Le pilote ouvre l’accueil consultant du coffre selon `.seokb/AGENTS.md` et actualise Actions du jour à chaque remise ou blocage avec la pièce, le statut et la suite. Les agents lui transmettent leurs résultats. Conserver les dossiers, les accords et les outils de mission. Distinguer rédaction, validation, remise et publication.
+
 L'utilisateur s'adresse au pilote ; le coordinateur conserve les projets, les missions, les livrables et leurs validations. Un agent Go-to-market prépare les choix commerciaux et les transmet aux spécialistes SEO/GEO. Un agent distinct traite chaque mot-clé business. Les rôles travaillent à la demande, sans cron.
 
 ## Prérequis

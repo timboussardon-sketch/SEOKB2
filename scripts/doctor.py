@@ -13,5 +13,9 @@ try:
   result=subprocess.run([sys.executable,'-B','-X','utf8',str(root/pilot),'check','--project',str(root)],capture_output=True,encoding='utf8')
   if result.returncode: editorial['motif']=result.stderr.strip()
   else: editorial=json.loads(result.stdout)
- print(json.dumps({'editorial':editorial,'version':state['version'],'repository':state['repository'],'files_checked':len(state['files']),'modified_or_missing':bad,'external_tools':'À connecter séparément ; aucun cron installé.'},ensure_ascii=False,indent=2));sys.exit(bool(bad))
+ suivi=['dashboard.py','suivi/journal_actions.py','suivi/apercu.py','suivi/portail.html','suivi/app.js']
+ for name in suivi:
+  rel='.seokb/runtime/'+name
+  if rel not in state['files']:bad.append(rel)
+ print(json.dumps({'dashboard':{'disponible':not any(x.startswith('.seokb/runtime/suivi/') or x=='.seokb/runtime/dashboard.py' for x in bad)},'editorial':editorial,'version':state['version'],'repository':state['repository'],'files_checked':len(state['files']),'modified_or_missing':bad,'external_tools':'À connecter séparément ; aucun cron installé.'},ensure_ascii=False,indent=2));sys.exit(bool(bad))
 except (OSError,ValueError) as e:print('SEOKB2 non installé ou manifeste illisible : '+str(e));sys.exit(1)

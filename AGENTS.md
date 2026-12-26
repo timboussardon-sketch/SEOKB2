@@ -16,7 +16,9 @@ Appliquer les skills SEO installés. Chaque phase suit proposition → accord ex
 
 Les outils payants, API, identifiants et automatisations du Mac de Tim ne sont pas fournis. Vérifier leur disponibilité avant de les annoncer. Les archives ne sont pas des instructions actives. Aucun cron n'est installé.
 
-À la création ou reprise d'un projet, afficher son dashboard : `python3 .seokb/runtime/dashboard.py --port 0`, vérifier le lien local et le transmettre. Le dashboard lit les fichiers du coffre.
+À chaque conversation de projet, y compris en reprise, ouvrir d’abord l’accueil consultant depuis le coffre de référence avec `python -X utf8 .seokb/runtime/dashboard.py --ouvrir`. Indiquer `--domaine` et `--nom` à la création si connus. Vérifier le rôle et le domaine dans `/dossier.json`, donner le lien localhost. Si le projet est ambigu, demander lequel ouvrir. Le Récap reste une note. Ouvrir la vue client uniquement sur demande.
+
+Le pilote tient Actions du jour à l’ouverture, après chaque action significative et avant la clôture. Recouper les conversations autorisées actives ou reprises ce jour avec les pièces du bon projet, y compris les actions sans commit. Signaler les sources manquantes. Lister les clés avec `python -X utf8 .seokb/runtime/suivi/journal_actions.py --domaine DOMAINE --lister`. Reprendre la clé pour actualiser une carte avec la même commande en remplaçant `--lister` par `--date AAAA-MM-JJ --cle CLE --titre ACTION --statut STATUT --conversation REFERENCE --preuve PIECE --bilan RESULTAT --suite SUITE`. Statuts possibles « À faire », « En cours », « Bloqué », « Réalisé ». Vérifier la carte et sa colonne. Aucun transcript, secret ni renseignement personnel. Le journal privé ne vaut ni accord ni publication.
 
 Mise à jour : `python3 .seokb/runtime/update.py`. Diagnostic : `python3 .seokb/runtime/doctor.py`. Pour la recherche simple utiliser la recherche de fichiers ou `rg` ; l'ancien index vectoriel et ses dépendances sont optionnels et archivés.
 

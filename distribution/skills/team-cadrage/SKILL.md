@@ -8,6 +8,8 @@ metadata:
 
 # Team Cadrage — SEOKB2
 
+Le pilote ouvre l’accueil consultant du coffre selon `.seokb/AGENTS.md` et actualise Actions du jour à chaque remise ou blocage avec la pièce, le statut et la suite. Les agents lui transmettent leurs résultats. Conserver les dossiers, les accords et les outils de mission. Distinguer rédaction, validation, remise et publication.
+
 Claude Code ou Codex, coffre Obsidian, `seo-pre-audit` et `base-commerciale-client` compatible v1.0.0. Les données GSC, analytics et CRM viennent des accès autorisés ou des exports du client.
 
 ## 1. Mission et frontière
@@ -60,7 +62,7 @@ Ordre : inventaire Obsidian → collecte documentaire avec demande au consultant
 
 CAD-00 résout le client, le site, le marché et le coffre. Une URL seule déclenche cette qualification et la demande de pièces, avant toute analyse du site. Ouvrir le coffre et ses notes de suivi. Si le coffre ou l’accès reste indisponible, l’indiquer et qualifier ce qui peut être préparé avec les éléments fournis, notamment en mode prospect.
 
-Ouvrir le coffre Obsidian du client avant les missions. Pour une reprise, vérifier et afficher son dashboard Récap selon les règles du coffre, puis lire `SESSION_REPRISE.md`, le Récap, l'index et les décisions utiles. Suivre les liens vers les pièces effectivement disponibles et relever leurs dates, passages et droits d'usage.
+Ouvrir le coffre Obsidian du client avant les missions. Pour une reprise, vérifier et afficher son accueil consultant selon les règles du coffre, puis lire `SESSION_REPRISE.md`, le Récap, l'index et les décisions utiles. Suivre les liens vers les pièces effectivement disponibles et relever leurs dates, passages et droits d'usage.
 
 Présenter l’[inventaire documentaire](assets/inventaire-documentaire.md) au consultant avant de poursuivre. Appliquer [le référentiel des pièces](references/pieces-attendues.md) selon le modèle économique. Référencer les pièces du coffre, demander les compléments pertinents et signaler la décision que chaque manque bloque. Pour une pièce inexistante, formuler la question utile au prochain call. Demander des exports ou un accès autorisé.
 

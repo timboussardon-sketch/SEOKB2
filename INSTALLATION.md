@@ -32,10 +32,10 @@ Depuis le coffre ciblé :
 
 ```bash
 python3 .seokb/runtime/doctor.py
-python3 .seokb/runtime/dashboard.py --port 0
+python3 -X utf8 .seokb/runtime/dashboard.py --ouvrir
 ```
 
-Le diagnostic doit indiquer `2.1.0`, le dépôt `timboussardon-sketch/SEOKB2` et une liste vide `modified_or_missing`. Le dashboard affiche les notes du coffre et sa base commune. Relancer l'agent pour charger les skills.
+Le diagnostic doit indiquer `2.14.0`, le dépôt `timboussardon-sketch/SEOKB2` et une liste vide `modified_or_missing`. Le dashboard affiche les notes du coffre et sa base commune. Relancer l'agent pour charger les skills.
 
 ## Texte à donner à l'agent de l'élève
 
@@ -62,3 +62,11 @@ python -X utf8 .claude/skills/analyse-semantique-seo-geo/scripts/environnement.p
 ```
 
 Sans moteur, le calcul seul reste possible avec cosinus.py. Sans accès Google autorisé, garder les classeurs locaux vérifiés et indiquer que les documents Google ne sont pas livrés. Ne pas envoyer le corpus à un tiers sans accord. Voir le guide architecture.md du skill pour les options, le format de revue et les contrôles.
+
+## Suivi local
+
+Au premier lancement, ajouter `--domaine exemple.test --nom "Mon projet"` si le domaine est connu. Sinon une identité locale est créée. Relancer la commande pour retrouver l’adresse. Le processus initial reste ouvert. Pour une autre copie, indiquer `--target CHEMIN_DU_COFFRE_DE_REFERENCE`. Le navigateur par défaut est configurable par BROWSER. Le port facultatif `--port` redirige vers le projet. Un port réservé occupé suspend la fiche concernée.
+
+Le menu Site actif ajoute un site. Seul le projet principal ouvre les notes du coffre. Chaque vue client est un aperçu local, accessible aux utilisateurs du poste. Ne pas exposer le service au réseau. Garder `.seokb/suivi/` privé et hors des dépôts partagés. Pour déplacer le registre, fournir le même `--stockage CHEMIN` à la commande de lancement et au journal.
+
+Dans Sources et contrôles, télécharger le modèle et renseigner le fichier indiqué, puis redémarrer le service. Conserver mission, domaine et date du relevé. Une ligne de contenus porte id, titre, genre et etapes (type, date, source). Utiliser redaction, validation, remise ou publication avec une URL du domaine pour la publication. Une étape annulée porte `annule: true`. Un point porte id, rubrique, titre, statut, date, détail dans `detail` et source. Les rubriques sont business, geo, indexation, interventions, plan, engagements, journal et livrables. Google attend une source et une liste jours (date, clics, impressions, position). Pour partager une ligne, autoriser explicitement `"public": true` sur celle-ci et ses étapes ou journées. Vérifier aussi les sources citées. Les actions privées suivent la procédure de `.seokb/AGENTS.md`. Leur affichage se rafraîchit toutes les 30 secondes.

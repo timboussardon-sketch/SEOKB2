@@ -17,6 +17,8 @@ description: >-
 
 # Team mots-clés — pilote
 
+Le pilote ouvre l’accueil consultant du coffre selon `.seokb/AGENTS.md` et actualise Actions du jour à chaque remise ou blocage avec la pièce, le statut et la suite. Les agents lui transmettent leurs résultats. Conserver les dossiers, les accords et les outils de mission. Distinguer rédaction, validation, remise et publication.
+
 ## Routage
 
 Toute demande de recherche de mots-clés ou de choix des mots-clés à attaquer pour un site ou un client passe par cette team : « recherche de mots-clés », « quel mot-clé attaquer », « stratégie mots-clés », « audit mots-clés »… Ne pas la traiter par `seo-recherche-mots-cles` ou `kw-research-workflow` seuls : ce sont des étapes de la team.

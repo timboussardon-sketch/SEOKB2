@@ -1,3 +1,9 @@
+# Vérifications du dashboard 2.14.0 du 26 décembre 2026
+
+- Les quatre tests de `tests/test_dashboard.py` couvrent les deux audiences, les ports, la reprise, les notes, les clés du journal, les écritures simultanées, les mesures Google et la production. Les données sont fictives.
+- Dans Chrome, contrôle du menu des jours sous le champ à 320, 390, 820 et 1 440 pixels, du clavier, des cartes, des filtres Non publié et des fiches. Changement de site, conservation des notes privées et de la date, accès au coffre et vérification des exports des deux vues.
+- Installation neuve et mises à jour locales de 2.13.1 et 2.13.2 sur macOS. Le diagnostic retrouve 1 427 fichiers sans écart. La note témoin et le fichier d’état Mots-clés gardent leurs empreintes. Les tests des équipes utilisent les contrats et des données de test. Aucun compte client connecté.
+
 # Vérifications du candidat local 2.12.0 du 14 décembre 2026
 
 - 202 tests réussis sur macOS avec Python 3.14, dont les 16 tests du pilote dans `tests/redaction`. Les 186 autres tests couvrent le socle (56 dont 8 tests d’installation), la stratégie (91), la stratégie contenu (9), les mots-clés (10), la roadmap (15), le maillage (1) et le clustering (4). Les tests sémantiques exigent notamment openpyxl. L’exécution sous Python 3.9 ne convient pas.

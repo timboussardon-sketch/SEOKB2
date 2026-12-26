@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <title>Suivi SEO et GEO</title>
+  <link rel="icon" href="/identite.svg">
+  <link rel="stylesheet" href="/suivi.css">
+  <link rel="stylesheet" href="/portail.css">
+  <!--style-projets-->
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <aside id="sidebar" aria-label="Navigation">
+    <div class="identity">
+      <img src="/identite.svg" width="33" height="33" alt="">
+      <div id="company"></div>
+      <button class="icon mobile" data-act="menu" aria-label="Fermer le menu" data-icon="close"></button>
+    </div>
+    <!--choix-site-->
+    <button class="search" data-act="search"><span data-icon="search"></span>Rechercher <kbd>⌘ K</kbd></button>
+    <nav aria-label="Suivi de mission" id="navigation"></nav>
+    <div class="side-foot">
+      <button data-act="edition"><span data-icon="folder"></span>Éditions et exports</button>
+      <button data-open="mission" data-id=""><span data-icon="case"></span>Fiche de mission</button>
+      <button data-act="preview"><span data-icon="info"></span>À propos du modèle</button>
+      <button data-act="reset"><span data-icon="undo"></span>Réinitialiser l’essai</button>
+    </div>
+  </aside>
+  <button class="shade" data-act="menu" aria-label="Masquer le menu" tabindex="-1"></button>
+  <div class="workspace">
+    <header class="toolbar">
+      <button class="icon" id="toggle" data-act="menu" aria-controls="sidebar" aria-label="Afficher ou masquer le menu" data-icon="sidebar"></button>
+      <div class="crumb"><span id="client"></span><span data-icon="right"></span><strong id="current"></strong></div>
+      <div id="dates"></div>
+      <div id="audience"></div>
+    </header>
+    <main id="page" tabindex="-1" aria-busy="true"><p>Chargement du suivi…</p></main>
+  </div>
+  <dialog id="panel" aria-labelledby="panelTitle"></dialog>
+  <!--ajout-site-->
+  <div id="message" role="status"></div>
+</body>
+</html>

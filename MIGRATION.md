@@ -1,3 +1,7 @@
+## 2.14.0
+
+Fermer le serveur précédent. Exécuter `python3 .seokb/runtime/update.py`, puis `python3 .seokb/runtime/doctor.py`. Relancer `python3 .seokb/runtime/dashboard.py --ouvrir` depuis le coffre. Les dossiers de mission restent en place. La nouvelle interface conserve les notes via Notes du coffre. Le registre et le journal dans `.seokb/suivi/` restent hors du manifeste de mise à jour.
+
 # Migration SEOKB2
 
 Suivre [INSTALLATION.md](INSTALLATION.md). Le document antérieur concernait le coffre personnel et reste dans archives/MIGRATION-historique.md.

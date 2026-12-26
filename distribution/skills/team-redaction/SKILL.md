@@ -5,6 +5,8 @@ description: "Team Rédaction : brief, structure Hn, données dans les Hn, FAQ, 
 
 # Team Rédaction — Rédaction SEO complète en 5 phases
 
+Le pilote ouvre l’accueil consultant du coffre selon `.seokb/AGENTS.md` et actualise Actions du jour à chaque remise ou blocage avec la pièce, le statut et la suite. Les agents lui transmettent leurs résultats. Conserver les dossiers, les accords et les outils de mission. Distinguer rédaction, validation, remise et publication.
+
 ## Règle fondamentale du pilote avant toute délégation
 
 Pour **chaque création, réécriture, optimisation ou mise à jour**, même en reprise ou sur un brief fourni, ouvrir `references/pilotage.md` de ce skill. Exécuter `scripts/editorial.py start` (ou `resume`) avec le coffre actif et la mission, avant le brief et avant toute délégation. Le pilote lit `config/editorial.yaml`. Si le profil, les règles ou une preuve sont absents, invalides ou périmés, signaler le motif et bloquer la validation automatique. Aucun profil par défaut. À chaque délégation, exécuter `assign` et joindre la sortie complète au mandat de l’agent. Le lecteur de compréhension suit la transmission isolée décrite ci-dessous. Associer les spécialistes du brief, des Hn, des données et de la FAQ au rôle `recherche`, les auteurs au rôle `redacteur`.

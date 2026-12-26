@@ -24,7 +24,7 @@ Depuis le coffre de l'élève :
 
 ```bash
 python3 .seokb/runtime/doctor.py
-python3 .seokb/runtime/dashboard.py --port 0
+python3 -X utf8 .seokb/runtime/dashboard.py --ouvrir
 ```
 
 Ouvrir l'adresse localhost imprimée par le serveur. Les sections donnent accès au catalogue, au journal, aux sources, à la recherche, à la production et à la base commune. Relancer la session de l'agent après l'installation pour charger les skills.
@@ -44,3 +44,11 @@ Cette commande télécharge SEOKB2 et applique le même installateur avec sauveg
 Indiquez le dossier du projet et les documents que l’assistant est autorisé à consulter. Il recherche les notes utiles, suit leurs liens et revient aux originaux. Pour une méthode, il distingue les étapes prévues de celles réellement observées. Pour une offre, il vérifie par exemple la date, les conditions et les exceptions.
 
 Le dossier de travail du brief garde un relevé des pièces consultées, des faits établis et des limites. L’équipe s’en sert pour proposer les titres. Si deux tarifs se contredisent et que l’article doit donner le prix actuel, elle demande la grille en vigueur avant de préparer le plan. À la reprise d’un ancien brief, elle complète le relevé si nécessaire. La mise à jour du logiciel laisse vos notes et vos briefs en place.
+
+## Suivi local
+
+Au premier lancement, ajouter `--domaine exemple.test --nom "Mon projet"` si le domaine est connu. Sinon une identité locale est créée. Relancer la commande pour retrouver l’adresse. Le processus initial reste ouvert. Pour une autre copie, indiquer `--target CHEMIN_DU_COFFRE_DE_REFERENCE`. Le navigateur par défaut est configurable par BROWSER. Le port facultatif `--port` redirige vers le projet. Un port réservé occupé suspend la fiche concernée.
+
+Le menu Site actif ajoute un site. Seul le projet principal ouvre les notes du coffre. Chaque vue client est un aperçu local, accessible aux utilisateurs du poste. Ne pas exposer le service au réseau. Garder `.seokb/suivi/` privé et hors des dépôts partagés. Pour déplacer le registre, fournir le même `--stockage CHEMIN` à la commande de lancement et au journal.
+
+Dans Sources et contrôles, télécharger le modèle et renseigner le fichier indiqué, puis redémarrer le service. Conserver mission, domaine et date du relevé. Une ligne de contenus porte id, titre, genre et etapes (type, date, source). Utiliser redaction, validation, remise ou publication avec une URL du domaine pour la publication. Une étape annulée porte `annule: true`. Un point porte id, rubrique, titre, statut, date, détail dans `detail` et source. Les rubriques sont business, geo, indexation, interventions, plan, engagements, journal et livrables. Google attend une source et une liste jours (date, clics, impressions, position). Pour partager une ligne, autoriser explicitement `"public": true` sur celle-ci et ses étapes ou journées. Vérifier aussi les sources citées. Les actions privées suivent la procédure de `.seokb/AGENTS.md`. Leur affichage se rafraîchit toutes les 30 secondes.

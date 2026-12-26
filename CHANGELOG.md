@@ -1,5 +1,9 @@
 # Versions
 
+## 2.14.0
+
+Le dashboard ouvre le suivi consultant du projet avec les actions du jour en colonnes et une vue client séparée. La production distingue les contenus non publiés. Les notes et la recherche restent accessibles au consultant.
+
 ## 2.13.2
 
 Avant de proposer un plan, le brief reconstitue la méthode ou les faits du projet à partir des notes Obsidian et des documents d’origine. À la reprise, l’équipe vérifie les sources déjà réunies et signale les informations décisives qui manquent.

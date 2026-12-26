@@ -10,6 +10,8 @@ description: >-
 
 # Team audit · Pilote
 
+Le pilote ouvre l’accueil consultant du coffre selon `.seokb/AGENTS.md` et actualise Actions du jour à chaque remise ou blocage avec la pièce, le statut et la suite. Les agents lui transmettent leurs résultats. Conserver les dossiers, les accords et les outils de mission. Distinguer rédaction, validation, remise et publication.
+
 **Le livrable est un rapport Word complet et autonome.** Il contient la synthèse, les analyses SEO et GEO, le plan d'action et les annexes de preuve. Le lecteur ouvre le document, comprend ce qu'il faut faire en premier et retrouve ce qui justifie chaque priorité. Depuis SEOKB2 2.7.0, le dashboard ne fait plus partie du parcours.
 
 L'audit part de l'offre, des recherches d'acheteurs et des pages qui peuvent générer des demandes qualifiées. Il produit un ordre de travail défendable en une minute. Chaque action renvoie à une preuve, à une page, à un responsable et à un contrôle.
