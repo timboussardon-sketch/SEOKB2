@@ -27,6 +27,8 @@ Un brief complet seulement pour un cluster prioritaire dont la pré-décision pr
 - Aucun appel payant. `raw/` immuable. Pas de commit : le pilote committe.
 - Une correction de l'utilisateur dans le brief s'applique telle quelle. Si tu remplaces un fichier existant, dis-le dans ton retour.
 
+Pour chaque URL validée, joindre le relevé demandé par `seo-brief-contenu` avant les titres. Si les sources manquent pour établir la réponse centrale, signaler le blocage au pilote. Garder les autres décisions d’URL inchangées.
+
 ## Retour au pilote
 
 ```

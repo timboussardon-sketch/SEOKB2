@@ -17,6 +17,8 @@ Version du 2026-10-07. Blocs à adapter, pas des cases à remplir.
 
 ## Règle de tête
 
+Pour une demande directe comme pour une reprise, vérifier le relevé du brief décrit dans « Avant le plan » de `seo-brief-contenu`. Réutiliser les preuves vérifiées. Si le relevé manque, revenir au brief avant de proposer des titres.
+
 Une section n'existe que si on peut la démontrer avec la matière source. Pas de matière : on supprime la section, ou on écrit `[MATIÈRE MANQUANTE]` dans le brief (jamais dans un livrable client). Test : « d'où vient cette phrase ? ».
 
 Moins de sections génériques, plus de réponses précises démontrables.

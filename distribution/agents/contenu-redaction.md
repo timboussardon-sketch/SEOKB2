@@ -23,6 +23,7 @@ Les références sont dans `.claude/skills/team-strategie-contenu/references/`. 
 Dossier de la page : `<DOSSIER>/pages/<slug-page>/` (ou `etudes/<slug>/`). Un fichier par phase : `01-brief.md`, `02-hn.md`, `03-data.md`, `04-faq.md`, `05-page.md`.
 
 - **brief** : `seo-workflow-article` (phase brief) et `seo-brief-contenu`. Pour un contenu bâti sur des études, joindre au brief la liste plate de toutes les données trouvées, une par ligne avec chiffre, définition, source datée (règle de Tim du 11/11/2026), chaque nombre retrouvé par script dans sa source.
+- **Transmission du brief**. Joindre le relevé de `seo-brief-contenu` au dossier de travail. Avant les titres, vérifier ce relevé et reprendre le brief si un point décisif manque. Garder les références privées hors de la page.
 - **hn** : `seo-structure-hn-v2`. Hn seuls, sans prose. Page d'étude : les 12 blocs de `geo-research` §6.
 - **data** : chiffres, sources, verbatims, cas rangés sous chaque Hn. La matière se cherche (coffre, web autorisé) ; un trou se dit ici, il sera omis à la rédaction.
 - **faq** : `seo-faq-query`, 5 à 7 questions, réponses reliées à la data validée.

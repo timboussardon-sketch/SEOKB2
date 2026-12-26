@@ -38,3 +38,9 @@ python3 .seokb/runtime/update.py
 ```
 
 Cette commande télécharge SEOKB2 et applique le même installateur avec sauvegarde et contrôle des conflits. Les anciens hooks connus sont raccordés à SEOKB2 ; aucun cron personnel n'est créé.
+
+## Comment les notes du projet servent au brief
+
+Indiquez le dossier du projet et les documents que l’assistant est autorisé à consulter. Il recherche les notes utiles, suit leurs liens et revient aux originaux. Pour une méthode, il distingue les étapes prévues de celles réellement observées. Pour une offre, il vérifie par exemple la date, les conditions et les exceptions.
+
+Le dossier de travail du brief garde un relevé des pièces consultées, des faits établis et des limites. L’équipe s’en sert pour proposer les titres. Si deux tarifs se contredisent et que l’article doit donner le prix actuel, elle demande la grille en vigueur avant de préparer le plan. À la reprise d’un ancien brief, elle complète le relevé si nécessaire. La mise à jour du logiciel laisse vos notes et vos briefs en place.

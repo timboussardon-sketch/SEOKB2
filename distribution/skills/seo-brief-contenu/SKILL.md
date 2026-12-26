@@ -15,13 +15,23 @@ TOUJOURS utiliser ce skill quand l'utilisateur dit : "brief", "structure Hn", "p
 
 Produire un brief éditorial complet avec structure Hn optimisée pour le Passage Ranking, basé sur les vecteurs sémantiques — sans copier les concurrents.
 
+## Avant le plan, reconstituer la méthode ou les faits du projet
+
+Cette règle s’applique à tout dossier Obsidian, pour le projet de l’auteur comme pour chaque client, en création et en révision. Même si un plan est fourni, vérifie d’abord ce qu’établissent les documents avant de le reprendre ou de proposer des titres.
+
+1. Identifie le dossier actif et les accès autorisés. À partir de la question du lecteur, cherche toi-même les notes pertinentes, suis leurs liens et ouvre les documents d’origine. Examine aussi les décisions, exemples et exceptions que la demande ne mentionne pas. Vérifie les dates et les versions. Ne demande pas à l’utilisateur de présélectionner les fichiers accessibles. Respecte la confidentialité et sépare les clients.
+2. **Si le sujet décrit une méthode**, reconstitue son déroulement réel. Qui fait quoi, avec quels documents et outils, dans quel ordre ? Que décide une personne, que fait le logiciel, que vérifie-t-on et quel résultat conserve-t-on ? Distingue la procédure prévue de la pratique observée. Cherche un exemple qui permette de vérifier cette distinction.
+3. **Si le sujet présente des informations**, reconstitue les faits utiles au lecteur, leur contexte, leur date, leurs conditions, leurs limites et les exceptions. Distingue les faits établis des hypothèses et des témoignages. Pour un sujet mixte, applique les deux lectures. Ne transforme pas une offre ou un constat en procédure fictive.
+4. Dans le dossier de travail du brief, consigne les recherches et le relevé ci-dessous. Pour chaque point décisif, donne la source précise, sa date si connue et le passage ou la donnée vérifiée. Signale les contradictions et les pièces manquantes. Si le dossier est inaccessible ou insuffisant, indique ce qui a été cherché. Complète avec les sources autorisées selon les règles du projet. N’attribue jamais au client une pratique générique ou celle d’un autre projet.
+5. Déduis le plan du besoin du lecteur et de cette reconstitution. Chaque titre proposé doit pouvoir être relié à un élément établi. Écarte les ajouts sans preuve. Si un manque change la réponse centrale, suspends le plan et précise la pièce ou la décision nécessaire. À la reprise, vérifie le relevé avant de réutiliser un ancien plan. Garde les références privées dans le dossier de travail.
+
 ## Doctrine
 
 - La structure Hn est la colonne vertébrale du ranking. Mauvais plan = mauvais contenu.
 - On regarde les concurrents pour identifier ce qu'ils **n'ont pas dit**, pas pour copier.
 - Le brief est rédigé en premier par l'humain. L'IA améliore, elle ne crée pas.
 - Chaque H2 = un vecteur sémantique attendu par Google.
-- Au moins 1 H2 doit générer un Surprise Gap (contre-intuitif ou différenciant).
+- Un angle original doit être utile au lecteur et étayé par les sources.
 
 ## Input requis
 
@@ -39,10 +49,11 @@ L'étape « structure Hn » du pipeline suit `seo-structure-hn-v2` : modèle Hn 
 ## Pipeline (7 étapes)
 
 1. **Décoder la requête** — intention primaire (Info/Trans/Nav/Déc) + intentions latentes
+1 bis. **Reconstituer la méthode ou les faits du projet** selon la règle « Avant le plan ». Joindre le relevé au brief avant toute proposition de titres.
 2. **Lister les vecteurs sémantiques** — entités, co-occurrences, vocabulaire expert
 3. **Identifier les micro-intentions** — avant/pendant/après la décision
 3 bis. **Questions par perspective** — appliquer `.seokb/base/wiki/methodes/questions-par-perspective.md` (praticien, recherche, sceptique, argent, acheteur ; chaque réponse sourcée, sinon `[MATIÈRE MANQUANTE]`). Les désaccords et les trous donnent les H2 différenciants ; le tableau « Perspectives » va dans le brief
-4. **Construire la structure Hn** — H1 avec différenciateur + H2 vecteurs + H3 micro-intentions + H2 FAQ
+4. **Construire la structure Hn** — H1 qui annonce la réponse + H2 vecteurs + H3 micro-intentions + H2 FAQ
 5. **Définir le contenu par H2** — type, longueur, éléments obligatoires
 6. **Identifier les signaux E-E-A-T** — expérience, expertise, autorité, confiance
 7. **Définir le format multimodal** — vidéo, tableau, calculateur, template
@@ -66,6 +77,11 @@ Règles : signaux de demande séparés (Suggest, Search Console, calls, acteurs)
 ```
 BRIEF — '[Mot-clé principal]'
 
+## Reconstitution avant le plan (interne)
+Dossier et périmètre autorisés | Recherches effectuées | Sources ouvertes
+Étape ou fait | Source, date et passage | Limite ou contradiction | Conséquence pour le lecteur
+Manque déterminant éventuel | Décision de poursuivre ou de suspendre le plan
+
 ## Intention
 - Primaire : [Type] — [Description]
 - Latentes : [Liste]
@@ -74,7 +90,7 @@ BRIEF — '[Mot-clé principal]'
 [Entités, co-occurrences, vocabulaire expert]
 
 ## Structure Hn
-H1 : [Titre + différenciateur]
+H1 : [Titre qui répond au besoin]
 H2 : [Vecteur 1 — Gradient de Surprise si applicable]
   H3 : [Micro-intention]
 H2 : FAQ décisionnelle

@@ -29,6 +29,10 @@ Pipeline complet de rédaction d'article SEO en 5 phases automatisées. L'utilis
 
 TOUJOURS utiliser ce skill quand l'utilisateur mentionne : "team rédaction", "équipe rédaction", "rédige un article", "lance le pipeline de rédaction", "article engine", "article complet", "j'ai un brief prêt", "voilà mes Hn", "lance la rédaction à partir de mon brief", "rédaction SEO complète", "pipeline article", "workflow rédaction complet", "article de A à Z", ou quand il fournit une structure Hn avec des idées/data et veut un article complet. Utiliser aussi quand l'utilisateur dit "améliore cet article avec le workflow" ou "passe cet article dans le pipeline".
 
+## Du brief au plan
+
+Avant les titres, appliquer « Avant le plan » dans `seo-brief-contenu` au dossier Obsidian du projet actif. Le pilote vérifie le relevé des faits ou de la méthode et le transmet avec le brief validé à la personne qui prépare le plan. En reprise, réutiliser le relevé après vérification des sources. S’il manque ou si une contradiction change la réponse, reprendre la recherche avant les titres. Conserver les accords sur les étapes inchangées.
+
 ## Process en 5 phases validées (règle du 2026-10-21) — prime sur tout le reste
 
 Consigne de Tim : « TOUJOURS RESPECTER, TOUJOURS : brief, structure Hn, ensuite ajoute data dans le Hn, puis rédaction. Chaque phase doit être validée par le consultant. »

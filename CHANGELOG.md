@@ -1,5 +1,9 @@
 # Versions
 
+## 2.13.2
+
+Avant de proposer un plan, le brief reconstitue la méthode ou les faits du projet à partir des notes Obsidian et des documents d’origine. À la reprise, l’équipe vérifie les sources déjà réunies et signale les informations décisives qui manquent.
+
 ## 2.13.1
 
 Le Juge contenu utilise Sonnet sur Claude Code et GPT-6.1 Sol sur Codex pour le premier avis et chaque nouvelle évaluation après correction. Si le modèle prévu est indisponible, le pilote le signale et laisse le jugement en attente. Les autres agents conservent leur modèle.

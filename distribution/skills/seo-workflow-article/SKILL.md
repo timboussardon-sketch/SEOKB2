@@ -46,6 +46,10 @@ AUDIENCE     : [qui va lire]
 
 Si ces variables ne sont pas fournies par l'utilisateur, les demander AVANT de commencer. Ne pas deviner.
 
+## Du brief au plan
+
+Avant les titres, appliquer « Avant le plan » dans `seo-brief-contenu` au dossier Obsidian du projet actif. Le pilote vérifie le relevé des faits ou de la méthode et le transmet avec le brief validé à la personne qui prépare le plan. En reprise, réutiliser le relevé après vérification des sources. S’il manque ou si une contradiction change la réponse, reprendre la recherche avant les titres. Conserver les accords sur les étapes inchangées.
+
 ## Process en 5 phases validées (règle du 2026-10-21) — prime sur tout le reste
 
 Consigne de l'utilisateur : « TOUJOURS RESPECTER, TOUJOURS : brief, structure Hn, ensuite ajoute data dans le Hn, puis rédaction. Chaque phase doit être validée par le consultant. »
