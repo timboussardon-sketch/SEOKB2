@@ -1,10 +1,19 @@
 ---
 name: tableau-de-bord-projet
-description: Afficher le tableau de bord local du coffre et vérifier ses notes, sources, recherche et production.
+description: Ouvrir le dashboard consultant du projet, tenir son relevé et ses actions du jour, puis montrer la vue client sur demande.
 ---
 # Tableau de bord SEOKB2
-Depuis le coffre installé, lancer `python3 .seokb/runtime/dashboard.py --port 0`.
-Le serveur imprime son adresse localhost disponible. Vérifier sa réponse HTTP et les liens avant de communiquer cette adresse.
-Il lit `wiki/`, `raw/` et `.seokb/base/wiki/` du coffre courant. Ne jamais référencer le Mac de Tim.
-Maintenir `wiki/pilotage/recap.md` avec mission, état réel, preuves, blocages et prochaines actions ; cette note reste la source du suivi.
-Le serveur reste ouvert pendant son usage ; il faut le relancer après son arrêt. Aucun démarrage automatique n'est installé.
+Depuis le coffre installé, lancer `python -X utf8 .seokb/runtime/dashboard.py --ouvrir`. Au premier lancement, ajouter `--domaine` et `--nom` s'ils sont connus.
+La commande imprime l'adresse localhost de la vue consultant. Vérifier dans `/dossier.json` que le rôle est `consultant` et que le domaine est le bon, puis donner le lien. Ouvrir la vue client uniquement sur demande.
+
+Le dashboard affiche ce qui est enregistré dans `.seokb/suivi/` :
+
+- le relevé `suivi.json` du site : contenus, points et mesures Google. Le menu Sources et contrôles donne son modèle et son emplacement. Redémarrer le dashboard après l'avoir modifié ;
+- les actions du jour, inscrites avec `journal_actions.py` selon `.seokb/AGENTS.md` ;
+- les réponses du client, saisies dans sa vue.
+
+Une note du coffre n'alimente pas ces pages. Pour qu'un contenu ou un point y figure, l'inscrire dans le relevé avec sa date et sa source. Le partager avec le client seulement par `"public": true`.
+
+Le lien « Notes du coffre », réservé au projet principal, donne accès à `wiki/`, `raw/` et `.seokb/base/wiki/`. Garder `wiki/pilotage/recap.md` à jour avec la mission, les preuves, les blocages et la prochaine action : c'est une note de reprise, le dashboard n'en tire pas le suivi.
+
+Le dashboard reste ouvert pendant son usage ; il faut le relancer après son arrêt. Aucun démarrage automatique n'est installé.

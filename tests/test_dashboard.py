@@ -44,6 +44,9 @@ class Suivi(unittest.TestCase):
             self.assertIn("Texte du coffre", self.get(p,"/note?path=wiki/test.md")[1])
             self.assertIn("test.md", self.get(p,"/?q=texte")[1])
             self.assertIn('<link rel="icon" href="/favicon.svg">', self.get(p,"/?q=texte")[1])
+            bandeau = re.search(r"header{[^}]*}nav a{[^}]*}", self.get(p,"/?section=wiki")[1])[0]
+            couleurs = re.findall(r"#[0-9a-f]{3,6}|gradient|white", bandeau)
+            self.assertEqual(couleurs, ["white", "#e6e8ed", "#1c1e24", "#606571"])
             for port in (p,q):
                 attente, vus = ["app.js"], set()
                 while attente:
@@ -69,6 +72,29 @@ class Suivi(unittest.TestCase):
             with Portefeuille(repertoire=self.reg) as s:
                 self.assertIn(self.site["id"],s.erreurs)
                 self.assertEqual(1,len(s.sites))
+
+    def test_consignes_du_dashboard(self):
+        """Les trois consignes décrivent le suivi actuel : relevé, journal et page Notes."""
+        depot = Path(__file__).resolve().parents[1]
+        lire = lambda nom: (depot/"distribution/skills"/nom/"SKILL.md").read_text(encoding="utf-8")
+        tableau, contenu, brief = map(lire, ("tableau-de-bord-projet", "team-strategie-contenu", "brief-matin"))
+        for ancien in ("reste la source du suivi", "Il lit `wiki/`", "Le dashboard lit les fichiers du coffre",
+                       "en tête de sa page d'accueil"):
+            self.assertNotIn(ancien, tableau + contenu + brief)
+        self.assertIn("`suivi.json`", tableau)
+        self.assertIn("`suivi.json`", contenu)
+        self.assertIn("journal_actions.py", tableau)
+        self.assertIn("« Notes du coffre »", brief)
+        (self.root/"wiki/pilotage/brief-matin").mkdir(parents=True)
+        (self.root/"wiki/pilotage/brief-matin/2025-01-02.md").write_text("DÉCISION DU JOUR", encoding="utf-8")
+        with Portefeuille(repertoire=self.reg) as s:
+            s.racine, s.principal = self.root, self.site["id"]
+            p = s.ouvrir(self.site, True)
+            self.assertIn("DÉCISION DU JOUR", self.get(p,"/?section=wiki")[1])
+            self.assertNotIn("DÉCISION DU JOUR", self.get(p,"/")[1])
+            # Le lien cité par les consignes existe dans la vue consultant et manque chez le client.
+            self.assertIn("Notes du coffre", self.get(p,"/")[1])
+            self.assertNotIn("Notes du coffre", self.get(s.sites[s.principal]["ports"][1],"/")[1])
 
     def test_journal(self):
         base = self.root/"journal.sqlite"

@@ -65,4 +65,4 @@ Contrôle avant de finir :
 node .claude/skills/redaction-anti-ia/slop.mjs wiki/pilotage/brief-matin/AAAA-MM-JJ.md
 ```
 
-Le dashboard du coffre affiche le dernier brief en tête de sa page d'accueil.
+Le dernier brief s'affiche en tête de la page « Notes du coffre », ouverte depuis le dashboard du projet principal. Le brief ne remplit pas « Actions du jour » : ces cartes s'inscrivent avec `journal_actions.py`.

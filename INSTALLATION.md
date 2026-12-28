@@ -96,4 +96,4 @@ Le client peut répondre depuis sa vue à un point public qui lui est confié : 
 
 Le dashboard affiche le logo du site suivi. À l’ajout d’un site ou au démarrage, il lit depuis cet ordinateur le `robots.txt` puis la page d’accueil du site, et garde l’image dans `.seokb/suivi/icones/`. Il s’arrête si le site refuse. Un logo introuvable est recherché de nouveau après sept jours. Un site sans logo reçoit un carré bleu, qui sert aussi d’icône d’onglet à tous les projets. Dans Fiche de mission, le consultant peut choisir « Logo du site », « Carré bleu » ou « Choisir une image », de 512 Ko au plus.
 
-La sauvegarde du coffre ne contient pas `.seokb/suivi/`. Copier ce dossier à part pour garder les relevés, le journal, les réponses et les logos.
+La sauvegarde du coffre, skill `sauvegarde-coffre`, contient `.seokb/suivi/` : relevés, journal, réponses des clients et logos. Elle contient aussi le registre des équipes et le choix éditorial. L’archive n’est pas chiffrée : la garder dans un dossier à accès restreint. Un suivi déplacé avec `--stockage` n’y est pas et se copie à part.
