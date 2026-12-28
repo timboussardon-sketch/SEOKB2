@@ -38,7 +38,7 @@ form.addEventListener("submit", async e => {
       body: JSON.stringify(corps), redirect: "error", cache:"no-store"
     });
     if (!rep.ok) {
-      erreur.textContent = (await rep.text()) || "Actualise la page pour réessayer.";
+      erreur.textContent = (await rep.text()) || "Actualisez la page pour réessayer.";
       erreur.hidden = false;
       return;
     }
@@ -49,12 +49,42 @@ form.addEventListener("submit", async e => {
     modal?.close();
     location.assign("http://localhost:" + port + "/");
   } catch {
-    erreur.textContent = "Le serveur local ne répond pas. Actualise la liste avant de réessayer.";
+    erreur.textContent = "Le serveur local ne répond pas. Actualisez la liste avant de réessayer.";
     erreur.hidden = false;
   } finally {
     enCours = false;
     for (const champ of form.elements) champ.disabled = false;
   }
+});
+
+// Logo du projet ouvert, depuis sa fiche de mission.
+const image = Object.assign(document.createElement("input"), {type:"file", accept:".svg,.png,.webp,.jpg,.jpeg,.gif,.ico"});
+async function changerIcone(chemin, corps) {
+  const etat = document.querySelector("#etat-icone");
+  etat.textContent = "Mise à jour…";
+  try {
+    const rep = await fetch(chemin, {
+      method:"POST", headers:{"X-Projet":form.dataset.cle}, body:corps, redirect:"error", cache:"no-store"
+    });
+    if (!rep.ok) {
+      etat.textContent = (await rep.text()) || "Actualisez la page pour réessayer.";
+      return;
+    }
+    const version = "?v=" + Date.now();
+    for (const vue of document.querySelectorAll('img[src^="/icone"]')) vue.src = vue.getAttribute("src").split("?")[0] + version;
+    etat.textContent = "Logo mis à jour.";
+  } catch {
+    etat.textContent = "Le serveur local ne répond pas. Actualisez la page avant de réessayer.";
+  }
+}
+image.addEventListener("change", () => {
+  if (image.files[0]) changerIcone("/icone", image.files[0]);
+  image.value = "";
+});
+document.addEventListener("click", e => {
+  const choix = e.target.closest("[data-icone]")?.dataset.icone;
+  if (choix === "image") image.click();
+  else if (choix) changerIcone("/icone/" + choix);
 });
 
 function selecteur() {

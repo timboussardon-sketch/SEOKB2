@@ -28,7 +28,8 @@
 .premier-site{max-width:520px;padding:16px;margin:4vh auto}
 .titre-creation{display:flex;align-items:center;gap:14px;justify-content:space-between}
 .titre-creation h2,.titre-creation h1{font-size:22px;margin:0}
-#site input,#site select{font:inherit;border:1px solid #d7dae3;border-radius:7px;min-width:0;max-width:100%;padding:10px 12px;background:white}
+#site input,#site select{font:inherit;border:1px solid #d7dae3;border-radius:7px;min-width:0;max-width:100%;padding:10px 12px;background-color:white}
+#site select{padding-right:36px}
 #site .actions{margin-top:20px}
 #creation{border:0;padding:0;position:fixed;inset:0;margin:auto;width:min(490px,calc(100% - 26px));height:fit-content;max-height:calc(100dvh - 28px);color:var(--ink);border-radius:14px;overflow:auto;box-shadow:0 10px 60px #0002}
 #creation::backdrop{background:#161b295c}
@@ -56,16 +57,3 @@
 #dates-actions button:hover,#dates-actions button:focus-visible {background:#f2f4f8;outline-offset:-2px}
 #dates-actions button[aria-pressed=true] {background:#edf2ff;color:#2446bd}
 #dates-actions button[aria-pressed=true]::after {content:"✓"}
-.colonnes-actions {display:grid;grid-template-columns:repeat(4,minmax(165px,1fr));gap:12px;overflow-x:auto;margin-top:20px;padding-bottom:12px;align-items:stretch;scroll-snap-type:x proximity}
-.journal-actions .colonne-actions {margin:0;padding:12px;min-width:0;background:#f6f7f8;border:1px solid #e7e8ea;border-radius:10px;scroll-snap-align:start}
-.journal-actions h2 {display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;font-size:1rem}
-.journal-actions h2 small {font-size:.8rem;color:#555c65}
-.journal-actions ul {list-style:none;padding:0;margin:0;display:grid;gap:9px}
-.journal-actions li {background:#fff;border:1px solid #dddfe2;border-radius:7px;overflow-wrap:anywhere}
-.journal-actions summary {cursor:pointer;padding:12px;font-size:.9rem;font-weight:550;line-height:1.45}
-.journal-actions .action-simple {padding:12px;font-size:.9rem;font-weight:550;line-height:1.45}
-.journal-actions .detail-action {padding:0 12px 12px}
-.journal-actions .detail-action p {margin:0 0 .65rem;font-size:.87rem;line-height:1.5;color:#374151}
-.journal-actions .detail-action a {display:block;font-size:.87rem;margin:.45rem 0;color:#2446bd;text-decoration:underline}
-.journal-actions .colonne-actions>p {font-size:.83rem;color:#62676e}
-@media(max-width:640px){.colonnes-actions{grid-template-columns:repeat(4,min(80vw,285px))}}

@@ -8,6 +8,7 @@ from pathlib import Path
 from http.client import HTTPConnection
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "suivi"))
+import icones
 from apercu import Portefeuille
 from projets import domaine, fiche, dossiers, identite
 from stockage import RACINE, ecrire_immutable
@@ -24,6 +25,17 @@ def verifier(port, site, registre):
         return (d["role"] == "consultant" and d["domaine"] == site["domaine"]
                 and d["id"] == site["id"] and d["registre"] == str(registre / site["id"] / "suivi.json"))
     except (OSError, ValueError, KeyError, TypeError):
+        return False
+    finally:
+        http.close()
+
+
+def a_jour(port):
+    http = HTTPConnection("127.0.0.1", port, timeout=2)
+    try:
+        http.request("GET", "/favicon.svg")
+        return http.getresponse().status == 200
+    except OSError:
         return False
     finally:
         http.close()
@@ -54,6 +66,8 @@ def main():
         if args.ouvrir:
             webbrowser.open_new_tab(url)
     if hote in sites and verifier(site["ports"][0], site, registre):
+        if not a_jour(site["ports"][0]):
+            p.error("Le dashboard déjà ouvert date d’avant la mise à jour. L’arrêter, puis relancer la commande.")
         afficher(site["ports"][0])
         return
     if hote not in sites and principal and verifier(sites[principal]["ports"][0], sites[principal], registre):
@@ -61,10 +75,12 @@ def main():
     if not (stockage / ".gitignore").exists():
         ecrire_immutable(stockage, ".gitignore", b"*\n")
     with Portefeuille(port=args.port, repertoire=registre, racine=racine,
-                      principal=identite(principal or hote)) as serveur:
+                      principal=identite(principal or hote), chercher=icones.actualiser) as serveur:
         if site["id"] in serveur.erreurs:
             p.error("Projet suspendu. Vérifier les ports réservés et le relevé suivi.json.")
         port = site["ports"][0] if hote in sites else serveur.ouvrir(site, nouveau=True)
+        if hote not in sites:
+            serveur.chercher_icones([site["domaine"]], attente=4)
         if not verifier(port, site, registre):
             p.error("Identité de la vue consultant non confirmée.")
         if not principal:

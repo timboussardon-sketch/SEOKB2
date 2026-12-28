@@ -5,7 +5,6 @@ import re
 import sqlite3
 from contextlib import closing
 from datetime import date
-from html import escape
 from urllib.parse import urlsplit
 
 
@@ -14,6 +13,10 @@ from projets import domaine, identite
 from pathlib import Path
 
 STATUTS = ("À faire", "En cours", "Bloqué", "Réalisé")
+# « Choix du titre », « Le client tranche », « Publier après accord » : l’action attend une décision.
+DECISION = re.compile(r"""^(?:(?:attendre|obtenir|demander)\ )?(?:l[ea]\ |l[’'])?(?:choix|accord|validation|décision)\b
+    |^(?:(?:l[ea]\ |l[’'])?\S+\ )?(?:choisi[rt]|valider?|décider?|trancher?|arbitrer?)(?!\w)|^dire\ s[i’']
+    |\b(?:après|sur)\ (?:l[’'])?accord\b""", re.I | re.X)
 
 
 def enregistrer(base, site, jour, cle, titre, statut, conversation, preuve, bilan="", suite="", liens=()):
@@ -42,54 +45,51 @@ def enregistrer(base, site, jour, cle, titre, statut, conversation, preuve, bila
                    (site, jour.isoformat(), cle, titre, statut, conversation, preuve))
 
 
-def rendu(base, site, jour):
-    lignes = []
-    dates = ""
-    details = {}
-    if base.is_file():
-        with closing(sqlite3.connect(f"{base.as_uri()}?mode=ro", uri=True)) as db:
-            dates = " ".join(ligne[0] for ligne in db.execute(
-                "SELECT DISTINCT jour FROM actions WHERE site=? ORDER BY jour DESC", (site,)))
-            params = (site, jour.isoformat())
-            lignes = db.execute("""SELECT cle,titre,statut FROM actions
-                WHERE site=? AND jour=? ORDER BY rowid""", params).fetchall()
-            if db.execute("SELECT 1 FROM sqlite_master WHERE name='details_actions'").fetchone():
-                for cle, statut, bilan, suite, liens in db.execute(
-                        "SELECT cle,statut,bilan,suite,liens FROM details_actions WHERE site=? AND jour=?", params):
-                    details[cle, statut] = (bilan, suite, json.loads(liens))
-    colonnes = {statut: [] for statut in STATUTS}
-    for cle, titre, statut in lignes:
-        contenu = []
-        bilan, suite, liens = details.get((cle, statut), ("", "", []))
-        if bilan:
-            contenu.append(f"<p>{escape(bilan)}</p>")
-        if suite:
-            contenu.append(f"<p><strong>Prochaine étape</strong><br>{escape(suite)}</p>")
-        for libelle, url in liens:
-            if urlsplit(url).scheme == "https":
-                contenu.append(f'<a href="{escape(url)}" target="_blank" rel="noopener noreferrer">{escape(libelle)}</a>')
-        if contenu:
-            carte = (f'<details data-cle="{escape(cle)}"><summary>{escape(titre)}</summary>'
-                     f'<div class="detail-action">{"".join(contenu)}</div></details>')
-        else:
-            carte = f'<div class="action-simple">{escape(titre)}</div>'
-        colonnes[statut].append(f"<li>{carte}</li>")
-    sections = []
-    for statut, cartes in colonnes.items():
-        contenu = "<ul>" + "".join(cartes) + "</ul>" if cartes else "<p>Aucune action</p>"
-        sections.append(f'<section class="colonne-actions"><h2>{statut} <small>{len(cartes)}</small></h2>'
-                        f'{contenu}</section>')
-    return f'<div class="colonnes-actions" data-jours="{escape(dates)}" tabindex="0" aria-label="Actions par statut">' + "".join(sections) + "</div>"
+def recentes(base, site, jour):
+    """État de chaque action à une date, jours du journal et pages du site traitées."""
+    if not base.is_file():
+        return dict(actions=[], jours=[], pages={})
+    etats, pages = {}, {}
+    with closing(sqlite3.connect(f"{base.as_uri()}?mode=ro", uri=True)) as db:
+        jours = [ligne[0] for ligne in db.execute("SELECT DISTINCT jour FROM actions WHERE site=? ORDER BY jour DESC", (site,))]
+        params = (site, jour.isoformat())
+        textes = {}
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='details_actions'").fetchone():
+            for cle, quand, statut, bilan, suite, liens in db.execute("""SELECT cle,jour,statut,bilan,suite,liens
+                    FROM details_actions WHERE site=? AND jour<=?""", params):
+                textes[cle, quand, statut] = dict(bilan=bilan, suite=suite,
+                                                  liens=[x for x in json.loads(liens) if urlsplit(x[1]).scheme == "https"])
+        for cle, quand, titre, statut in db.execute("""SELECT cle,jour,titre,statut FROM actions
+                WHERE site=? AND jour<=? ORDER BY jour,rowid""", params):
+            # Reprise un autre jour sans nouveau texte, la carte garde le précédent tant que le statut ne change pas.
+            avant = etats.pop(cle, None)
+            ancien = {x: avant[x] for x in ("bilan", "suite", "liens")} if avant and avant["statut"] == statut else {}
+            detail = textes.get((cle, quand, statut)) or ancien or dict(bilan="", suite="", liens=[])
+            etats[cle] = dict(cle=cle, jour=quand, titre=titre, statut=statut, **detail,
+                              decision=statut != "Réalisé" and bool(DECISION.search(detail["suite"])))
+        # Une page citée par une action réalisée n’attend plus, même si le dossier arrêté avant le dit encore.
+        for quand, preuve in db.execute("""SELECT jour,preuve FROM actions WHERE site=? AND jour<=?
+                AND statut='Réalisé' ORDER BY jour""", params):
+            for url in re.findall(r"https://[^\s·,;|()«»\"']+", preuve):
+                if urlsplit(url).hostname in (site, "www." + site):
+                    pages[url.rstrip(".")] = quand
+    return dict(actions=list(reversed(etats.values())), jours=jours, pages=pages)
+
+
+def ouvertes(base, site, jour):
+    """Actions laissées ouvertes un autre jour. Chacune garde sa clé jusqu’à sa clôture."""
+    return [f"{x['cle']} · {x['statut']} · {x['titre']} · {x['jour']}" for x in reversed(recentes(base, site, jour)["actions"])
+            if x["statut"] != "Réalisé" and x["jour"] < jour.isoformat()]
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--domaine", required=True)
-    p.add_argument("--lister", action="store_true", help="Afficher les clés et statuts du jour")
+    p.add_argument("--lister", action="store_true", help="Afficher les clés du jour et les actions encore ouvertes")
     for champ in ("cle", "titre", "conversation", "preuve"):
         p.add_argument("--" + champ)
     p.add_argument("--bilan", default="", help="Résultat ou constat concret à afficher")
-    p.add_argument("--suite", default="", help="Prochaine étape vérifiée")
+    p.add_argument("--suite", default="", help="Prochaine étape vérifiée. Commencer par « Choix », « Accord », « Validation » ou « Décision » quand l’action en attend une")
     p.add_argument("--lien", nargs=2, action="append", default=[], metavar=("LIBELLÉ", "URL"))
     p.add_argument("--statut", choices=STATUTS)
     p.add_argument("--date", type=date.fromisoformat, default=date.today())
@@ -103,16 +103,27 @@ def main():
     base = stockage / "journal-actions.sqlite"
     if args.lister:
         print("Carte : préciser --bilan avec le résultat concret, --suite si nécessaire et --lien LIBELLÉ URL pour chaque livrable. Les références techniques restent privées.")
-        if base.is_file():
-            with closing(sqlite3.connect(f"{base.as_uri()}?mode=ro", uri=True)) as db:
-                for ligne in db.execute("SELECT cle, statut, titre FROM actions WHERE site=? AND jour=? ORDER BY rowid",
-                                       (site, args.date.isoformat())):
-                    print(" · ".join(ligne))
+        for x in reversed(recentes(base, site, args.date)["actions"]):
+            if x["jour"] == args.date.isoformat():
+                print(" · ".join((x["cle"], x["statut"], x["titre"])))
+        reste = ouvertes(base, site, args.date)
+        if reste:
+            print("Encore ouvertes d’un autre jour. Pour les faire avancer, reprendre leur clé avec la date du jour :", *reste, sep="\n")
         return
     if not all((args.cle, args.titre, args.conversation, args.preuve, args.statut)):
         p.error("Indiquer la clé, le titre, la conversation, la preuve et le statut.")
+    avant = next((x for x in recentes(base, site, args.date)["actions"] if x["cle"] == args.cle), None)
     enregistrer(base, site, args.date, args.cle, args.titre,
                 args.statut, args.conversation, args.preuve, args.bilan, args.suite, args.lien)
+    if avant and avant["titre"] != args.titre:
+        print(f"Cette clé portait « {avant['titre']} » ({avant['statut']}, {avant['jour']}). Pour une action différente, choisir une autre clé.")
+    if args.statut == "Réalisé" and not args.bilan:
+        print("Carte sans résultat. Relancer la même commande avec --bilan.")
+    if args.statut == "Réalisé" and DECISION.search(args.suite):
+        print("Cette carte est close et sa décision reste ouverte. L’enregistrer comme une action « À faire », avec sa propre clé.")
+    reste = [] if avant else ouvertes(base, site, args.date)
+    if reste:
+        print("Nouvelle action enregistrée. Si elle prolonge l’une de celles-ci, reprendre plutôt sa clé :", *reste, sep="\n")
 
 
 if __name__ == "__main__":

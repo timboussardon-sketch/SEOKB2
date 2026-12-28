@@ -1,3 +1,13 @@
+# Vérifications du dashboard 2.17.0 du 28 décembre 2026
+
+- 22 tests dans `tests/test_dashboard.py`, `tests/test_icones.py` et `tests/test_suivi_projets.py`, réussis sur macOS avec Python 3.10, 3.11, 3.12, 3.13 et 3.14. Ils couvrent les deux vues, la clé d’écriture propre à chacune, le journal, les réponses du client, le logo et les pages. Les données sont fictives. Le test des pages demande Node ; sans Node, il est ignoré.
+- 42 erreurs introduites volontairement, une par copie : les tests les signalent toutes.
+- Tests du dépôt hors `tests/team` : 218 réussis avec Python 3.13. Les 98 tests de `tests/team` réussissent aussi quand `SEOKB_SEMANTIC_PYTHON` désigne un Python qui contient scipy et scikit-learn, comme le demande `INSTALLATION.md`.
+- Installation neuve et mises à jour de 2.14.0, 2.15.0 et 2.16.0 par `update.py`, en local sur macOS. Le diagnostic retrouve 1 450 fichiers sans écart. Les fiches, les relevés, le journal, les adresses et la note témoin sont gardés. Le retour à la 2.16.0 rend les mêmes fichiers.
+- Dans un Chromium à part, les 14 pages du consultant et les 12 pages du client à 390, 1 440 et 2 580 pixels : aucun texte coupé ou recouvert, aucune erreur, aucune requête vers l’extérieur. Question du client, relance du consultant puis accord essayés par clic. Les exports CSV des deux vues ne contiennent pas la remarque du client.
+- Logo lu sur un site public en ligne. Quand Python n’a pas de certificats web, le logo n’est pas trouvé et le carré bleu reste affiché.
+- Non testé : Windows, Linux et un autre navigateur que Chromium.
+
 # Vérifications de Chrono 2.16.0 du 28 décembre 2026
 
 - `tests/test_temps_web.py` : les contrôles de la 2.15.0, plus une installation nommée Temps Web qui devient Chrono dans le même dossier avec son programme. Les 17 tests de `tests/temps-web/journee.test.mjs` couvrent aussi la durée sans les pauses et le dépassement.

@@ -3,7 +3,7 @@
 | Composant | État et prérequis |
 |---|---|
 | Installation, sauvegarde, diagnostic, mise à jour | Python 3.10+ et Git ; accès GitHub pour mise à jour |
-| Dashboard local et recherche de notes | Python standard ; recherche textuelle ; aucune base vectorielle requise |
+| Dashboard local et recherche de notes | Python standard ; recherche textuelle ; aucune base vectorielle requise ; lecture du logo sur la page d’accueil du site suivi si la connexion et le site le permettent ; réponses du client saisies sur cet ordinateur, sans identification de la personne |
 | Base SEO | Corpus filtré du 5 novembre et références du pack élèves 1.5.6 ; certains anciens liens restent hors corpus |
 | Skills SEO | Pack élèves 1.5.6 adapté ; les scripts métier conservent leurs dépendances propres |
 | Stratégie GEO | Pilote distribué en dix étapes ; collecte réelle conditionnée aux outils disponibles et aux autorisations de coût |

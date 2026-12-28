@@ -13,7 +13,7 @@ from isolation import verifier_mandat, visible
 REPERTOIRE = PRIVE / "projets"
 CHAMPS = {"nom", "domaine", "objectif", "debut", "couleur"}
 COULEURS = ("#2f4fe0", "#176956", "#82521a", "#6941b7", "#b33259", "#12618f")
-RUBRIQUES = {"business": "Résultats business", "geo": "Visibilité IA", "indexation": "Indexation",
+RUBRIQUES = {"business": "Résultats business", "geo": "Citations IA", "indexation": "Indexation",
              "interventions": "Interventions", "plan": "Plan d’action", "engagements": "Engagements",
              "journal": "Rendez-vous", "livrables": "Livrables"}
 
@@ -223,8 +223,12 @@ def edition(site, role, lot):
             continue
         rubrique = _texte(x, "rubrique")
         exiger(rubrique in RUBRIQUES, "Rubrique inconnue.")
+        statut = _texte(x, "statut")
+        if not prive and re.search(r"\bbloqué|\bà relancer|\brelance à", statut, re.I):
+            # Le blocage et la relance restent au consultant, comme pour un engagement.
+            statut = "En cours"
         point = dict(id="point-" + _identifiant(x), titre=_texte(x, "titre"), rubrique=rubrique,
-                     statut=_texte(x, "statut"), date=_jour(x, "date", au), source=_texte(x, "source"),
+                     statut=statut, date=_jour(x, "date", au), source=_texte(x, "source"),
                      detail=_texte(x, "detail"), responsable=_texte(x, "responsable", False))
         if rubrique == "interventions" and point["statut"].casefold() not in ("annulé", "annulée"):
             point["controles"] = [(jour(point["date"]) + timedelta(days=n)).isoformat() for n in (7, 28, 56, 91)]

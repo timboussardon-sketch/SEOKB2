@@ -1,6 +1,5 @@
 const icons = {
   home: '<path d="M3 10 12 3l9 7v10H3z M9 20v-7h6v7"/>',
-  plan: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8.5 4v16m6-16v16M3 9h18"/>',
   report: '<path d="M3 3v17h18M6 14l5-5 4 3 6-7"/>',
   folder: '<path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18"/>',
   notes: '<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h5m-5 4h3"/>',
@@ -24,6 +23,8 @@ const icons = {
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  hausse: '<path d="M6 18 18 6M9 6h9v9"/>',
+  baisse: '<path d="M6 6l12 12M9 18h9V9"/>',
   empty: '<circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/>',
   review: '<path d="M20 12a8 8 0 0 1-11 7.4L4 21l1.4-5A8 8 0 1 1 20 12ZM9 10h6m-6 4h4"/>'
 };
@@ -35,17 +36,31 @@ const panel = $("#panel");
 const menu = $("#sidebar");
 const mobile = matchMedia("(max-width: 820px)");
 
-import { production, detailContenu, historique, sourcesPage, suiviControle, activiteCsv, refInterne, resumeProduction } from "./production.js";
+import { production, detailContenu, historique, sourcesPage, suiviControle, activiteCsv, refInterne, remis } from "./production.js";
 import { detailSeo, focusPoint } from "./resultats.js";
-import { champPrive } from "./pilotage.js";
+import {aPreciser} from "./etats.js";
 import {vueProjet,panneauProjet,csvProjet} from "./projet.js";
+import {ensemble,journee,panneauSuivi} from "./ensemble.js";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const normal = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+// La couleur d’un statut suit la même règle dans toutes les pages : rouge demande une action, vert est acquis, gris suit son cours.
+// Un participe clôt le point : « Publié », « Erreur corrigée ». « À publier », « Non validé », « Bientôt publié » et « Mise en ligne prévue » restent ouverts.
+const urgent = /\bbloqu|retard|baisse|recul|relanc|erreur|refus|manqu|sans preuve|attente de validation|negatif|\b(?:reponse|avis|decision|validation|accord) (?:est )?attendue?\b|\ba (?:valider|decider|traiter|corriger|verifier)\b/;
+const ouvert = /^(?:non|pas|bientot|presque)\b|\ben attente\b|\bprevue?s?\b|\bsera\b|partiel|\ba [a-z]+(?:er|ir|re)\b/;
+const clos = /\b(?:realise|termine|acheve|publie|livre|valide|corrige|resolu|traite|cloture|accepte|decide|obtenu|tenu|remis|acquis|deploye|signe|fait|fini|clos)e?s?\b|en ligne/;
+const ton = statut => {
+ const mot=normal(statut),alarme=urgent.test(mot);
+ return clos.test(mot)&&!ouvert.test(mot)||/hausse|progress|positif/.test(mot)&&!alarme?"vert":alarme?"rouge":"gris";
+};
+// Chez le client, le rouge est réservé à ce qu’il doit faire et aux chiffres en baisse.
+const tonClient = statut => {const t=ton(statut);return t==="rouge"&&!/^votre |baisse|recul/.test(normal(statut))?"gris":t;};
+// Un point ouvert reste affiché quelle que soit la période.
+const enCours = x => ton(x.statut)!=="vert"&&!/annul|abandon|sans suite/.test(normal(x.statut));
 const fmt = (n,precision=0) => n==null ? "n.d." : n.toLocaleString("fr-FR",{minimumFractionDigits:precision,maximumFractionDigits:precision});
 const delta = (n,prec=0) => n==null?"n.d.":(n>0?"+":"")+fmt(n,prec);
-const date = (s,long=false) => !s?"Non daté":new Date(s+"T12:00:00Z").toLocaleDateString("fr-FR",{day:"numeric",month:long?"long":"short",timeZone:"UTC"});
+const date = (s,long=false) => !s?"Non daté":new Date(s+"T12:00:00Z").toLocaleDateString("fr-FR",{day:"numeric",month:long?"long":"short",timeZone:"UTC"}).replace(/^1 /,"1er ");
 const add = (s,n) => new Date(Date.parse(s+"T12:00:00Z")+86400000*n).toISOString().slice(0,10);
-const range = (a,b,long=false) => a===b?date(a,long):((a.slice(0,7)===b.slice(0,7)?Number(a.slice(-2)):date(a,long))+" au "+date(b,long));
+const range = (a,b,long=false) => a===b?date(a,long):((a.slice(0,7)===b.slice(0,7)?date(a,long).split(" ")[0]:date(a,long))+" au "+date(b,long));
 const titre = (nom,sous="") => `<div class="intro"><h1>${esc(nom)}</h1>${sous?`<p>${esc(sous)}</p>`:""}</div>`;
 const ligne = (nom,action="") => `<div class="section-title"><h2>${esc(nom)}</h2>${action}</div>`;
 const bouton = (label,act,css="text-link",ico="") => `<button class="${css}" data-act="${act}">${ico?icon(ico,16):""}${esc(label)}</button>`;
@@ -53,20 +68,32 @@ const go = (target,label) => `<button class="text-link" data-view="${target}">${
 const lien = (type,id,label,css="text-link")=>`<button class="${css}" data-open="${type}" data-id="${esc(id)}">${esc(label)}${icon("right",15)}</button>`;
 const vider = label => `<p class="vide">${esc(label)}</p>`;
 const champs = rows=>`<dl class="work-meta">${rows.filter(row=>row && row[1]!=null).map(([nom,v])=>`<div><dt>${esc(nom)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
-const table=(colonnes,lignes)=>lignes.length?`<div class="matrice" tabindex="0"><table><thead><tr>${colonnes.map(x=>`<th scope="col">${esc(x)}</th>`).join("")}</tr></thead><tbody>${lignes.map(row=>`<tr>${row.map((x,i)=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:vider("Aucune ligne documentée pour cette sélection.");
+const table=(colonnes,lignes)=>lignes.length?`<div class="matrice" tabindex="0"><table><thead><tr>${colonnes.map(x=>`<th scope="col">${esc(x)}</th>`).join("")}</tr></thead><tbody>${lignes.map(row=>`<tr>${row.map((x,i)=>`<td${i?` data-col="${esc(colonnes[i])}"`:""}>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:vider("Aucune ligne documentée pour cette sélection.");
 const valeurs=(champ,options,label)=>`<div class="switch" role="group" aria-label="${esc(label)}">${Object.entries(options).map(([k,v])=>`<button data-set="${champ}" data-value="${k}" aria-pressed="${s[champ]===k}">${esc(v)}</button>`).join("")}</div>`;
 const options = (champ,choix,label) => `<select aria-label="${esc(label)}" data-champ="${champ}">${Object.entries(choix).map(([k,v])=>`<option value="${esc(k)}"${String(s[champ])===k?" selected":""}>${esc(v)}</option>`).join("")}</select>`;
+// La période choisie vaut pour toutes les pages. Une page qu’elle ne change pas n’affiche aucun choix.
+function periodeUtile(){
+ if(vue==="accueil")return !d.projet||[d.serie,d.travaux,d.points,d.contenus.filter(c=>c.etapes.some(e=>e.type==="publication"))].some(x=>x.length)||recentes.actions.some(x=>x.statut==="Réalisé");
+ if(vue==="reporting")return !d.projet||d.serie.length>0;
+ if(d.projet)return (vue==="travail"?d.contenus:vue==="historique"?d.evenements:d.points.filter(x=>x.rubrique===vue&&!enCours(x))).length>0;
+ return vue==="journal"||(d.fictif?vue==="business":["travail","historique","livrables"].includes(vue));
+}
+const periode=()=>`<div class="switch" role="group" aria-label="Période">${Object.keys(d.fenetres).map(k=>{
+ const nom=k==="tout"?"Tout":k+" jours";
+ return `<button data-set="resultat" data-value="${k}" aria-pressed="${s.resultat===k}" aria-label="${nom}">${nom.replace("ours","<span>ours</span>")}</button>`;
+}).join("")}</div>`;
 const filtre = (champ,placeholder) => `<input type="search" data-filter="${champ}" value="${esc(s[champ]||"")}" aria-label="${esc(placeholder)}" placeholder="${esc(placeholder)}">`;
 const id = (rows,k)=>rows.find(x=>x.id===k);
 const params=new URLSearchParams(location.search);
-const noms={accueil:["Vue d’ensemble","home"],actions:["Actions du jour","plan"],travail:["Production","document"],historique:["Historique","clock"],business:["Résultats business","case"],
-  reporting:["Trafic Google","report"],geo:["Visibilité IA","spark"],indexation:["Indexation","web"],interventions:["Interventions","check"],
-  plan:["Plan d’action","plan"],engagements:["Engagements","review"],journal:["Rendez-vous","person"],livrables:["Livrables","folder"],sources:["Sources et contrôles","lock"]};
-const config={duree:"global",resultat:"28",unite:"semaine",groupe:"semaine",categorie:"redaction",genre:"tous",contenu:"",etat:"tous",
+const noms={accueil:["Vue d’ensemble","home"],actions:["Actions du jour","board"],travail:["Production","document"],historique:["Historique","clock"],business:["Résultats business","case"],
+  reporting:["Trafic Google","report"],geo:["Citations IA","spark"],indexation:["Indexation","web"],interventions:["Interventions","check"],
+  plan:["Plan d’action","list"],engagements:["Engagements","review"],journal:["Rendez-vous","person"],livrables:["Livrables","folder"],sources:["Sources et contrôles","lock"]};
+const config={resultat:"28",unite:"semaine",groupe:"semaine",categorie:"redaction",genre:"tous",contenu:"",etat:"tous",
   filtre:"tous",type:"tous",mot:"",tableau:"liste",chantier:"tous",surface:"pages",classe:"toutes",motGoogle:"",indic:"clics",direction:"tous",
-  test:"tous",relance:"tous",lettre:"",controle:"tous",motControle:"",index:"tous",pageIndex:"",vueIa:"toutes",avis:"",brouillon:"",prive:"",decision:"",etats:{},fermes:[],recherche:"",archive:"actions",
-  datation:"tous",month:"tous",mesure:"",modele:"",moteur:"tous",etatOps:"tous",prodMode:"detail",taille:60,archivesLimite:60,ordre:"recent"};
-let d,s,interne,nav,vue,cle,toast,retour,planche=[],modePanne=false;
+  test:"tous",relance:"tous",lettre:"",controle:"tous",motControle:"",index:"tous",pageIndex:"",vueIa:"toutes",brouillons:{},prive:"",fermes:[],recherche:"",archive:"actions",
+  datation:"tous",mesure:"",modele:"",colonne:"",moteur:"tous",etatOps:"tous",prodMode:"detail",taille:60,archivesLimite:60,ordre:"recent"};
+let d,s,interne,nav,vue,cle,toast,retour,planche=[],modePanne=false,recentes={actions:[],pages:{}},duJour=[],reponses={avis:{},etats:{}},envoi=false,arrive=false;
+const adresse=()=>d.domaine.endsWith(".localhost")?"Projet interne":d.domaine;
 const sauvegarder = ()=>{try{sessionStorage.setItem(cle,JSON.stringify(s));}catch{message("État conservé en mémoire dans cette page.");}};
 function message(t){clearTimeout(toast);$("#message").textContent=t;toast=setTimeout(()=>$("#message").textContent="",3500);}
 function exporter(nom,cols,lignes){
@@ -81,12 +108,13 @@ function enregistrer(nom,contenu,mime){
 }
 function contexte(){
  const fin=d.au;
- const complet=["global","tout"].includes(s.duree);
  const premier=add(d.debutActivite,-((new Date(d.debutActivite+"T12:00:00Z").getUTCDay()+6)%7));
- const debut=complet?premier:add(fin,1-Number(s.duree));
+ const debut=s.resultat==="tout"?premier:add(fin,1-Number(s.resultat));
  const mesure=d.fenetres[s.resultat];
- const inclut=x=>x>=debut&&x<=fin;
- return {d,s,interne,vue,fin,debut,inclut,mesure,esc,normal,fmt,delta,date,add,range,titre,ligne,bouton,go,lien,vider,champs,table,valeurs,options,filtre,id,icon,exporter,enregistrer,chemin,ouvrir,message};
+ const inclut=x=>d.fictif||x>=debut&&x<=fin;
+ // Une action du journal plus récente que le dossier prime sur l’attente qu’il indique.
+ const repris=c=>{const e=c.etapes.at(-1),jour=recentes.pages[c.url||c.cible];return e?.type==="attente"&&jour>=e.date?jour:"";};
+ return {d,s,interne,nav,vue,reponses,fin,debut,inclut,enCours,repris,mesure,aujourdhui:d.fictif?d.au:dateLocale(),adresse:adresse(),esc,normal,ton:interne?ton:tonClient,fmt,delta,date,add,range,titre,ligne,bouton,go,lien,vider,champs,table,valeurs,options,filtre,id,icon,exporter,enregistrer,chemin,ouvrir,message};
 }
 const chemin=fic=>`/${modePanne?"panne/":""}exports/${s.resultat}/${fic}`;
 const vueActuelle=()=>{const k=new URLSearchParams(location.search).get("vue");return Object.hasOwn(nav,k)?k:"accueil";};
@@ -106,9 +134,7 @@ function changer(v){
  const url=new URL(location.href);url.searchParams.set("vue",v);url.searchParams.delete("mode");url.searchParams.delete("semaine");url.searchParams.delete("fiche");
  if(v!==vue)history.pushState({},"",url);
  vue=v;rendu();window.scrollTo(0,0);page.focus({preventScroll:true});
-}
-function indicateur(type,cle,nom,val,suite){
- return `<button class="chiffre" data-open="${type}" data-id="${esc(cle)}"><span>${esc(nom)}${icon("right",14)}</span><strong>${esc(val)}</strong><small>${esc(suite)}</small></button>`;
+ actualiserPage();
 }
 function alerte(){
  return `<button class="qualite" data-open="couverture"><span></span>${d.fictif?"Simulation":d.projet&&!d.renseigne?"À renseigner":"Historique incomplet"}${icon("right",14)}</button>`;
@@ -126,7 +152,7 @@ function proposerDates(champ, archives){
  const format=new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric"});
  champ.value=jours.has(s.jourActions)?s.jourActions:aujourdHui;
  $("#dates-actions").innerHTML=[...jours].sort().reverse().map(jour=>{
-  const libelle=format.format(new Date(jour+"T12:00:00"));
+  const libelle=format.format(new Date(jour+"T12:00:00")).replace(/^1 /,"1er ");
   const texte=jour===aujourdHui?"Aujourd’hui · "+libelle:libelle;
   if(jour===champ.value) champ.textContent=texte;
   return `<button type="button" value="${jour}" aria-pressed="${jour===champ.value}">${texte}</button>`;
@@ -184,54 +210,76 @@ function initialiserDates(){
  });
 }
 async function chargerActions(){
- const champ = document.querySelector("#jour-actions");
- const liste = document.querySelector("#liste-actions");
- if(!champ || !liste || document.hidden) return;
- if(champ.dataset.aujourdhui!==dateLocale()) proposerDates(champ,champ.dataset.archives || "");
+ const champ=$("#jour-actions"),liste=$("#liste-actions");
+ if(!champ||!liste||document.hidden||panel.open)return;
+ if(champ.dataset.aujourdhui!==dateLocale())proposerDates(champ,champ.dataset.archives||"");
  const jour=champ.value;
- try {
-  const reponse=await fetch("/actions-jour?date="+encodeURIComponent(jour));
-  if(!reponse.ok) throw new Error();
+ try{
+  const reponse=await fetch("/actions-recentes?date="+encodeURIComponent(jour));
+  if(!reponse.ok)throw Error();
   const texte=await reponse.text();
-  if(champ.value===jour && liste.dataset.journal!==texte){
-   const ouverts=new Set([...liste.querySelectorAll("details[open]")].map(carte=>carte.dataset.cle));
-   liste.innerHTML=texte;
-   const archives=liste.querySelector(".colonnes-actions")?.dataset.jours || "";
-   if(archives!==champ.dataset.archives){
-    champ.dataset.archives=archives;
-    proposerDates(champ,archives);
-   }
-   for(const carte of liste.querySelectorAll("details")){
-    if(ouverts.has(carte.dataset.cle)) carte.open=true;
-   }
-   liste.dataset.journal=texte;
-  }
- } catch {
-  if(champ.value===jour){ delete liste.dataset.journal; liste.textContent="Le journal est momentanément indisponible."; }
+  if(champ.value!==jour||liste.dataset.journal===texte)return;
+  const recu=JSON.parse(texte),archives=recu.jours.join(" ");
+  duJour=recu.actions;liste.innerHTML=journee(contexte(),duJour,jour);
+  if(archives!==champ.dataset.archives){champ.dataset.archives=archives;proposerDates(champ,archives);}
+  liste.dataset.journal=texte;
+ }catch{
+  if(champ.value===jour){delete liste.dataset.journal;liste.textContent="Le journal est momentanément indisponible.";}
  }
 }
-document.addEventListener("visibilitychange", chargerActions);
-window.setInterval(chargerActions, 30000);
+// Dernières actions du journal. Renvoie vrai quand l’affichage doit changer.
+async function lireJournal(){
+ if(!interne||d.fictif||!$("#site-actif"))return false;
+ let lues;
+ try{
+  const reponse=await fetch("/actions-recentes");
+  if(!reponse.ok)throw Error();
+  lues=await reponse.json();
+ }catch{lues={...recentes,panne:true};}
+ if(JSON.stringify(lues)===JSON.stringify(recentes))return false;
+ recentes=lues;return true;
+}
+// Réponses du client et états du plan, gardés par le serveur. Renvoie vrai quand l’affichage doit changer.
+async function lireReponses(){
+ let lues;
+ try{
+  const reponse=await fetch("/reponses/"+d.identifiant);
+  if(!reponse.ok)throw Error();
+  lues=await reponse.json();
+ }catch{lues={...reponses,panne:true};}
+ if(JSON.stringify(lues)===JSON.stringify(reponses))return false;
+ reponses=lues;return true;
+}
+async function actualiserPage(){
+ if(!d||!["accueil","plan","engagements"].includes(vue)||document.hidden||panel.open||envoi)return;
+ arrive=(await Promise.all([lireJournal(),lireReponses()])).some(Boolean)||arrive;
+ // Une saisie en cours passe avant l’actualisation des cartes.
+ if(!arrive||panel.open||document.activeElement?.matches?.("input,select,textarea"))return;
+ arrive=false;rendu();
+}
+for(const actualiser of [chargerActions,actualiserPage]){
+ document.addEventListener("visibilitychange",actualiser);
+ window.setInterval(actualiser,30000);
+}
 function rendu(){
  const u=contexte();
- document.title=nav[vue][0]+" · "+d.nom;
+ document.title=d.nom+" · "+nav[vue][0];
  document.documentElement.style.setProperty("--blue",d.couleur);
- const choix=interne&&$("#site-actif");
- $("#company").innerHTML=choix?"SEOKB2<small>Consultant</small>":esc(d.nom)+`<small>${d.fictif?"Exemple fictif":esc(d.domaine)}</small>`;
+ $("#company").innerHTML=esc(d.nom)+`<small>${interne&&$("#site-actif")?"Consultant":d.fictif?"Exemple fictif":esc(adresse())}</small>`;
  $("#client").textContent=d.nom;$("#current").textContent=nav[vue][0];
  $("#navigation").innerHTML=Object.entries(nav).map(([k,[label,ic]])=>`<button data-view="${k}" ${k===vue?'aria-current="page"':""}>${icon(ic)}${esc(label)}</button>`).join("");
- const filtres=d.fictif?{"28":"28 jours","91":"91 jours"}:{global:mobile.matches?"Suivi · 28 j":"Tout le travail · Google 28 j",tout:mobile.matches?"Tout":"Toutes les dates","7":"7 jours","28":"28 jours","91":"91 jours"};
- $("#dates").innerHTML=options("duree",filtres,"Période globale");
- $("#dates").title=s.duree==="global"?"Tous les travaux et les 28 derniers jours Google":"Appliqué aux sources dont les dates sont disponibles";
+ const dates=periodeUtile();
+ $("#dates").innerHTML=dates?periode():"";
  $("#audience").innerHTML=interne?`<button class="btn" data-act="ouvrirClient">${icon("person",16)}<span>Vue client</span></button>`:`<span class="ident">${icon("person",16)}Client</span>`;
  const vues={travail:production,historique};
  const journal=vue==="actions";
- $("#dates").hidden=journal;
  let contenu;
  if(journal){
   contenu='<div class="home-title">'+titre("Actions du jour",d.nom)+'</div><div class="journal-actions"><div class="ligne-date"><label for="jour-actions">Date du suivi</label><div class="choix-date"><button type="button" id="jour-actions" aria-controls="dates-actions" aria-expanded="false"></button><div id="dates-actions" hidden></div></div></div><div id="liste-actions"></div></div>';
+ }else if(vue==="accueil"){
+  contenu=ensemble(u,recentes,dates);
  }else{
-  contenu=vueProjet(u,nav[vue][0],vues[vue])+(vue==="accueil"?champPrive(u):"");
+  contenu=vueProjet(u,nav[vue][0],vues[vue]);
  }
  const stamp=d.projet&&!d.renseigne?"Relevé en attente":date(d.au)+" "+d.au.slice(0,4);
  page.innerHTML=`${d.fictif?`<div class="demo">${esc(d.nom)} · Données fictives ${interne?bouton(modePanne?"Rétablir le CRM":"Simuler une panne CRM","crm","btn"):""}</div>`:""}${contenu}
@@ -251,19 +299,25 @@ function recherche(terme){
   ...d.travaux.map(a=>["activite",a.id,a.titre,a.categorie]),
   ...d.appels.map(a=>["call",a.id,a.titre,"Rendez-vous"]),
   ...d.engagements.map(a=>["engagement",a.id,a.titre,"Engagement"]),
-  ...d.livrables.map(a=>["document",a.id,a.titre,"Livrable"]),
-  ...(d.geo?.groupes||[]).map(q=>["question",q.id,q.question,"Visibilité IA"])];
+  ...remis({d}).filter(a=>a.open==="document").map(a=>["document",a.id,a.titre,"Livrable"]),
+  ...(d.geo?.groupes||[]).map(q=>["question",q.id,q.question,"Citations IA"]),
+  ...recentes.actions.map(x=>["suivi",x.cle,x.titre,"Actions du jour · "+x.statut])];
  const selection=donnees.filter(item=>normal(item.slice(2).join(" ")).includes(normal(terme.trim())));
  return selection.map(([type,k,nom,quoi])=>`<button class="related" data-open="${type}" data-id="${esc(k)}"><span>${esc(nom)}<small>${esc(quoi)}</small></span>${icon("right",15)}</button>`).join("")||vider("Aucun résultat dans cette édition.");
 }
+// Le module réservé au consultant applique le choix et actualise les images.
+const choixIcone=()=>!interne||!$("#site-actif")?"":`<h3>Logo</h3><div class="choix-icone"><img src="/icone" width="48" height="48" alt="Logo actuel de ${esc(d.nom)}"><div>
+ ${d.fictif||d.domaine.endsWith(".localhost")?"":'<button class="btn" data-icone="actualiser">Logo du site</button>'}
+ <button class="btn" data-icone="degrade">Carré bleu</button><button class="btn" data-icone="image">Choisir une image</button></div></div><p id="etat-icone" class="source" role="status"></p>`;
 function panneau(type,k){
  const u=contexte();
+ if(type==="suivi")return panneauSuivi(u,[...(vue==="actions"?duJour:[]),...recentes.actions],k);
  if(d.projet){
   const fiche=panneauProjet(u,type,k);
   if(fiche)return fiche;
  }
  if(type==="recherche")return ["Rechercher",`<input type="search" id="query" aria-label="Rechercher dans le dossier" placeholder="Titre, tâche, question, engagement…" value="${esc(s.recherche)}"><div id="findings">${recherche(s.recherche)}</div>`];
- if(type==="reset")return [d.projet?"Réinitialiser cet onglet ?":"Réinitialiser l’essai ?",`<p>${d.projet?"Cette action efface les filtres et les notes de cet onglet. Le projet reste enregistré.":"Cela efface, dans cet onglet, les filtres, les notes et les essais de décision."}</p><div class="actions">${bouton("Annuler","close","btn")}${bouton("Réinitialiser","confirmer","btn primary")}</div>`];
+ if(type==="reset")return ["Réinitialiser cet onglet ?",`<p>Cette action efface les filtres et les ${interne?"notes":"saisies en cours"} de cet onglet. ${d.projet?"Le projet et les réponses enregistrées":interne?"Les réponses du client et les états du plan":"Vos réponses enregistrées"} restent.</p><div class="actions">${bouton("Annuler","close","btn")}${bouton("Réinitialiser","confirmer","btn primary")}</div>`];
  if(type==="preuve"){
   const q=d.sources[k];if(!q)return ["Source absente",vider("La pièce demandée n’est pas dans cette édition.")];
   return [q.nom,`<p>${esc(q.description)}</p>${champs([["Arrêt de la source",date(q.fin,true)+" "+q.fin.slice(0,4)],["Domaine",d.domaine],["Référence",k]])}
@@ -280,7 +334,7 @@ function ouvrir(type,k="",ajouter=true){
  const [nom,corps]=panneau(type,k);
  panel.innerHTML=`<div class="panel-bar">${planche.length>1?bouton("Retour","back","back","back"):`<span>${esc(d.nom)}</span>`}
  <button class="icon" data-act="close" aria-label="Fermer">${icon("close",21)}</button></div><div class="panel-body">
- <h2 id="panelTitle" tabindex="-1">${esc(nom)}</h2>${corps}</div>`;
+ <h2 id="panelTitle" tabindex="-1">${esc(nom)}</h2>${corps}${type==="mission"?choixIcone():""}</div>`;
  if(!panel.open)panel.showModal();panel.scrollTop=0;
  (type==="recherche"?$("#query"):$("#panelTitle")).focus({preventScroll:true});
 }
@@ -290,18 +344,12 @@ function mettreAJour(champ,valeur){
   const propre=new URL(location.href);propre.searchParams.delete("semaine");history.replaceState({},"",propre);
  }
  s[champ]=valeur;
- if(["duree","resultat"].includes(champ)){
-  if(champ==="duree")s.resultat=valeur==="global"?d.defaut:valeur;
-  else s.duree=valeur;
-  if(s.duree==="global")s.month="tous";
-  if(!d.fenetres[s.resultat])s.resultat=d.defaut;
- }
- if(["duree","resultat","groupe","type","archive","datation","month","motControle","ordre"].includes(champ))s.taille=60;
- if(["duree","resultat","genre","categorie","unite","etat"].includes(champ))s.fermes=[];
+ if(["resultat","groupe","type","archive","datation","motControle","ordre"].includes(champ))s.taille=60;
+ if(["resultat","genre","categorie","unite","etat"].includes(champ))s.fermes=[];
  sauvegarder();rendu();
 }
 function standard(){
- const depart={...config,etats:{},fermes:[],duree:d.fictif?d.defaut:"global",resultat:d.defaut};
+ const depart={...config,brouillons:{},fermes:[],resultat:d.defaut};
  try{return {...depart,...JSON.parse(sessionStorage.getItem(cle)||"{}")};}catch{return depart;}
 }
 async function charger(){
@@ -313,6 +361,7 @@ async function charger(){
  d=await reponse.json();interne=d.role==="consultant";
  if(!d.evenements.every(e=>e.mission===d.id))throw Error("Dossier non concordant");
  cle=`suivi-v8:${d.id}:${d.role}`;
+ recentes={actions:[],pages:{}};reponses={avis:{},etats:{}};
  s=standard();
  // Les éditions archivées et les filtres mémorisés utilisent encore l’ancien libellé.
  for(const contenu of d.contenus){
@@ -320,17 +369,15 @@ async function charger(){
  }
  if(s.etat==="Remis") s.etat="Non publié";
  if(!d.fenetres[s.resultat])s.resultat=d.defaut;
- if(s.duree==="global"&&s.resultat==="tout")s.duree="tout";
  nav=Object.fromEntries(Object.entries(noms).filter(([k])=>(k!=="actions"||(interne&&!d.fictif&&$("#site-actif")))&&(k!=="sources"||interne)&&(d.projet||((k!=="travail"||d.contenus.length)&&(k!=="indexation"||d.indexation)))));
  if(d.projet){
   document.querySelector('[data-act="preview"]').hidden=true;
-  document.querySelector('[data-act="reset"]').textContent="Réinitialiser cet onglet";
  }
  vue=vueActuelle();
- if(d.fictif&&s.duree==="global")s.duree=d.defaut;
+ await Promise.all([lireJournal(),lireReponses()]);
  const semaine=courante.get("semaine");
  const selection=vue==="travail"&&semaine&&/^\d{4}-\d\d-\d\d$/.test(semaine)&&semaine<=d.au&&semaine>=add(d.debutActivite,-6);
- if(selection)Object.assign(s,{duree:"global",resultat:d.defaut,categorie:"redaction",unite:"semaine",genre:"tous",etat:"tous",contenu:"",fermes:[]});
+ if(selection)Object.assign(s,{resultat:"tout",categorie:"redaction",unite:"semaine",genre:"tous",etat:"tous",contenu:"",fermes:[]});
  rendu();
  const fiche=courante.get("fiche");
  if(vue==="accueil"&&(fiche==="mission"||fiche==="edition"))ouvrir(fiche,"");
@@ -354,12 +401,36 @@ function modifierVue(mode){
  if(mode)url.searchParams.set("crm","indisponible");else url.searchParams.delete("crm");
  location.assign(url.href);
 }
-function reponse(valeur){
- if(interne)return;
- if(valeur==="retour"&&!s.brouillon.trim()){
-  $("#commentError").textContent="Indiquez le changement souhaité.";$("#avis").focus();return;
+// Enregistrer une réponse ou un état. Renvoie le motif d’un échec, sinon une chaîne vide.
+async function enregistrerReponse(sujet,valeur,remarque=""){
+ const poster=()=>fetch("/reponses/"+d.identifiant,{method:"POST",headers:{"Content-Type":"application/json","X-Projet":reponses.cle||""},body:JSON.stringify({sujet,valeur,remarque})});
+ envoi=true;
+ try{
+  let recu=await poster();
+  // Le service a redémarré depuis l’ouverture de la page : la clé d’écriture a changé.
+  if(recu.status===403){await lireReponses();recu=await poster();}
+  if(!recu.ok)return await recu.text()||"L’enregistrement a échoué. Rechargez la page, puis réessayez.";
+  reponses=await recu.json();return "";
+ }catch{return "Le suivi ne répond pas. L’enregistrement n’est pas confirmé.";}
+ finally{envoi=false;}
+}
+async function repondre(sujet,valeur){
+ if(envoi)return;
+ const remarque=(s.brouillons[sujet]||"").trim();
+ if(aPreciser.includes(valeur)&&!remarque){
+  $("#commentError").textContent=valeur==="question"?"Écrivez votre question.":"Indiquez la modification souhaitée.";$("#avis").focus();return;
  }
- s.decision=valeur;s.avis=s.brouillon.trim();sauvegarder();panel.close();rendu();message("Avis enregistré dans cet onglet. Aucun envoi.");
+ const souci=await enregistrerReponse(sujet,valeur,remarque);
+ if(souci){$("#commentError").textContent=souci;return;}
+ if(valeur)delete s.brouillons[sujet];
+ sauvegarder();panel.close();rendu();
+ message(interne?"Le client peut répondre de nouveau.":valeur?"Réponse enregistrée. Votre consultant la voit dans son suivi.":"Réponse retirée.");
+}
+async function noterEtat(id,valeur){
+ if(envoi)return;
+ const souci=await enregistrerReponse("action:"+id,valeur);
+ rendu();ouvrir("action",id,false);$("#etatAction")?.focus();
+ if(souci)$("#commentError").textContent=souci;else message("État enregistré.");
 }
 const commandes={
  menu:basculerMenu,close:()=>panel.close(),back:()=>{planche.pop();ouvrir(...planche.at(-1),false);},
@@ -381,7 +452,7 @@ document.addEventListener("click",event=>{
  if(a.view)return changer(a.view);
  if(a.open)return ouvrir(a.open,a.id);
  if(a.set){
-  mettreAJour(a.set,a.value);
+  mettreAJour(a.set,a.set==="colonne"&&s.colonne===a.value?"":a.value);
   $(`button[data-set="${a.set}"][data-value="${a.value}"]`)?.focus({preventScroll:true});return;
  }
  if(a.prod){
@@ -392,20 +463,17 @@ document.addEventListener("click",event=>{
   if(bloc.tagName==="DETAILS")bloc.open=true;
   bloc.scrollIntoView({block:"start"});(bloc.querySelector("summary")||bloc).focus({preventScroll:true});return;
  }
- if(a.decision)return reponse(a.decision);
+ if(a.sujet)return repondre(a.sujet,a.reponse);
 });
 document.addEventListener("change",event=>{
  const b=event.target;
  if(b.dataset.champ)return mettreAJour(b.dataset.champ,b.value);
- if(b.id==="etatAction"&&interne){
-   const [type,id]=planche.at(-1);
-   s.etats[id]=b.value;sauvegarder();rendu();ouvrir(type,id,false);$("#etatAction")?.focus();
- }
+ if(b.id==="etatAction")return noterEtat(planche.at(-1)[1],b.value);
 });
 document.addEventListener("input",event=>{
  const {id,value,dataset}=event.target;
  if(id==="query"){s.recherche=value;$("#findings").innerHTML=recherche(value);}
- if(id==="avis"){s.brouillon=value;$("#commentError").textContent="";}
+ if(id==="avis"){s.brouillons[dataset.sujet]=value;$("#commentError").textContent="";}
  if(id==="prive"&&interne)s.prive=value;
  if(dataset.filter){
   const caret=event.target.selectionStart,k=dataset.filter;

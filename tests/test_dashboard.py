@@ -1,5 +1,6 @@
 """Suivi portable sur pièces fictives et ports locaux éphémères."""
 import json
+import re
 import socket
 import sys
 import tempfile
@@ -42,8 +43,17 @@ class Suivi(unittest.TestCase):
             q = s.sites[s.principal]["ports"][1]
             self.assertIn("Texte du coffre", self.get(p,"/note?path=wiki/test.md")[1])
             self.assertIn("test.md", self.get(p,"/?q=texte")[1])
+            self.assertIn('<link rel="icon" href="/favicon.svg">', self.get(p,"/?q=texte")[1])
+            for port in (p,q):
+                attente, vus = ["app.js"], set()
+                while attente:
+                    nom = attente.pop()
+                    statut, texte = self.get(port,"/"+nom)
+                    self.assertEqual(200,statut,nom)
+                    vus.add(nom)
+                    attente += set(re.findall(r'from "\./([\w.]+)"',texte))-vus
             self.assertEqual(403, self.get(p,"/dossier.json",Origin=f"http://localhost:{q}")[0])
-            for path in ("/note?path=wiki/test.md","/actions-jour","/choix-projets","/modele.json","/sites.js"):
+            for path in ("/note?path=wiki/test.md","/actions-recentes","/choix-projets","/modele.json","/sites.js","/icone/"+s.principal):
                 self.assertEqual(404,self.get(q,path)[0])
             self.assertNotIn("registre",json.loads(self.get(q,"/dossier.json")[1]))
             with self.assertRaises(ValueError):
@@ -69,14 +79,22 @@ class Suivi(unittest.TestCase):
         noter(1,"Réalisé")
         hier = self.au-timedelta(days=15)
         noter(3,jour=hier)
-        contenu = journal_actions.rendu(base,"exemple.test",self.au)
-        self.assertEqual(1,contenu.count("Tâche 1"))
-        self.assertIn("Réalisé <small>1",contenu)
-        self.assertIn(hier.isoformat(),contenu)
-        self.assertNotIn("Tâche 3",contenu)
-        self.assertNotIn("session",contenu)
-        self.assertNotIn("référence",contenu)
-        self.assertNotIn("Tâche",journal_actions.rendu(base,"autre.test",self.au))
+        lu = journal_actions.recentes(base,"exemple.test",self.au)
+        cartes = {x["cle"]:x for x in lu["actions"]}
+        self.assertEqual(3,len(lu["actions"]))
+        self.assertEqual(("Réalisé","Bilan"),(cartes["1"]["statut"],cartes["1"]["bilan"]))
+        # Une action ouverte reste affichée les jours suivants, à la date de sa dernière étape.
+        self.assertEqual(("En cours",hier.isoformat()),(cartes["3"]["statut"],cartes["3"]["jour"]))
+        self.assertEqual([self.au.isoformat(),hier.isoformat()],lu["jours"])
+        self.assertEqual([],journal_actions.recentes(base,"exemple.test",hier-timedelta(days=1))["actions"])
+        self.assertNotIn("session",json.dumps(lu,ensure_ascii=False))
+        self.assertNotIn("référence",json.dumps(lu,ensure_ascii=False))
+        # Reprendre la clé clôt l’action et ne laisse aucune carte ouverte derrière elle.
+        noter(3,"Réalisé")
+        reste = journal_actions.recentes(base,"exemple.test",self.au)["actions"]
+        self.assertEqual([("3","Réalisé",self.au.isoformat())],[(x["cle"],x["statut"],x["jour"]) for x in reste if x["cle"]=="3"])
+        self.assertEqual([],journal_actions.ouvertes(base,"exemple.test",self.au))
+        self.assertEqual(dict(actions=[],jours=[],pages={}),journal_actions.recentes(base,"autre.test",self.au))
 
     def test_mesures(self):
         jours = [dict(date=(self.au-timedelta(days=i)).isoformat(),clics=3,impressions=10,position=2,public=True) for i in range(14)]
@@ -96,6 +114,10 @@ class Suivi(unittest.TestCase):
         d = projets.edition(self.site,"client",self.lot)
         self.assertEqual("Non publié",d["contenus"][0]["statut"])
         self.assertEqual(2,len(d["evenements"]))
+        self.lot["points"] = [dict(id=cle,rubrique="interventions",titre="Titres corrigés",statut=statut,date=self.au.isoformat(),
+                                   detail="Dix pages",source="Pièce",public=True) for cle,statut in (("faite","Publié"),("retiree","Annulé"))]
+        points = {x["id"]:x.get("controles") for x in projets.edition(self.site,"client",self.lot)["points"]}
+        self.assertEqual({"point-faite":[(self.au+timedelta(days=n)).isoformat() for n in (7,28,56,91)],"point-retiree":None},points)
         self.lot["mission"]="autre"
         with self.assertRaises(ValueError):
             projets.edition(self.site,"consultant",self.lot)

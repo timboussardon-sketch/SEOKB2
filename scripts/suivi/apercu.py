@@ -3,8 +3,8 @@ from datetime import date
 import journal_actions
 import json
 import re
-import html
 import secrets
+import sqlite3
 import threading
 from contextlib import ExitStack
 from pathlib import Path
@@ -13,25 +13,32 @@ from urllib.parse import urlsplit, parse_qs, urlencode
 import notes
 from stockage import VUES
 import atelier
+import icones
 import projets
+import reponses
 
 ICI=Path(__file__).resolve().parent
 FICHIERS={'/':ICI/'portail.html',
-          **{'/'+f:ICI/f for f in ('app.js','portail.css','suivi.css','pilotage.js','resultats.js','production.js','projet.js')}}
+          **{'/'+f:ICI/f for f in ('app.js','portail.css','suivi.css','etats.js','pilotage.js','resultats.js','production.js','projet.js','ensemble.js','ensemble.css')}}
 TYPES={'.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.html':'text/html',
-       '.json':'application/json','.txt':'text/plain','.pdf':'application/pdf',
+       '.json':'application/json','.txt':'text/plain',
        '.md':'text/markdown','.csv':'text/csv'}
+BINAIRES={'.pdf':'application/pdf','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg',
+          '.gif':'image/gif','.ico':'image/x-icon'}
 
 
 class EcranProjet(ThreadingHTTPServer):
     """Une paire d'adresses stables, sans route vers les pièces d'un autre projet."""
     daemon_threads = True
+    icones = None
+    reponses = None
 
     def __init__(self, site, role, recette, port):
         self.mandat = site["id"]
         self.role = role
         self.prive = role == "consultant"
         self.recette = recette
+        self.jeton = secrets.token_urlsafe(32)
         super().__init__(("127.0.0.1", port), Apercu)
 
     def preparer(self, edition, portefeuille, client, repertoire):
@@ -52,11 +59,14 @@ class Portefeuille(ThreadingHTTPServer):
     prive=True
     mandat=None
     daemon_threads=True
-    def __init__(self,recette=False,port=0,repertoire=None,racine=None,principal=None):
+    def __init__(self,recette=False,port=0,repertoire=None,racine=None,principal=None,chercher=None):
         self.recette=recette
         self.principal = principal
         self.racine = racine
         self.repertoire = repertoire
+        self.icones = repertoire.parent / "icones" if repertoire is not None else None
+        self.reponses = repertoire.parent / "reponses.sqlite" if repertoire is not None else None
+        self.chercher = chercher
         self.jeton = secrets.token_urlsafe(32)
         self.verrou = threading.RLock()
         self.sites = {}
@@ -73,6 +83,15 @@ class Portefeuille(ThreadingHTTPServer):
             except Exception:
                 self.server_close()
                 raise
+            self.chercher_icones([s["domaine"] for s in self.projets() if not s.get("fictif")])
+
+    def chercher_icones(self, domaines, attente=0):
+        """Compléter les icônes manquantes à part. Un site lent ne retarde ni le démarrage ni une réponse."""
+        manquants = [d for d in domaines if icones.a_chercher(self.icones, d)] if self.chercher else []
+        if manquants:
+            fil = threading.Thread(target=lambda: [self.chercher(self.icones, d) for d in manquants], daemon=True)
+            fil.start()
+            fil.join(attente)
 
     def ouvrir(self, site, nouveau=False):
         with self.verrou, ExitStack() as pile:
@@ -91,6 +110,7 @@ class Portefeuille(ThreadingHTTPServer):
             site = dict(site, ports=ports)
             for ecran, edition in zip(ecrans, editions, strict=True):
                 ecran.preparer(edition, self, ports[1], self.repertoire)
+                ecran.icones, ecran.reponses = self.icones, self.reponses
                 lancer(ecran)
                 pile.callback(ecran.shutdown)
             if nouveau:
@@ -132,27 +152,71 @@ class Apercu(BaseHTTPRequestHandler):
         if self.server.prive:
             return getattr(self.server, "portefeuille", None)
 
-    def do_POST(self):
-        srv = self.server
-        registre = self.portefeuille()
-        if not registre or registre.repertoire is None or self.path != "/sites":
-            return self.reponse(404)
-        host = self.headers.get("Host")
-        if (host not in (f"localhost:{srv.server_port}", f"127.0.0.1:{srv.server_port}")
+    def edition(self, identifiant):
+        return next((d for _, d, _ in self.server.vues.values() if d["identifiant"] == identifiant), None)
+
+    def refuse(self, jeton):
+        """Seule la page servie à cette adresse peut enregistrer."""
+        port, host = self.server.server_port, self.headers.get("Host")
+        return (host not in (f"localhost:{port}", f"127.0.0.1:{port}")
                 or self.headers.get("Origin") != f"http://{host}"
                 or self.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin"
-                or not secrets.compare_digest(self.headers.get("X-Projet", "").encode(), registre.jeton.encode())):
-            return self.reponse(403)
+                or not secrets.compare_digest(self.headers.get("X-Projet", "").encode(), jeton.encode()))
+
+    def lire_json(self, limite):
+        """Corps de la demande, ou rien s’il est illisible ou trop long."""
         taille = self.headers.get("Content-Length", "")
         if (self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding")
-                or not re.fullmatch(r"[1-9][0-9]{0,4}", taille) or int(taille) > 8192):
-            return self.reponse(400)
+                or not re.fullmatch(r"[1-9][0-9]{0,4}", taille) or int(taille) > limite):
+            return None
+        self.connection.settimeout(5)
         try:
-            self.connection.settimeout(5)
-            demande = json.loads(self.rfile.read(int(taille)).decode("utf-8"))
-            port = registre.ouvrir(projets.fiche(demande), nouveau=True)
-        except (UnicodeError, json.JSONDecodeError, RecursionError):
-            return self.reponse(400, "Données illisibles.".encode())
+            return json.loads(self.rfile.read(int(taille)).decode("utf-8"))
+        except (ValueError, RecursionError):
+            return None
+
+    def repondre(self, identifiant):
+        """Réponse du client ou état du plan, selon la vue qui l’enregistre."""
+        d, base = self.edition(identifiant), self.server.reponses
+        if not d:
+            return self.reponse(409, "Ce suivi a changé. Rechargez la page avant de répondre.".encode())
+        try:
+            demande = self.lire_json(16384)
+            if demande is None:
+                return self.reponse(400, "Réponse illisible.".encode())
+            if base is None:
+                raise OSError("Aucun registre")
+            reponses.enregistrer(base, d, demande)
+            return self.lire_reponses(d)
+        except ValueError as err:
+            return self.reponse(422, str(err).encode())
+        except (OSError, sqlite3.Error):
+            return self.reponse(503, "L’enregistrement a échoué sur ce poste. Réessayez.".encode())
+
+    def lire_reponses(self, d):
+        contenu = dict(reponses.lire(self.server.reponses, d), cle=self.server.jeton)
+        return self.reponse(200, json.dumps(contenu, ensure_ascii=False).encode(), ".json")
+
+    def do_POST(self):
+        srv = self.server
+        cible = re.fullmatch(r"/reponses/([0-9a-f]{16})", self.path)
+        if cible and not isinstance(srv, Portefeuille):
+            return self.reponse(403) if self.refuse(srv.jeton) else self.repondre(cible[1])
+        registre = self.portefeuille()
+        if (not registre or registre.repertoire is None or self.path not in ("/sites", "/icone", "/icone/actualiser", "/icone/degrade")
+                or (self.path != "/sites" and isinstance(srv, Portefeuille))):
+            return self.reponse(404)
+        if self.refuse(registre.jeton):
+            return self.reponse(403)
+        if self.path != "/sites":
+            return self.changer_icone(registre, self.headers.get("Content-Length", ""))
+        try:
+            demande = self.lire_json(8192)
+            if demande is None:
+                return self.reponse(400, "Données illisibles.".encode())
+            site = projets.fiche(demande)
+            port = registre.ouvrir(site, nouveau=True)
+            registre.chercher_icones([site["domaine"]], attente=4)
         except ValueError as err:
             return self.reponse(422, str(err).encode())
         except FileExistsError:
@@ -160,6 +224,35 @@ class Apercu(BaseHTTPRequestHandler):
         except OSError:
             return self.reponse(503, "Impossible de réserver les deux vues sur ce poste.".encode())
         return self.reponse(201, json.dumps({"port": port}).encode(), ".json")
+
+    def changer_icone(self, registre, taille):
+        """Favicon du site, carré bleu ou image choisie sur ce poste."""
+        domaine = self.server.vues["courant"][1]["domaine"]
+        try:
+            if self.path == "/icone/actualiser":
+                if not registre.chercher:
+                    return self.reponse(503, "Lecture du site suspendue sur ce poste.".encode())
+                resultat = registre.chercher(registre.icones, domaine)
+                if resultat["etat"] != "trouvée":
+                    return self.reponse(422, resultat["raison"].encode())
+            elif self.path == "/icone/degrade":
+                icones.degrader(registre.icones, domaine)
+            else:
+                if self.headers.get("Transfer-Encoding") or not re.fullmatch(r"[1-9][0-9]{0,6}", taille):
+                    return self.reponse(400)
+                if int(taille) > icones.LIMITE:
+                    return self.reponse(422, "Choisissez une image de 512 Ko au plus.".encode())
+                self.connection.settimeout(5)
+                icones.ranger(registre.icones, domaine, self.rfile.read(int(taille)))
+        except ValueError as err:
+            return self.reponse(422, str(err).encode())
+        except OSError:
+            return self.reponse(503, "Le logo n’a pas pu être enregistré sur ce poste.".encode())
+        return self.reponse(204)
+
+    def image(self, dossier, site):
+        """Le logo du site, ou le carré bleu quand aucune image n’est rangée."""
+        return self.reponse(200, *(icones.lire(dossier, site["domaine"]) or (icones.CARRE, ".svg")))
 
     def do_HEAD(self):self.do_GET()
     def do_GET(self):
@@ -182,10 +275,15 @@ class Apercu(BaseHTTPRequestHandler):
                 return self.reponse(403)
         if self.headers.get('Origin') not in (None,'http://'+host):return self.reponse(403)
         try:
+            if chemin == '/favicon.svg':
+                return self.reponse(200, icones.CARRE, '.svg')
             registre = self.portefeuille()
             if registre and chemin in ('/sites.css', '/sites.js'):
                 fichier = ICI/chemin[1:]
                 return self.reponse(200, fichier.read_bytes(), fichier.suffix)
+            if registre and chemin.startswith('/icone/'):
+                site = next((s for s in registre.projets() if s['id'] == chemin[7:]), None)
+                return self.image(registre.icones, site) if site else self.reponse(404)
             if isinstance(srv, Portefeuille):
                 if chemin in ('/', '/note') and hasattr(srv, 'actif'):
                     return self.reponse(302, lien=f'http://localhost:{srv.actif}{self.path}')
@@ -203,21 +301,21 @@ class Apercu(BaseHTTPRequestHandler):
                 return self.reponse(200,registre.tableau(srv),'.html')
             if registre and chemin=='/choix-projets':
                 return self.reponse(200,atelier.choix(registre.projets(), srv.mandat).encode(),'.html')
-            if chemin == "/actions-jour" and srv.prive and registre and registre.repertoire:
+            if chemin == "/actions-recentes" and srv.prive and registre and registre.repertoire:
                 jour = date.fromisoformat(parse_qs(demande.query).get("date", [date.today().isoformat()])[0])
-                domaine_actif = srv.vues["courant"][1]["domaine"]
-                base = registre.repertoire.parent / "journal-actions.sqlite"
-                fragment = journal_actions.rendu(base, domaine_actif, jour)
-                return self.reponse(200, fragment.encode(), ".html")
+                lignes = journal_actions.recentes(registre.repertoire.parent / "journal-actions.sqlite",
+                                                  srv.vues["courant"][1]["domaine"], jour)
+                return self.reponse(200, json.dumps(lignes, ensure_ascii=False).encode(), ".json")
+            cible = re.fullmatch(r"/reponses/([0-9a-f]{16})", chemin)
+            if cible:
+                d = self.edition(cible[1])
+                return self.lire_reponses(d) if d else self.reponse(409)
             if chemin in FICHIERS:
                 fichier=FICHIERS[chemin]
                 return self.reponse(200,fichier.read_bytes(),fichier.suffix)
             _,d,donnees_json=srv.vues["courant"]
             if chemin=='/dossier.json':return self.reponse(200,donnees_json,'.json')
-            if chemin=='/identite.svg':
-                svg=(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="{d["couleur"]}"/>'
-                    f'<text x="24" y="34" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif" text-anchor="middle" font-weight="700" font-size="27" fill="white">{html.escape(d["nom"][0])}</text></svg>').encode()
-                return self.reponse(200,svg,'.svg')
+            if chemin=='/icone':return self.image(srv.icones,d)
             if isinstance(srv,EcranProjet):
                 if srv.prive and chemin=='/modele.json':
                     structure = dict(mission=d['id'], domaine=d['domaine'], au=d['au'],
@@ -225,6 +323,8 @@ class Apercu(BaseHTTPRequestHandler):
                     return self.reponse(200,json.dumps(structure,indent=2).encode(),'.json',nom='suivi.json')
         except (OSError,ValueError,KeyError):
             return self.reponse(404)
+        except sqlite3.Error:
+            return self.reponse(503)
         return self.reponse(404)
 
     def reponse(self,code,octets=b'',extension='.txt',nom=None,lien=None,inline=False):
@@ -236,7 +336,7 @@ class Apercu(BaseHTTPRequestHandler):
         self.send_header('X-Robots-Tag','noindex, nofollow')
         frame="'self'" if self.server.recette else "'none'"
         self.send_header('Content-Security-Policy',"default-src 'none'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'self'; form-action 'none'; frame-src "+frame+"; frame-ancestors "+frame)
-        self.send_header('Content-Type',TYPES[extension]+('' if extension=='.pdf' else '; charset=utf-8'))
+        self.send_header('Content-Type',BINAIRES.get(extension) or TYPES[extension]+'; charset=utf-8')
         if nom:self.send_header('Content-Disposition',('inline' if inline else 'attachment')+'; filename="'+nom+'"')
         if lien:self.send_header('Location',lien)
         self.send_header('Content-Length',str(len(octets)))

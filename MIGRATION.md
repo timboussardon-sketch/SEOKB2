@@ -1,3 +1,7 @@
+## 2.17.0
+
+Arrêter le dashboard ouvert avant la mise à jour. Exécuter `python3 .seokb/runtime/update.py`, puis `python3 .seokb/runtime/doctor.py`. Relancer `python3 -X utf8 .seokb/runtime/dashboard.py --ouvrir` depuis le coffre. Si l’ancien dashboard est resté ouvert, la commande le signale et s’arrête. Les fiches des sites, les relevés `suivi.json`, le journal des actions et leurs adresses restent en place. Au premier démarrage, le dashboard cherche le logo de chaque site. Sans connexion, il s’ouvre avec le carré bleu.
+
 ## 2.14.0
 
 Fermer le serveur précédent. Exécuter `python3 .seokb/runtime/update.py`, puis `python3 .seokb/runtime/doctor.py`. Relancer `python3 .seokb/runtime/dashboard.py --ouvrir` depuis le coffre. Les dossiers de mission restent en place. La nouvelle interface conserve les notes via Notes du coffre. Le registre et le journal dans `.seokb/suivi/` restent hors du manifeste de mise à jour.

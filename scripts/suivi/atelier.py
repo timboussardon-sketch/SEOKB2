@@ -1,6 +1,10 @@
 import html
 from projets import COULEURS
 esc=html.escape
+def adresse(domaine):
+    return "Projet interne" if domaine.endswith(".localhost") else domaine
+
+
 def choix(sites, actif):
     """N’envoyer que les identités et les liens des vues consultant."""
     lignes = []
@@ -9,9 +13,9 @@ def choix(sites, actif):
         if site.get("fictif") and not exercices:
             lignes.append('<p class="exemples">Exemples fictifs</p>')
             exercices = True
-        nom, domaine = esc(site["nom"]), esc(site["domaine"])
+        nom, domaine = esc(site["nom"]), esc(adresse(site["domaine"]))
         identite = f'<span><strong>{nom}</strong><small>{domaine}</small></span>'
-        icone = f'<span aria-hidden="true" class="pastille" style="background:{site["couleur"]}">{esc(site["nom"][0].upper())}</span>'
+        icone = f'<img width="23" height="23" src="/icone/{esc(site["id"])}" alt="" loading="lazy">'
         if not site.get("port"):
             lignes.append(f'<div data-site class="indisponible">{icone}<span>{nom}<small>Accès suspendu</small></span></div>')
             continue
@@ -22,13 +26,11 @@ def choix(sites, actif):
 
 
 def selecteur(actif, liste):
-    nom, domaine = esc(actif["nom"]), esc(actif["domaine"])
-    logo = '<img width="28" height="28" src="/identite.svg" alt="">'
+    nom, domaine = esc(actif["nom"]), esc(adresse(actif["domaine"]))
     return f"""<div id="choix-site">
       <button type="button" id="site-actif" aria-expanded="false" aria-controls="autres-sites"
         aria-label="Site actif · {nom} · Changer de projet" title="{nom} · {domaine}">
-        {logo}
-        <span><small>Site actif</small><strong>{nom}</strong></span>
+        <span><small>Site actif</small><strong>{domaine}</strong></span>
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
@@ -57,7 +59,7 @@ def formulaire(jeton, premier=False):
         <label>Objectif commercial (facultatif)<input name="objectif" maxlength="340" placeholder="Par exemple, obtenir des demandes de devis qualifiées"></label>
         <label>Début de la mission (facultatif)<input type="date" name="debut"></label>
         <label>Couleur du projet<select name="couleur">{couleurs}</select></label>
-        <p class="discret">Création locale. Aucun appel au site, import de données ou envoi au client.</p>
+        <p class="discret">Création locale. Seule l’icône est reprise sur la page d’accueil du site. Aucun envoi au client.</p>
         <p role="alert" id="erreur" hidden></p>
         <div class="actions">{annuler}
           <button class="btn primary" type="submit">Créer les deux vues</button></div>

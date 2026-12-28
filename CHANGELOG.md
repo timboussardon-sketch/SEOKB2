@@ -1,5 +1,9 @@
 # Versions
 
+## 2.17.0
+
+Le dashboard affiche le logo du site suivi et range le travail en trois colonnes : À traiter en rouge, En cours en gris, Acquis en vert. La période se choisit en un clic et vaut pour toutes les pages. Le client peut répondre depuis sa vue à un point qui lui est confié, et sa réponse reste enregistrée sur l’ordinateur. Une action garde sa clé jusqu’à sa clôture. Pour trouver le logo, le dashboard lit la page d’accueil du site suivi. Après la mise à jour, arrêter le dashboard ouvert puis le relancer.
+
 ## 2.16.0
 
 Temps Web s’appelle maintenant Chrono et affiche la durée réelle de chaque tâche : dire « installe Chrono » après la mise à jour, puis ouvrir l’extension. Un onglet Bilan montre une case par tâche, verte si la durée prévue est tenue, de plus en plus rouge si elle est dépassée. Le logo change. Le dossier reste `temps-web` et les tâches du jour sont gardées.

@@ -1,3 +1,4 @@
+import {etatPoint,priorite} from "./etats.js";
 const legendes={
  redaction:"Première version complète d’un article. Les textes fournis et les changements de titre sont comptés à part.",
  page:"Première rédaction d’une page commerciale, y compris une première version remplacée plus tard.",
@@ -11,18 +12,20 @@ const legendes={
  preparation:"Une préparation arrêtée avant le premier texte complet est exclue des rédactions."
 };
 const principal=["redaction","page","reecriture","optimisation","validation","publication","attente","brief"];
-const titreEtape={Publication:"Mise en ligne du site",redaction:"Rédaction",page:"Rédaction commerciale",reecriture:"Réécriture",optimisation:"Optimisation",validation:"Validation",publication:"Publication",attente:"Attente",brief:"Brief",reprise:"Reprise",preparation:"Préparation"};
+const titreEtape={Publication:"Mise en ligne du site",redaction:"Rédaction",page:"Rédaction commerciale",reecriture:"Réécriture",optimisation:"Optimisation",validation:"Validation",publication:"Publication",attente:"Attente",brief:"Brief",reprise:"Reprise",preparation:"Préparation",remis:"Remise",remise:"Remise"};
 const plural=(n,a,b)=>n+" "+(n===1?a:b);
 const stats=(n,t)=>t==="redaction"?plural(n,"article rédigé","articles rédigés"):t==="publication"?plural(n,"publication","publications"):t==="brief"?plural(n,"brief","briefs"):plural(n,"contenu","contenus");
 const dedupe=xs=>[...new Set(xs)];
 const mois=x=>new Date(x+"T12:00:00Z").toLocaleDateString("fr-FR",{month:"long",timeZone:"UTC"});
+// Un livrable est un point de la rubrique « Livrables ». Cette liste reste vide pour un site ajouté.
+export const remis=u=>u.d.livrables.map(x=>({...x,open:"document"}));
 const lundi=(t,add)=>add(t,-((new Date(t+"T12:00:00Z").getUTCDay()+6)%7));
 function periodes(u,unite=u.s.unite){
  const {debut,fin,add,s,range}=u,dates=[];
  const mode=unite==="semaine",premier=mode?lundi(debut,add):debut.slice(0,7)+"-01";
  for(let d=premier;d<=fin;){
   const next=mode?add(d,7):add(d,32).slice(0,7)+"-01";
-  const du=d<debut&&!["global","tout"].includes(s.duree)?debut:d;
+  const du=d<debut&&s.resultat!=="tout"?debut:d;
   const au=next>fin?fin:add(next,-1);
   dates.unshift({du,au,label:mode?range(du,au,true):mois(du)+" · "+range(du,au),incomplet:add(au,1)<next});d=next;
  }
@@ -43,18 +46,7 @@ function lignes(u,contenus){
  const {esc,date,icon}=u;
  return contenus.map(c=>`<button class="work-line" data-open="contenu" data-id="${esc(c.id)}">
  <time datetime="${c.quand}">${date(c.quand)}</time><span>${esc(c.titre)}</span>
- <small class="${c.statut==="Publié"?"gain":c.statut.includes("Annulé")?"loss":"muted"}">${esc(c.statut)}</small>${icon("right",15)}</button>`).join("");
-}
-export function resumeProduction(u){
- const {s,date,ligne,go,icon,esc}=u;
- const groupes=periodes(u,"semaine");
- return `<section class="recent">${ligne("Production éditoriale",go("travail","Toutes les semaines"))}
- <div class="recent-work">${groupes.slice(0,2).map(p=>{
-  const travaux=liste(u,"redaction",p.du,p.au,false);
-  return `<div><span class="date">${esc(p.label)}</span><h3>${stats(travaux.length,"redaction")}</h3>
-  <button data-prod="redaction" data-week="${p.du}" class="latest-title">${esc(travaux.length===1?travaux[0].titre:"Voir les titres")}${icon("right",15)}</button></div>`;
- }).join("")}<div><span class="date">${u.range(u.debut,u.fin)}</span><h3>${stats(liste(u,"publication",u.debut,u.fin,false).length,"publication")}</h3>
- <button data-prod="publication" class="text-link">Articles et pages ${icon("right",15)}</button></div></div></section>`;
+ <small class="${u.ton(c.statut)}">${esc(c.statut)}${u.repris(c)?" · Repris le "+date(u.repris(c)):""}</small>${icon("right",15)}</button>`).join("");
 }
 export function production(u){
  const {d,s,esc,date,range,ligne,titre,bouton,options,filtre,valeurs,lien,icon,interne}=u;
@@ -70,7 +62,7 @@ export function production(u){
  const actifs=groupes.filter(g=>g.lignes.length);
  const label=cat==="redaction"?"Articles rédigés":d.categories[cat];
  const tousReplies=actifs.length>0&&actifs.every(p=>s.fermes.includes(p.du));
- return `<div class="home-title work-head">${titre("Production éditoriale","Du "+range(groupes.at(-1).du,u.fin,true)+" "+u.fin.slice(0,4)+" · "+d.domaine)}
+ return `<div class="home-title work-head">${titre("Production","Du "+range(s.resultat==="tout"?d.debutActivite:u.debut,u.fin,true)+" "+u.fin.slice(0,4)+" · "+u.adresse)}
  ${bouton("Exporter en CSV","actCsv","btn","download")}</div>
  <div class="work-source work-scope"><span>${interne?"Vue consultant · Travaux internes inclus":"Vue client · Contenus publiés et non publiés"} · Décompte provisoire</span>${lien("couverture","","Historique incomplet")}</div>
  <div class="outils">${valeurs("unite",{semaine:"Semaine",mois:"Mois"},"Regroupement")}
@@ -92,7 +84,7 @@ export function production(u){
  <section class="work-list">${ligne(s.unite==="semaine"?"Semaine par semaine":"Mois par mois",actifs.length?bouton(tousReplies?"Tout déplier":"Tout replier","accordion"):bouton("Effacer les filtres","resetProd"))}
  ${groupes.map(p=>{
   const n=p.lignes.length;
-  const texte=`<span>${esc(p.label)}${p.incomplet?'<small class="now">En cours</small>':""}</span>`;
+  const texte=`<span>${esc(p.label)}${p.incomplet?'<small class="now">Période incomplète</small>':""}</span>`;
   if(!n)return `<div class="week empty-week" tabindex="-1" data-period="${p.du}">${texte}<span>Aucun élément confirmé</span></div>`;
   return `<details data-period="${p.du}" class="week" ${s.fermes.includes(p.du)?"":"open"}><summary>${icon("right",16)}${texte}<span>${stats(n,cat)}</span></summary>
      <div class="work-items">${lignes(u,p.lignes)}</div></details>`;
@@ -136,9 +128,9 @@ function resultatsPage(u,c){
  const observation=m.details?.pages.find(z=>z.cle===chemin);
  const idx=d.indexation?.find(z=>z.page===chemin);
  return `<h3>État de la page</h3>
- ${champs([["Contrôle du "+date(x.date),"HTTP "+x.http],["Plan de site",x.sitemap?"Présente":"Absente"],
+ ${champs([["Contrôle du "+date(x.date),u.interne?"HTTP "+x.http:x.http===200?"Page accessible":"Page inaccessible"],["Plan de site",x.sitemap?"Présente":"Absente"],
   ["Inspection du "+date(d.sources.inspection.fin),idx?(idx.indexee?"Indexée":"Non indexée"):"Hors relevé"]])}
- <div class="actions">${lien("preuve","controlePages","Réponses HTTP")}${lien("preuve","sitemapActuel","Plan de site")}${idx?lien("index",chemin,"Inspection Google"):""}</div>
+ <div class="actions">${lien("preuve","controlePages",u.interne?"Réponses HTTP":"Contrôle des pages")}${lien("preuve","sitemapActuel","Plan de site")}${idx?lien("index",chemin,"Inspection Google"):""}</div>
  <h3>Depuis la publication</h3>
  ${p?`<p>Du ${range(p.du,p.au,true)}, Google a relevé ${fmt(p.clics)} ${p.clics===1?"clic":"clics"} et ${fmt(p.impressions)} impressions sur cette adresse.</p>
  ${champs([["Taux de clics",fmt(p.ctr,2)+" %"],["Position moyenne",fmt(p.position,2)],["Jours avec une ligne",p.jours]])}
@@ -191,19 +183,26 @@ export function detailContenu(u,type,k){
   !c.etapes.some(e=>e.type==="publication")&&["Première publication",c.url?"Date à confirmer":"Non établie"]])}
  <div class="actions">${c.url?`<a class="btn primary" target="_blank" rel="noopener noreferrer" href="${esc(c.url)}">Ouvrir la page ${icon("arrow",16)}</a>`:""}
  ${interne&&c.livraison?`<a class="btn primary" target="_blank" rel="noopener noreferrer" href="/documents/${esc(c.livraison)}">Ouvrir le document privé ${icon("arrow",16)}</a>`:""}</div>
- <h3>Étapes documentées</h3><ol class="etapes">${c.etapes.map(e=>`<li><span>${date(e.date,true)} · ${titreEtape[e.type]}${e.annule?" · Annulée":""}</span><p>${esc(e.source)}</p></li>`).join("")}</ol>
+ <h3>Étapes documentées</h3><ol class="etapes">${c.etapes.map(e=>`<li><span>${date(e.date,true)} · ${esc(titreEtape[e.type]||e.type)}${e.annule?" · Annulée":""}</span><p>${esc(e.source)}</p></li>`).join("")}</ol>
  ${c.dateDeclaree&&c.etapes.find(e=>e.type==="publication")?.date!==c.dateDeclaree?`<p class="source">Le site affiche la date éditoriale du ${date(c.dateDeclaree,true)}.</p>`:""}
  ${resultatsPage(u,c)}
  ${c.adaptations?`<h3>Trois versions prêtes à diffuser</h3>${c.adaptations.map((v,i)=>lien("preuve",v,["Substack","LinkedIn","X"][i],"related")).join("")}`:""}
  ${traces(u,c)}${lien("methode","","Comment les contenus sont comptés")}`];
 }
+// Une recommandation ou un point affiche son état actuel, comme dans sa propre page.
+function evenements(u){
+ return u.d.evenements.map(e=>{
+  const x=e.lien==="action"&&u.id(u.d.actions,e.cible);
+  return x?{...e,statut:priorite(u,x)}:e.lien==="point"?{...e,statut:etatPoint(u,e)}:e;
+ });
+}
 function classer(u){
  const {d,s,normal,inclut}=u;
  if(s.archive==="versions"&&u.interne){
-  const t=d.revisions.filter(x=>(["global","tout"].includes(s.duree)||inclut(x[0]))&&normal(x.join(" ")).includes(normal(s.mot)));
+  const t=d.revisions.filter(x=>(s.resultat==="tout"||inclut(x[0]))&&normal(x.join(" ")).includes(normal(s.mot)));
   return s.ordre==="ancien"?t.reverse():t;
  }
- const filtre=d.evenements.filter(e=>(d.fictif||inclut(e.date))&&(s.type==="tous"||e.type===s.type)&&(s.datation==="tous"||e.statut===s.datation)&&normal([e.titre,e.detail,e.source].join(" ")).includes(normal(s.mot)));
+ const filtre=evenements(u).filter(e=>inclut(e.date)&&(s.type==="tous"||e.type===s.type)&&(s.datation==="tous"||e.statut===s.datation)&&normal([e.titre,e.detail,e.source].join(" ")).includes(normal(s.mot)));
  return s.ordre==="ancien"?filtre.reverse():filtre;
 }
 export function historique(u){
@@ -211,7 +210,7 @@ export function historique(u){
  const versions=s.archive==="versions"&&interne&&d.revisions?.length;
  const contenu=classer(u);
  const types=dedupe(d.evenements.map(e=>e.type)).sort();
- const formes=dedupe(d.evenements.map(e=>e.statut));
+ const formes=dedupe(evenements(u).map(e=>e.statut));
  const affichage=contenu.slice(0,s.taille);
  const groupes=new Map();
  for(const e of affichage){
@@ -231,7 +230,7 @@ export function historique(u){
  ${[...groupes.entries()].map(([label,rows])=>`<section class="historique">${ligne(label)}
  ${versions?table(["Jour","Dépôt","Domaine","Fichiers","Version"],rows.map(r=>[date(r[0]),esc(r[1]),esc(r[3]),fmt(r[4]),lien("revision",r[2],r[2])])):
  rows.map(e=>`<button class="event" data-open="${esc(e.lien)}" data-id="${esc(e.cible)}"><span>${date(e.date)}</span><span><small>${esc(titreEtape[e.type]||e.type)}</small>${esc(e.titre)}</span>
- <span class="${e.statut==="Proposé"?"avis":e.statut==="Annulé"?"loss":"muted"}">${esc(e.statut)}</span>${icon("right",14)}</button>`).join("")}</section>`).join("")||vider("Aucun événement retrouvé pour cette sélection.")}
+ <span class="${u.ton(e.statut)}">${esc(e.statut)}</span>${icon("right",14)}</button>`).join("")}</section>`).join("")||vider("Aucun événement retrouvé pour cette sélection.")}
  ${contenu.length>s.taille?bouton("Afficher la suite · "+fmt(contenu.length-s.taille)+" restantes","suite","btn plus"):""}`;
 }
 export function suiviControle(u){

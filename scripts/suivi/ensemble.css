@@ -1,0 +1,55 @@
+/* Rouge demande une action, vert est acquis, gris suit son cours. Les mêmes teintes servent aux statuts de toutes les pages. */
+.rouge{--ton:#b3261e;--fond-ton:#fdf0ee;--bord:#f2cdc8}
+.vert{--ton:#0a6b48;--fond-ton:#ebf6f0;--bord:#c3e3d3}
+.gris{--ton:#4c5362;--fond-ton:#f3f4f6;--bord:#dfe2e8}
+.status,.work-line small,.event>:is(.rouge,.vert,.gris),.jalon>span,td>:is(.rouge,.vert,.gris){color:var(--ton)}
+
+/* Vue d’ensemble et Actions du jour. */
+main:has(.ensemble){width:min(100% - 2 * var(--gutter),1240px)}
+.ensemble section{margin:0}
+.ensemble .private{margin-top:28px}
+.ensemble .home-title{margin-bottom:22px;align-items:center}
+.sans-releve{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;color:var(--soft);font-size:14px;margin-bottom:16px}
+.legende{color:var(--soft);font-size:12.5px;margin:9px 0 24px}
+
+.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tuile{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;padding:14px 16px 13px;border-radius:10px;background:var(--fond-ton);min-width:0}
+.tuile span{font-size:13.5px;font-weight:500;color:#3b4250;line-height:1.35}
+.tuile strong{font-size:32px;font-weight:650;letter-spacing:-.035em;line-height:1.2;color:var(--ink)}
+.tuile small{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;color:var(--ton);line-height:1.35}
+.tuile:hover{background:color-mix(in srgb,var(--fond-ton),var(--ton) 6%);color:inherit}
+
+.tableau{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.par-statut{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:20px}
+.colonne{min-width:0;border-radius:12px;padding:14px 12px 12px;background:var(--fond-ton)}
+.tete-colonne{padding:0 4px;margin-bottom:12px}
+.tete-colonne h2{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;font-weight:650;letter-spacing:-.02em;color:var(--ton)}
+.tete-colonne p{font-size:13px;color:#565d6b;margin-top:2px;line-height:1.4}
+.pile{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pile li{min-width:0}
+.carte{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;width:100%;padding:12px 13px;border-radius:8px;background:white;border:1px solid var(--bord);overflow-wrap:anywhere}
+.carte:hover{color:inherit;border-color:var(--ton)}
+.carte strong{font-size:14.5px;font-weight:600;line-height:1.36;letter-spacing:-.012em;color:var(--ink)}
+.carte-texte{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;line-height:1.45;color:#4a5160}
+.carte-pied{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-size:13px;line-height:1.4;color:#5a6170}
+.carte-pied b{font-weight:620;color:var(--ton)}
+.pile-vide{padding:0 4px 6px;font-size:14px;color:#565d6b}
+.pile-suite{width:100%;margin-top:8px;min-height:38px;font-size:13.5px;font-weight:560;color:var(--ton);border-radius:8px}
+.pile-suite:hover{background:color-mix(in srgb,var(--fond-ton),var(--ton) 9%);color:var(--ton)}
+
+/* Logos des sites, dans l’en-tête, la liste et la fiche de mission. */
+.identity img{object-fit:contain}
+#liste-sites img{object-fit:contain;flex:none}
+.choix-icone{display:flex;align-items:center;gap:16px;margin:10px 0 8px}
+.choix-icone img{object-fit:contain;flex:none}
+.choix-icone div{display:flex;flex-wrap:wrap;gap:8px}
+
+@media(max-width:1000px){.tableau{grid-template-columns:minmax(0,1fr)}.par-statut{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ .par-statut{grid-template-columns:minmax(0,1fr)}
+ .tuiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .tuile{padding:12px 13px}
+ .tuile strong{font-size:26px}
+ .tuile span,.tuile small{font-size:12.5px}
+}
+@media print{.pile-suite{display:none!important}.carte,.tuile{break-inside:avoid}}
