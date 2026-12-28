@@ -1,11 +1,13 @@
 ---
 name: temps-web
-description: "Minuteur de la journée dans Chrome : une heure par tâche, un signal au départ, un ding à dix minutes de la fin, un signal à la fin. « installe Temps Web », « organise ma journée », « ajoute une tâche à ma journée »."
+description: "Chrono (ancien nom : Temps Web), le minuteur de la journée dans Chrome : une heure par tâche, un signal au départ, un ding à dix minutes de la fin, un signal à la fin, puis la durée réelle et un bilan des dépassements. « installe Chrono », « installe Temps Web », « mets à jour Chrono », « organise ma journée », « ajoute une tâche à ma journée »."
 ---
 
-# Temps Web
+# Chrono
 
-Extension Chrome. Elle affiche les tâches du jour, une heure chacune, avec dix minutes de pause entre deux. Les tâches restent sur l'ordinateur : l'extension ne contacte aucun service.
+Extension Chrome, appelée Temps Web jusqu'à SEOKB2 2.15.0. Le skill et le dossier gardent le nom `temps-web` : Chrome reconnaît l'extension à l'emplacement de son dossier. Ne pas le renommer ni le déplacer.
+
+Elle affiche les tâches du jour, une heure chacune, avec dix minutes de pause entre deux. Une tâche finie affiche sa durée, pauses déduites. L'onglet Bilan montre une case par tâche commencée dans la journée : verte si la durée prévue est tenue, puis de plus en plus rouge jusqu'à 30 minutes de dépassement. Les tâches restent sur l'ordinateur : l'extension ne contacte aucun service.
 
 ## Installer ou mettre à jour
 
@@ -21,10 +23,10 @@ Le chargement dans Chrome se fait à la main, une seule fois. Donner ces étapes
 
 1. Ouvrir `chrome://extensions` et activer « Mode développeur », en haut à droite.
 2. Cliquer sur « Charger l'extension non empaquetée » et choisir le dossier `temps-web`.
-3. Cliquer sur l'icône Extensions (la pièce de puzzle), puis sur « Épingler » à côté de Temps Web.
-4. Ouvrir Temps Web et tester les trois sons, en bas.
+3. Cliquer sur l'icône Extensions (la pièce de puzzle), puis sur « Épingler » à côté de Chrono.
+4. Ouvrir Chrono et tester les trois sons, en bas.
 
-Le dossier doit rester à sa place : Chrome lit l'app dedans. Après une mise à jour de SEOKB2, relancer la commande, puis ouvrir Temps Web : l'extension prend la nouvelle version.
+Le dossier doit rester à sa place : Chrome lit l'app dedans. Après une mise à jour de SEOKB2, relancer la commande, puis ouvrir l'extension : elle prend la nouvelle version. Les tâches du jour sont gardées. Si l'ancienne version reste affichée, fermer puis rouvrir Chrome.
 
 ## Organiser la journée
 

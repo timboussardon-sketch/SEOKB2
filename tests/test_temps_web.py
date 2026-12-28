@@ -22,6 +22,13 @@ class TempsWeb(unittest.TestCase):
   self.assertIsNotNone(m.installer(self.dossier)[0])
   self.assertEqual((self.dossier/'taches.json').read_text(),'MON PROGRAMME')
   self.assertEqual((self.dossier/'journee.js').read_bytes(),(APP/'journee.js').read_bytes())
+ def test_une_installation_temps_web_devient_chrono_dans_le_meme_dossier(self):
+  self.dossier.mkdir(parents=True);(self.dossier/'taches.json').write_text('MON PROGRAMME')
+  (self.dossier/'manifest.json').write_text(json.dumps({'name':'Temps Web','version':'2.4.1'}),encoding='utf8')
+  ancienne,nouvelle=m.installer(self.dossier)
+  manifeste=json.loads((self.dossier/'manifest.json').read_text(encoding='utf8'))
+  self.assertEqual((ancienne,manifeste['name'],manifeste['version']),('2.4.1','Chrono',nouvelle));self.assertNotEqual(ancienne,nouvelle)
+  self.assertEqual((self.dossier/'taches.json').read_text(),'MON PROGRAMME')
  def test_autre_dossier_refuse_sans_rien_ecrire(self):
   self.dossier.mkdir(parents=True);(self.dossier/'notes.md').write_text('PERSONNEL')
   r=subprocess.run([sys.executable,str(SKILL/'scripts/installer.py'),'--dossier',str(self.dossier)],capture_output=True,text=True)

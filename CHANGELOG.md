@@ -1,5 +1,9 @@
 # Versions
 
+## 2.16.0
+
+Temps Web s’appelle maintenant Chrono et affiche la durée réelle de chaque tâche : dire « installe Chrono » après la mise à jour, puis ouvrir l’extension. Un onglet Bilan montre une case par tâche, verte si la durée prévue est tenue, de plus en plus rouge si elle est dépassée. Le logo change. Le dossier reste `temps-web` et les tâches du jour sont gardées.
+
 ## 2.15.0
 
 Temps Web découpe la journée en tâches d’une heure dans Chrome, avec un signal au départ, un ding à dix minutes de la fin et un signal à la fin : dire « installe Temps Web » après la mise à jour. Les étapes sont dans INSTALLATION.md. Le skill `temps-web` remplit aussi le programme du jour à partir de « organise ma journée ».

@@ -24,6 +24,17 @@ const changer = (etat, id, champs) => ({
   taches: etat.taches.map((t) => (t.id === id ? { ...t, ...champs } : t)),
 });
 
+// Temps passé à l'arrêt depuis le départ. La durée d'une tâche ne le compte pas.
+const arret = (t, depuis, maintenant) => (t.arret ?? 0) + Math.max(0, maintenant - (depuis ?? maintenant));
+export function dureeReelle(t, maintenant) {
+  const bout = t.statut === "finie" ? t.fin : t.statut === "en_pause" ? (t.arreteA ?? maintenant) : Math.min(t.fin, maintenant);
+  return bout - t.debut - (t.arret ?? 0);
+}
+
+// Minutes au-delà de la durée prévue, zéro si elle est tenue.
+export const depassement = (t, maintenant) =>
+  Math.max(0, Math.round(dureeReelle(t, maintenant) / MINUTE) - t.minutes);
+
 const trier = (taches) => [...taches].sort((a, b) => a.debut - b.debut);
 
 // Une tâche ne commence jamais avant la fin de la précédente et sa pause.
@@ -83,14 +94,14 @@ export function demarrer(etat, id, maintenant) {
 export function pause(etat, maintenant) {
   const t = active(etat);
   if (t?.statut !== "en_cours") return etat;
-  return changer(etat, t.id, { statut: "en_pause", reste: Math.max(0, t.fin - maintenant), fin: null });
+  return changer(etat, t.id, { statut: "en_pause", reste: Math.max(0, t.fin - maintenant), fin: null, arreteA: maintenant });
 }
 
 export function reprendre(etat, maintenant) {
   const t = active(etat);
   if (t?.statut !== "en_pause") return etat;
   return recaler(
-    changer(etat, t.id, { statut: "en_cours", fin: maintenant + t.reste, reste: null }),
+    changer(etat, t.id, { statut: "en_cours", fin: maintenant + t.reste, reste: null, arret: arret(t, t.arreteA, maintenant), arreteA: null }),
     maintenant,
   );
 }
@@ -107,7 +118,7 @@ export function prolonger(etat, minutes, maintenant) {
   const finie = etat.taches.filter((x) => x.statut === "finie").sort((a, b) => b.fin - a.fin)[0];
   if (!finie) return etat;
   return recaler(
-    changer(etat, finie.id, { statut: "en_cours", fin: maintenant + minutes * MINUTE, ...rappel(minutes * MINUTE) }),
+    changer(etat, finie.id, { statut: "en_cours", fin: maintenant + minutes * MINUTE, arret: arret(finie, finie.fin, maintenant), ...rappel(minutes * MINUTE) }),
     maintenant,
   );
 }
@@ -115,7 +126,7 @@ export function prolonger(etat, minutes, maintenant) {
 export function terminer(etat, maintenant) {
   const t = active(etat);
   if (!t) return etat;
-  const finie = changer(etat, t.id, { statut: "finie", fin: maintenant, reste: null });
+  const finie = changer(etat, t.id, { statut: "finie", fin: maintenant, reste: null, arret: arret(t, t.arreteA, maintenant), arreteA: null });
   return recaler(finie, maintenant, maintenant + PAUSE * MINUTE);
 }
 

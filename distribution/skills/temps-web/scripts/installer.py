@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Copie Temps Web dans un dossier visible, que Chrome peut charger. Garde le programme du jour."""
+"""Copie Chrono dans un dossier visible, que Chrome peut charger. Garde le programme du jour."""
 import argparse, json, shutil, sys
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1] / 'app'
+NOMS = ('Chrono', 'Temps Web')  # Temps Web : nom de l'extension jusqu'à la version 2.4.1
 
 
 def version(dossier):
-    """Version de Temps Web présente dans ce dossier, ou None si le dossier contient autre chose."""
+    """Version de Chrono présente dans ce dossier, ou None si le dossier contient autre chose."""
     try:
         manifeste = json.loads((dossier / 'manifest.json').read_text(encoding='utf-8'))
     except (OSError, ValueError):
         return None
-    return manifeste.get('version') if manifeste.get('name') == 'Temps Web' else None
+    return manifeste.get('version') if manifeste.get('name') in NOMS else None
 
 
 def installer(dossier):
@@ -36,14 +37,14 @@ def main():
     except (ValueError, OSError) as e:
         print(e, file=sys.stderr)
         sys.exit(1)
-    print(f'Temps Web {nouvelle} est dans {dossier}')
+    print(f'Chrono {nouvelle} est dans {dossier}')
     if ancienne:
-        print('Ouvrir Temps Web dans Chrome : l’extension prend la nouvelle version toute seule.')
+        print('Ouvrir l’extension dans Chrome : elle prend la nouvelle version toute seule.')
     else:
         print('Dans Chrome :\n'
               '1. Ouvrir chrome://extensions et activer « Mode développeur ».\n'
               f'2. Cliquer sur « Charger l’extension non empaquetée » et choisir {dossier}\n'
-              '3. Cliquer sur l’icône Extensions, puis sur « Épingler » à côté de Temps Web.')
+              '3. Cliquer sur l’icône Extensions, puis sur « Épingler » à côté de Chrono.')
 
 
 if __name__ == '__main__':

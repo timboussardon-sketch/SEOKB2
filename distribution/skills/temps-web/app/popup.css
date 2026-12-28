@@ -17,13 +17,26 @@ body {
 }
 /* Fenêtre de fin de tâche : la page prend toute la largeur. */
 @media (min-width: 401px) { body { width: auto; } }
-main { max-width: 520px; margin: 0 auto; padding: 10px 10px 12px; }
+main { max-width: 520px; margin: 0 auto; padding: 8px 10px; }
 
 button, input, select { font: inherit; color: inherit; }
 button, select { cursor: pointer; }
 button { border: 0; background: none; }
 ol { list-style: none; }
 :focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+
+#onglets { display: flex; gap: 4px; margin-bottom: 6px; }
+#onglets button { height: 28px; padding: 0 12px; border: 1px solid transparent; border-radius: 7px; color: var(--gris); }
+#onglets button:hover { color: var(--encre); }
+#onglets [aria-current] { font-weight: 600; color: var(--encre); background: var(--creux); border-color: var(--trait); }
+
+/* Bilan : vert quand la durée est tenue, rouge à mesure qu'elle est dépassée. */
+#bilan ol { display: grid; gap: 8px; }
+#bilan li { grid-template-columns: 1fr auto; padding: 12px 14px; border-radius: 12px; background: linear-gradient(90deg, #a9f0bf, #62dc8c); }
+#bilan .depasse { background: linear-gradient(90deg, #7be39d var(--vert), #ffdc4f calc(var(--vert) + (var(--rouge) - var(--vert)) * .4), #ff9c45 calc(var(--vert) + (var(--rouge) - var(--vert)) * .7), #ff6055 var(--rouge)); }
+#bilan strong { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+#bilan b { grid-row: span 2; font-size: 20px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#rien { padding: 14px; border-radius: 12px; background: var(--creux); }
 
 /* Noir : une tâche tourne. Gris : rien ne tourne. */
 #moment { padding: 14px 14px 12px; border-radius: 14px; background: var(--creux); }
@@ -74,7 +87,7 @@ h1 { font-size: 18px; line-height: 1.25; font-weight: 600; text-wrap: balance; }
 #retour button { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 #erreur { color: #a3241c; }
 
-h2 { margin: 14px 4px 2px; font-size: 15px; font-weight: 600; }
+h2 { margin: 10px 4px 2px; font-size: 15px; font-weight: 600; }
 li { display: grid; grid-template-columns: 76px 1fr 30px; align-items: center; column-gap: 12px; min-height: 36px; padding: 2px 0; }
 li span { overflow-wrap: anywhere; }
 select {
@@ -91,8 +104,9 @@ select:hover { background-color: #e3e3df; }
 .retirer { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: var(--gris); }
 .retirer:hover { color: var(--encre); background-color: var(--creux); }
 svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
-#faites li { min-height: 26px; padding: 0 0 0 4px; color: var(--gris); }
+#faites li { grid-template-columns: 76px 1fr auto 30px; min-height: 26px; padding: 0 0 0 4px; color: var(--gris); }
 #faites time { font-variant-numeric: tabular-nums; }
+#faites strong { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--encre); }
 #faites svg { justify-self: center; }
 
 #ajout { margin-top: 6px; border: 1px solid var(--trait); border-radius: 10px; }

@@ -2,11 +2,17 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>Temps Web</title>
+    <title>Chrono</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <main>
+      <nav id="onglets" aria-label="Vues">
+        <button type="button" data-onglet="journee" aria-current="page">Journée</button>
+        <button type="button" data-onglet="bilan">Bilan</button>
+      </nav>
+
+      <div id="journee">
       <section id="moment">
         <h1 id="titre" aria-live="polite"></h1>
         <p id="compteur" role="timer"></p>
@@ -49,6 +55,12 @@
         <button type="button" data-essai="rappel">10 min restantes</button>
         <button type="button" data-essai="fin">fin</button>
       </p>
+      </div>
+
+      <section id="bilan" aria-label="Durée prévue et durée réelle" hidden>
+        <p id="rien">Aucune tâche commencée aujourd’hui.</p>
+        <ol></ol>
+      </section>
     </main>
     <script type="module" src="popup.js"></script>
   </body>

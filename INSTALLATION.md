@@ -63,16 +63,16 @@ python -X utf8 .claude/skills/analyse-semantique-seo-geo/scripts/environnement.p
 
 Sans moteur, le calcul seul reste possible avec cosinus.py. Sans accès Google autorisé, garder les classeurs locaux vérifiés et indiquer que les documents Google ne sont pas livrés. Ne pas envoyer le corpus à un tiers sans accord. Voir le guide architecture.md du skill pour les options, le format de revue et les contrôles.
 
-## Temps Web, le minuteur de la journée
+## Chrono, le minuteur de la journée
 
-Temps Web est une extension Chrome. Elle affiche les tâches du jour, une heure chacune, et sonne au départ, quand il reste dix minutes, puis à la fin. Les tâches restent sur l'ordinateur.
+Chrono est une extension Chrome, appelée Temps Web jusqu'à la version 2.15.0. Elle affiche les tâches du jour, une heure chacune, et sonne au départ, quand il reste dix minutes, puis à la fin. Une tâche finie affiche sa durée. L'onglet Bilan montre en couleur les tâches tenues, en vert, et les dépassements, qui virent au rouge. Les tâches restent sur l'ordinateur.
 
 1. Dire « mets à jour SEOKB2 » à l'agent, puis relancer la session.
-2. Dire « installe Temps Web ». L'agent crée le dossier `temps-web` dans le dossier personnel et donne son chemin.
+2. Dire « installe Chrono ». L'agent crée le dossier `temps-web` dans le dossier personnel et donne son chemin.
 3. Dans Chrome, ouvrir `chrome://extensions` et activer « Mode développeur », en haut à droite.
 4. Cliquer sur « Charger l'extension non empaquetée » et choisir le dossier `temps-web`.
-5. Cliquer sur l'icône Extensions (la pièce de puzzle), puis sur « Épingler » à côté de Temps Web.
-6. Ouvrir Temps Web et tester les trois sons, en bas.
+5. Cliquer sur l'icône Extensions (la pièce de puzzle), puis sur « Épingler » à côté de Chrono.
+6. Ouvrir Chrono et tester les trois sons, en bas.
 
 Sans passer par l'agent, l'étape 2 se fait depuis le coffre avec `python3 -X utf8 .claude/skills/temps-web/scripts/installer.py`.
 
@@ -80,7 +80,7 @@ Pour remplir la journée, ajouter les tâches dans l'extension ou les dicter à 
 
 > Organise ma journée : article à 9 h, préparation du call à 10 h 30, posts à 14 h.
 
-Chrome doit rester ouvert pour sonner. Le dossier `temps-web` doit rester à sa place. Si aucune notification n'apparaît, autoriser Google Chrome dans les réglages de notifications du Mac ou de Windows. Après une mise à jour de SEOKB2, redire « installe Temps Web » : le programme du jour est gardé.
+Chrome doit rester ouvert pour sonner. Le dossier `temps-web` doit rester à sa place. Si aucune notification n'apparaît, autoriser Google Chrome dans les réglages de notifications du Mac ou de Windows. Après une mise à jour de SEOKB2, redire « installe Chrono », puis ouvrir l'extension : le programme du jour est gardé. Si Temps Web est déjà dans Chrome, refaire seulement cette étape : le nom et le logo changent tout seuls. Si l'ancien nom reste affiché, fermer puis rouvrir Chrome.
 
 ## Suivi local
 

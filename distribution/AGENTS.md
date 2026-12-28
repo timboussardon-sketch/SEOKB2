@@ -32,7 +32,7 @@ Les outils payants, API, identifiants et automatisations du Mac de Tim ne sont p
 
 Brief du jour : skill `brief-matin` (décisions d'abord, faits sourcés, inférences marquées). Réponse à un email : skill `reponse-fil`, qui n'envoie jamais. Sauvegarde hors de l'ordinateur : skill `sauvegarde-coffre` ; la proposer quand le coffre n'a jamais été sauvegardé. Alertes Search Console du matin et récap simple du soir, par Gmail ou WhatsApp : skill `agents-quotidiens` ; la tâche planifiée ne se pose qu'après l'accord explicite de l'utilisateur.
 
-Journée en créneaux d’une heure (« organise ma journée », « installe Temps Web ») : skill `temps-web`. Il copie l’extension Chrome dans le dossier personnel de l’utilisateur et écrit le programme du jour à partir des seules tâches données.
+Journée en créneaux d’une heure (« organise ma journée », « installe Chrono », « installe Temps Web ») : skill `temps-web`. Il copie l’extension Chrome dans le dossier personnel de l’utilisateur et écrit le programme du jour à partir des seules tâches données.
 
 À chaque conversation de projet, y compris en reprise, ouvrir d’abord l’accueil consultant depuis le coffre de référence avec `python -X utf8 .seokb/runtime/dashboard.py --ouvrir`. Indiquer `--domaine` et `--nom` à la création si connus. Vérifier le rôle et le domaine dans `/dossier.json`, donner le lien localhost. Si le projet est ambigu, demander lequel ouvrir. Le Récap reste une note. Ouvrir la vue client uniquement sur demande.
 

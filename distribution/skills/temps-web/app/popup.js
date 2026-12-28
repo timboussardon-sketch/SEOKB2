@@ -1,4 +1,4 @@
-import { MINUTE, active, jourDe, suivante } from "./journee.js";
+import { MINUTE, active, depassement, dureeReelle, jourDe, suivante } from "./journee.js";
 
 const $ = (s) => document.querySelector(s);
 const deux = (n) => String(n).padStart(2, "0");
@@ -14,6 +14,13 @@ const duree = (ms) => {
   }
   return `${Math.floor(s / 60)}:${deux(s % 60)}`;
 };
+
+// « 45 min », « 1 h », « 1 h 05 ».
+const enHeures = (m) => {
+  if (m < 60) return `${m} min`;
+  return m % 60 ? `${Math.floor(m / 60)} h ${deux(m % 60)}` : `${m / 60} h`;
+};
+const dureeFinie = (t) => enHeures(Math.max(1, Math.round(dureeReelle(t, Date.now()) / MINUTE)));
 
 let etat = null;
 let affiche = null;
@@ -87,7 +94,7 @@ function moment() {
   if (apres)
     return {
       nom: "attente",
-      titre: finie ? `Terminé : ${finie.titre}` : "Prochain départ dans",
+      titre: finie ? `Terminé en ${dureeFinie(finie)} : ${finie.titre}` : "Prochain départ dans",
       reste: () => apres.debut - Date.now(),
       phrase: finie ? `de pause, puis ${apres.titre}` : apres.titre,
       note: resteAFaire(finie),
@@ -105,7 +112,8 @@ function moment() {
 function battre() {
   const texte = affiche.reste ? duree(affiche.reste()) : "";
   if ($("#compteur").textContent !== texte) $("#compteur").textContent = texte;
-  document.title = texte ? `${texte} · ${affiche.titre}` : "Temps Web";
+  bilan();
+  document.title = texte ? `${texte} · ${affiche.titre}` : "Chrono";
 }
 
 // Quarts d'heure à venir. Une heure déjà posée reste proposée telle quelle.
@@ -150,9 +158,56 @@ function faite(t) {
   const li = document.createElement("li");
   const quand = Object.assign(document.createElement("time"), { textContent: heure(t.debut) });
   const nom = Object.assign(document.createElement("span"), { textContent: t.titre });
-  li.append(quand, nom, icone("M3.5 10.5 8 15l8.5-10"));
+  const temps = Object.assign(document.createElement("strong"), { textContent: dureeFinie(t) });
+  li.append(quand, nom, temps, icone("M3.5 10.5 8 15l8.5-10"));
   return li;
 }
+
+// Onglet Bilan : une case par tâche commencée. Verte si la durée prévue est
+// tenue ; au-delà, le rouge gagne la case et la couvre presque à +30 minutes.
+const ROUGE = 30;
+let dernierBilan = "";
+
+function bilan() {
+  if ($("#bilan").hidden) return;
+  const maintenant = Date.now();
+  const lignes = etat.taches
+    .filter((t) => t.statut !== "prevue")
+    .map((t) => {
+      const trop = depassement(t, maintenant);
+      const calme = { finie: "Tenu", en_cours: "En cours", en_pause: "En pause" }[t.statut];
+      const fait = `${t.statut === "finie" ? "fait" : "déjà"} ${dureeFinie(t)}`;
+      return { titre: t.titre, trop, detail: `Prévu ${enHeures(t.minutes)}, ${fait}`, verdict: trop ? `+${enHeures(trop)}` : calme };
+    });
+  const cle = JSON.stringify(lignes);
+  if (cle === dernierBilan) return;
+  dernierBilan = cle;
+  $("#rien").hidden = lignes.length > 0;
+  $("#bilan ol").replaceChildren(...lignes.map((l) => {
+    const li = document.createElement("li");
+    const part = Math.min(1, l.trop / ROUGE);
+    li.classList.toggle("depasse", l.trop > 0);
+    li.style.setProperty("--vert", `${Math.round(55 * (1 - part))}%`);
+    li.style.setProperty("--rouge", `${Math.round(100 - 60 * part)}%`);
+    li.append(
+      Object.assign(document.createElement("strong"), { textContent: l.titre }),
+      Object.assign(document.createElement("b"), { textContent: l.verdict }),
+      Object.assign(document.createElement("span"), { textContent: l.detail }),
+    );
+    return li;
+  }));
+}
+
+for (const b of document.querySelectorAll("#onglets button"))
+  b.addEventListener("click", () => {
+    for (const autre of document.querySelectorAll("#onglets button")) {
+      const choisi = autre === b;
+      if (choisi) autre.setAttribute("aria-current", "page");
+      else autre.removeAttribute("aria-current");
+      document.getElementById(autre.dataset.onglet).hidden = !choisi;
+    }
+    bilan();
+  });
 
 function afficher(nouveau) {
   etat = nouveau;

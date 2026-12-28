@@ -1,3 +1,11 @@
+# Vérifications de Chrono 2.16.0 du 28 décembre 2026
+
+- `tests/test_temps_web.py` : les contrôles de la 2.15.0, plus une installation nommée Temps Web qui devient Chrono dans le même dossier avec son programme. Les 17 tests de `tests/temps-web/journee.test.mjs` couvrent aussi la durée sans les pauses et le dépassement.
+- Installation neuve et mises à jour de 2.14.0 et 2.15.0 par `update.py`, en local : 1 445 fichiers contrôlés, aucun écart, note témoin intacte. L’annonce de la version cite « installe Chrono ».
+- Parcours d’un élève qui a déjà Temps Web 2.4.1, dans un Chromium à part : après la commande du skill et un redémarrage du navigateur, l’extension est la même, elle s’appelle Chrono, et la tâche finie, la tâche en cours et le programme sont gardés. Le rechargement sans redémarrage est constaté dans un Chrome réel ; le Chromium sans fenêtre des tests ne le permet pas.
+- 27 des 29 fichiers de tests Python passent. `tests/team/test_strategy_v5.py` (1 test) et `tests/team/test_end_to_end.py` (4 tests) s’arrêtent sur « Analyse sémantique à reprendre ». Les cinq mêmes tests échouent sur le commit publié de la 2.15.0, sur la même machine. Cause non établie.
+- Non testé : Windows et le chargement manuel par un élève.
+
 # Vérifications de Temps Web 2.15.0 du 28 décembre 2026
 
 - `tests/test_temps_web.py` : app complète et sans adresse extérieure, copie dans un dossier dont le chemin contient des espaces, programme conservé à la mise à jour, dossier étranger refusé sans écriture. Les 15 tests de `tests/temps-web/journee.test.mjs` couvrent les départs, le ding à dix minutes, les fins, les pauses, les prolongations et les micro-tâches.

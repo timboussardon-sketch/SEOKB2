@@ -31,7 +31,7 @@ Ouvrir l'adresse localhost imprimée par le serveur. Les sections donnent accès
 
 La Team Rédaction (`/team-redaction`) produit un article à la fois. Elle fait valider le brief, la structure Hn, les données sous les Hn, la FAQ et la rédaction, puis vérifie la version finale.
 
-Temps Web, une extension Chrome, découpe la journée en tâches d'une heure avec un signal au départ, à dix minutes de la fin et à la fin. Dire « installe Temps Web » à l'agent, puis suivre les étapes de [INSTALLATION.md](INSTALLATION.md).
+Chrono, une extension Chrome (ancien nom : Temps Web), découpe la journée en tâches d'une heure avec un signal au départ, à dix minutes de la fin et à la fin, puis montre les durées tenues et dépassées. Dire « installe Chrono » à l'agent, puis suivre les étapes de [INSTALLATION.md](INSTALLATION.md).
 
 ## Prochaines mises à jour
 

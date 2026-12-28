@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  MINUTE, ajouter, ajouterEtape, avancer, charger, cocherEtape, retirerEtape, demarrer, deplacer, instantDe, pause, prochain, prolonger, reprendre, retirer, terminer,
+  MINUTE, ajouter, ajouterEtape, avancer, charger, cocherEtape, retirerEtape, demarrer, depassement, deplacer, dureeReelle, instantDe, pause, prochain, prolonger, reprendre, retirer, terminer,
 } from "../../distribution/skills/temps-web/app/journee.js";
 
 const JOUR = "2026-12-28";
@@ -154,4 +154,33 @@ test("le ding sonne une fois, revient après une prolongation, jamais dans une r
   assert.deepEqual(avancer(repris, a("12:01")).signaux, []);
   const { rappele: _, ...ancienne } = avancer(neuve(), a("10:45")).etat.taches[0];
   assert.equal(prochain({ jour: JOUR, version: 1, taches: [ancienne] }), a("11:35"));
+});
+
+test("la durée d'une tâche finie compte le travail, sans les pauses ni l'attente avant une rallonge", () => {
+  const minutes = (e) => dureeReelle(t(e, "article"), a("23:00")) / MINUTE;
+  const lancee = avancer(neuve(), a("10:45")).etat;
+  assert.equal(minutes(avancer(lancee, a("11:45")).etat), 60);
+  assert.equal(minutes(avancer(lancee, a("13:00")).etat), 60);
+  assert.equal(minutes(terminer(lancee, a("11:20"))), 35);
+  const arretee = pause(lancee, a("11:15"));
+  assert.equal(minutes(terminer(arretee, a("12:30"))), 30);
+  const reprise = reprendre(arretee, a("12:30"));
+  assert.equal(minutes(avancer(reprise, a("13:00")).etat), 60);
+  assert.equal(minutes(terminer(pause(reprise, a("12:40")), a("12:55"))), 40);
+  const rallongee = prolonger(avancer(lancee, a("11:45")).etat, 10, a("11:50"));
+  assert.equal(minutes(avancer(rallongee, a("12:00")).etat), 70);
+});
+
+test("le dépassement se compte en minutes au-delà du prévu, y compris pendant la tâche et en pause", () => {
+  const trop = (e, h) => depassement(t(e, "article"), a(h));
+  const lancee = avancer(neuve(), a("10:45")).etat;
+  assert.equal(trop(lancee, "11:15"), 0);
+  assert.equal(trop(avancer(lancee, a("11:45")).etat, "15:00"), 0);
+  assert.equal(trop(terminer(lancee, a("11:20")), "15:00"), 0);
+  const longue = prolonger(prolonger(lancee, 10, a("11:40")), 10, a("11:41"));
+  assert.equal(trop(longue, "11:40"), 0);
+  assert.equal(trop(longue, "11:52"), 7);
+  assert.equal(trop(pause(longue, a("11:52")), "13:00"), 7);
+  assert.equal(trop(terminer(pause(longue, a("11:52")), a("13:00")), "15:00"), 7);
+  assert.equal(trop(avancer(longue, a("12:05")).etat, "15:00"), 20);
 });
