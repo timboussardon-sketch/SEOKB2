@@ -1,5 +1,9 @@
 # Versions
 
+## 2.15.0
+
+Temps Web découpe la journée en tâches d’une heure dans Chrome, avec un signal au départ, un ding à dix minutes de la fin et un signal à la fin : dire « installe Temps Web » après la mise à jour. Les étapes sont dans INSTALLATION.md. Le skill `temps-web` remplit aussi le programme du jour à partir de « organise ma journée ».
+
 ## 2.14.0
 
 Le dashboard ouvre le suivi consultant du projet avec les actions du jour en colonnes et une vue client séparée. La production distingue les contenus non publiés. Les notes et la recherche restent accessibles au consultant.

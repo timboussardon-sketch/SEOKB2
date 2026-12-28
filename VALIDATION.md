@@ -1,3 +1,11 @@
+# Vérifications de Temps Web 2.15.0 du 28 décembre 2026
+
+- `tests/test_temps_web.py` : app complète et sans adresse extérieure, copie dans un dossier dont le chemin contient des espaces, programme conservé à la mise à jour, dossier étranger refusé sans écriture. Les 15 tests de `tests/temps-web/journee.test.mjs` couvrent les départs, le ding à dix minutes, les fins, les pauses, les prolongations et les micro-tâches.
+- Les 29 fichiers de tests Python du dépôt passent sur macOS.
+- Installation neuve et mises à jour de 2.13.1 et 2.14.0 par `update.py`, en local. Le diagnostic retrouve 1 445 fichiers sans écart et la note témoin est intacte. L’annonce de la version cite « installe Temps Web ».
+- Parcours d’un élève dans un Chromium à part : coffre neuf, commande du skill, chargement de l’extension, programme écrit dans `taches.json`, tâche lancée, trois sons lancés sans erreur affichée. La journée tient dans les 600 pixels de la fenêtre avec trois micro-tâches et trois tâches à venir.
+- Non testé : Windows, le chargement manuel par un élève et l’affichage des notifications selon les réglages de son système.
+
 # Vérifications du dashboard 2.14.0 du 26 décembre 2026
 
 - Les quatre tests de `tests/test_dashboard.py` couvrent les deux audiences, les ports, la reprise, les notes, les clés du journal, les écritures simultanées, les mesures Google et la production. Les données sont fictives.

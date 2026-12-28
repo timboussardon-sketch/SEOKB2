@@ -1,0 +1,111 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+:root {
+  --encre: #1a1a19;
+  --gris: #5a5a55;
+  --trait: #d9d9d5;
+  --creux: #f1f1ef;
+}
+
+body {
+  width: 400px;
+  color: var(--encre);
+  background: #fff;
+  font: 15px/1.35 system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+/* Fenêtre de fin de tâche : la page prend toute la largeur. */
+@media (min-width: 401px) { body { width: auto; } }
+main { max-width: 520px; margin: 0 auto; padding: 10px 10px 12px; }
+
+button, input, select { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+button { border: 0; background: none; }
+ol { list-style: none; }
+:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+
+/* Noir : une tâche tourne. Gris : rien ne tourne. */
+#moment { padding: 14px 14px 12px; border-radius: 14px; background: var(--creux); }
+h1 { font-size: 18px; line-height: 1.25; font-weight: 600; text-wrap: balance; }
+#compteur { margin: 2px 0 0 -3px; font-size: 58px; line-height: 1.05; font-weight: 600; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+#compteur:empty, #note:empty, #commandes:empty, #phrase:empty { display: none; }
+#phrase { font-size: 16px; }
+#note { margin-top: 2px; color: var(--gris); }
+#commandes { display: flex; gap: 8px; margin-top: 12px; }
+#commandes button { flex: 1 1 auto; height: 38px; padding: 0 12px; border-radius: 10px; font-weight: 600; white-space: nowrap; background: #fff; }
+#commandes button:hover { background: #e3e3df; }
+#commandes .premier { color: #fff; background: var(--encre); }
+#commandes .premier:hover { background: #3d3d3a; }
+
+[data-etat="cours"] #moment { color: #fff; background: var(--encre); }
+[data-etat="cours"] #note { color: #c6c6c0; }
+[data-etat="cours"] #commandes button { color: #fff; background: #3a3a37; }
+[data-etat="cours"] #commandes button:hover { background: #4d4d49; }
+[data-etat="cours"] #commandes .premier { color: var(--encre); background: #fff; }
+[data-etat="cours"] #commandes .premier:hover { background: #e3e3df; }
+[data-etat="cours"] #moment :focus-visible { outline-color: #fff; }
+
+/* Micro-tâches de la tâche en cours. */
+#micro { margin-top: 8px; }
+#micro ul { list-style: none; }
+#micro li { grid-template-columns: 1fr 30px; column-gap: 4px; min-height: 30px; padding: 0; }
+#micro label { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: center; min-height: 30px; cursor: pointer; }
+#micro input[type="checkbox"] { width: 18px; height: 18px; appearance: none; border: 1.5px solid currentColor; border-radius: 5px; cursor: pointer; }
+#micro input:checked { background: currentColor url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23f1f1ef' stroke-width='2'%3E%3Cpath d='M4 10.5 8.2 15 16 5.5'/%3E%3C/svg%3E") center / 15px no-repeat; }
+[data-etat="cours"] #micro input:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231a1a19' stroke-width='2'%3E%3Cpath d='M4 10.5 8.2 15 16 5.5'/%3E%3C/svg%3E"); }
+#micro input:checked + span { text-decoration: line-through; opacity: .7; }
+#micro .retirer:hover { background-color: #e3e3df; }
+[data-etat="cours"] #micro .retirer { color: #c6c6c0; }
+[data-etat="cours"] #micro .retirer:hover { color: #fff; background-color: #3a3a37; }
+#micro form { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: 4px; border: 1px solid #b4b4af; border-radius: 10px; }
+#micro form:focus-within { border-color: currentColor; }
+#etape { width: 100%; height: 34px; padding: 0 12px; border: 0; outline: 0; background: none; }
+#etape::placeholder { color: var(--gris); }
+#micro form button { height: 28px; margin-right: 3px; padding: 0 12px; border-radius: 7px; font-weight: 600; color: #fff; background: var(--encre); }
+#micro form:has(#etape:placeholder-shown) button { display: none; }
+[data-etat="cours"] #micro form { border-color: #5c5c57; }
+[data-etat="cours"] #micro form:focus-within { border-color: #fff; }
+[data-etat="cours"] #etape::placeholder { color: #c6c6c0; }
+[data-etat="cours"] #micro form button { color: var(--encre); background: #fff; }
+
+#retour, #erreur { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--creux); }
+#retour { display: flex; justify-content: space-between; gap: 12px; }
+#retour button { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+#erreur { color: #a3241c; }
+
+h2 { margin: 14px 4px 2px; font-size: 15px; font-weight: 600; }
+li { display: grid; grid-template-columns: 76px 1fr 30px; align-items: center; column-gap: 12px; min-height: 36px; padding: 2px 0; }
+li span { overflow-wrap: anywhere; }
+select {
+  height: 30px;
+  padding: 0 24px 0 10px;
+  border: 0;
+  border-radius: 8px;
+  appearance: none;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  background: var(--creux) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='none' stroke='%235a5a55' stroke-width='1.5'%3E%3Cpath d='M1.5 3.5 5 7l3.5-3.5'/%3E%3C/svg%3E") no-repeat right 9px center;
+}
+select:hover { background-color: #e3e3df; }
+.retirer { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: var(--gris); }
+.retirer:hover { color: var(--encre); background-color: var(--creux); }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+#faites li { min-height: 26px; padding: 0 0 0 4px; color: var(--gris); }
+#faites time { font-variant-numeric: tabular-nums; }
+#faites svg { justify-self: center; }
+
+#ajout { margin-top: 6px; border: 1px solid var(--trait); border-radius: 10px; }
+#ajout:focus-within { border-color: var(--encre); }
+#nouveau { width: 100%; height: 38px; padding: 0 12px; border: 0; outline: 0; background: none; }
+#nouveau::placeholder { color: #6d6d68; }
+#quand { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 6px 12px; }
+#quand select { margin-left: 6px; }
+#quand button { height: 34px; padding: 0 16px; border-radius: 8px; font-weight: 600; color: #fff; background: var(--encre); }
+#quand button:hover { background: #3d3d3a; }
+/* L'heure et le bouton n'apparaissent qu'au moment d'ajouter. */
+#ajout:not(:focus-within):has(#nouveau:placeholder-shown) #quand { display: none; }
+
+#essais { margin: 8px 4px 0; font-size: 14px; color: var(--gris); }
+#essais button { padding: 4px; text-decoration: underline; text-underline-offset: 3px; }
+#essais button:hover { color: var(--encre); }

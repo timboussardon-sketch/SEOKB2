@@ -1,0 +1,8 @@
+{
+  "jour": "2026-01-05",
+  "version": 1,
+  "taches": [
+    { "id": "article", "titre": "Article de la semaine", "note": "Relire le brief avant de commencer", "debut": "09:00", "etapes": ["Vérifier les sources", "Écrire l’introduction"] },
+    { "id": "appel", "titre": "Préparer l’appel client", "debut": "10:10", "minutes": 30 }
+  ]
+}

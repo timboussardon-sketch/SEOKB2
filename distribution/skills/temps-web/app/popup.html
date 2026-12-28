@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Temps Web</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <section id="moment">
+        <h1 id="titre" aria-live="polite"></h1>
+        <p id="compteur" role="timer"></p>
+        <p id="phrase"></p>
+        <p id="note"></p>
+        <div id="commandes"></div>
+        <div id="micro">
+          <ul></ul>
+          <form>
+            <input id="etape" type="text" placeholder="Ajouter une micro-tâche" aria-label="Micro-tâche à ajouter" required maxlength="80" autocomplete="off" />
+            <button type="submit">Ajouter</button>
+          </form>
+        </div>
+      </section>
+
+      <p id="retour" role="status" hidden><span></span> <button type="button">Annuler</button></p>
+      <p id="erreur" role="alert" hidden></p>
+
+      <section id="venir">
+        <h2>À venir</h2>
+        <ol></ol>
+      </section>
+
+      <form id="ajout">
+        <input id="nouveau" type="text" placeholder="Ajouter une tâche" aria-label="Tâche à ajouter" required maxlength="80" autocomplete="off" />
+        <div id="quand">
+          <label>Départ à <select id="heure"></select></label>
+          <button type="submit">Ajouter</button>
+        </div>
+      </form>
+
+      <section id="faites">
+        <h2>Fait</h2>
+        <ol></ol>
+      </section>
+
+      <p id="essais">
+        Tester le son :
+        <button type="button" data-essai="depart">départ</button>
+        <button type="button" data-essai="rappel">10 min restantes</button>
+        <button type="button" data-essai="fin">fin</button>
+      </p>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
