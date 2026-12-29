@@ -1,3 +1,12 @@
+# Vérifications de l’encodage Windows 2.18.1 du 29 décembre 2026
+
+- Windows simulé sur macOS : lectures et écritures de texte en cp1252 hors mode UTF-8. Sur la 2.18.0, la mise à jour abîme les accents de `CLAUDE.md` ; avec un guillemet `”`, elle s’arrête sans rien modifier.
+- `tests/test_install.py` : deux tests de plus, en échec sur l’installateur 2.18.0.
+- Suite complète sur macOS avec Python 3.14 : 336 tests, dont un ignoré, aucun échec. Les 17 tests Node de Chrono passent aussi.
+- Mises à jour de 2.17.0 et 2.18.0 par leur propre `update.py`, en Windows simulé : accents et note témoin gardés, diagnostic sans écart. Installation neuve sans écart.
+- Réparation d’un coffre déjà abîmé avec la copie de `_backups/seokb2/` : `CLAUDE.md` identique à l’original.
+- Non testé : Windows réel. 27 scripts de skills et du runtime lisent ou écrivent encore du texte sans nommer l’encodage.
+
 # Vérifications du pré-audit 2.18.0 du 29 décembre 2026
 
 - `tests/test_pre_audit.py` : cinq tests, sur une entreprise inventée. Ils couvrent les trois pages, l’encodage UTF-8 imposé, l’absence des montants privés et des questions commerciales sur la page du prospect, le refus sans `auteur` ou sans preuve, et l’absence de chemin personnel. Six erreurs introduites volontairement dans `rendre.py` sont toutes signalées.

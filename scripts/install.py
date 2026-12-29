@@ -5,6 +5,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 def digest(data): return hashlib.sha256(data).hexdigest()
+def lire(p, encoding='utf-8'):
+    # Sous Windows, le défaut de Python est cp1252 : toujours nommer l'encodage.
+    try: return p.read_text(encoding=encoding)
+    except UnicodeDecodeError: raise ValueError('Rien modifié. Enregistrer ce fichier en UTF-8 puis relancer : '+str(p))
 def checked(root, rel):
     p=Path(rel)
     if p.is_absolute() or '..' in p.parts: raise ValueError('Chemin interdit : '+rel)
@@ -34,7 +38,7 @@ def plan(source, target):
     files['.seokb/AGENTS.md']=(source/'distribution/AGENTS.md').read_bytes()
     files['.seokb/VERSION']=(source/'VERSION').read_bytes()
     for name in ['CLAUDE.md','AGENTS.md']:
-        p=checked(target,name);old=p.read_text() if p.exists() else ''
+        p=checked(target,name);old=lire(p) if p.exists() else ''
         start='<!-- SEOKB2 START -->';end='<!-- SEOKB2 END -->'
         if start in old:
             if end not in old: raise ValueError('Bloc SEOKB2 incomplet : '+name)
@@ -43,7 +47,7 @@ def plan(source, target):
         files[name]=(old.rstrip()+'\n'+block).encode()
     # Déclare la vérification au démarrage dans .claude/settings.json, sans toucher au reste.
     sp=checked(target,'.claude/settings.json')
-    try: settings=json.loads(sp.read_text()) if sp.exists() else {}
+    try: settings=json.loads(lire(sp,'utf-8-sig')) if sp.exists() else {}
     except json.JSONDecodeError: settings=None
     if isinstance(settings,dict):
         start=settings.setdefault('hooks',{}).setdefault('SessionStart',[])
@@ -108,7 +112,7 @@ def install(source,target,replace=False,dry=False,editorial_profile=None):
                      'distribution/codex/agents/juge-contenu.toml','distribution/skills/mise-a-jour/SKILL.md',
                      'scripts/update.py','wiki/index.md']:
         if not (source/required).is_file(): raise ValueError('Distribution incomplète : '+required)
-    mf=target/'.seokb/manifest.json'; previous=json.loads(mf.read_text()) if mf.exists() else {'files':{}}
+    mf=target/'.seokb/manifest.json'; previous=json.loads(lire(mf)) if mf.exists() else {'files':{}}
     payload=plan(source,target); conflicts=[]
     status=editorial(source,target,editorial_profile,payload)
     for rel,data in payload.items():
@@ -124,7 +128,7 @@ def install(source,target,replace=False,dry=False,editorial_profile=None):
             old=target/'organikk-seo-system/skills'/rel.removeprefix('.claude/skills/')
             legacy=old.is_file() and not old.is_symlink() and old.read_bytes()==p.read_bytes()
         if rel.startswith('.claude/hooks/') and (target/'organikk-seo-system/.claude-plugin/plugin.json').is_file():
-            legacy=digest(p.read_bytes()) in json.loads((source/'distribution/legacy-hooks.json').read_text()).get(p.name, [])
+            legacy=digest(p.read_bytes()) in json.loads(lire(source/'distribution/legacy-hooks.json')).get(p.name, [])
         if not legacy: conflicts.append(rel)
     stale=[]
     for rel,sha in previous['files'].items():
@@ -134,7 +138,7 @@ def install(source,target,replace=False,dry=False,editorial_profile=None):
             stale.append(rel)
     if conflicts and not replace: raise ValueError('Conflits locaux ; rien modifié. Examiner avant --replace-modified :\n'+'\n'.join(conflicts))
     changed={rel:data for rel,data in payload.items() if not (target/rel).exists() or (target/rel).read_bytes()!=data}
-    if dry: return {'version':(source/'VERSION').read_text().strip(),'files':len(payload),'changes':len(changed),'conflicts':conflicts,'dry_run':True,'editorial':status}
+    if dry: return {'version':lire(source/'VERSION').strip(),'files':len(payload),'changes':len(changed),'conflicts':conflicts,'dry_run':True,'editorial':status}
     target.mkdir(parents=True,exist_ok=True)
     backup=target/'_backups/seokb2'/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ');backup.mkdir(parents=True)
     operations=list(changed)+stale+['.seokb/manifest.json']; existed=[];written=[]
@@ -143,7 +147,7 @@ def install(source,target,replace=False,dry=False,editorial_profile=None):
         if p.exists():
             dest=backup/rel;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dest);existed.append(rel)
     receipt={'restore':existed,'remove':[rel for rel in operations if rel not in existed]}
-    (backup/'rollback.json').write_text(json.dumps(receipt,indent=2))
+    (backup/'rollback.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8')
     try:
         for rel,data in changed.items():
             p=checked(target,rel);p.parent.mkdir(parents=True,exist_ok=True)
@@ -153,14 +157,14 @@ def install(source,target,replace=False,dry=False,editorial_profile=None):
                 if os.path.exists(tmp): os.unlink(tmp)
             written.append(rel)
         for rel in stale: checked(target,rel).unlink()
-        state={'version':(source/'VERSION').read_text().strip(),'repository':'https://github.com/timboussardon-sketch/SEOKB2.git','files':{k:digest(v) for k,v in payload.items() if not k.startswith('wiki/') and k not in ('.claude/settings.json','config/editorial.yaml')}}
-        mf.write_text(json.dumps(state,indent=2)+'\n')
+        state={'version':lire(source/'VERSION').strip(),'repository':'https://github.com/timboussardon-sketch/SEOKB2.git','files':{k:digest(v) for k,v in payload.items() if not k.startswith('wiki/') and k not in ('.claude/settings.json','config/editorial.yaml')}}
+        mf.write_text(json.dumps(state,indent=2)+'\n',encoding='utf-8')
     except BaseException:
         restore(target,backup);raise
     return {'editorial':status,'version':state['version'],'files':len(payload),'changes':len(changed),'backup':str(backup),'doctor':'python .seokb/runtime/doctor.py (ou python3)'}
 
 def restore(target,backup):
-    receipt=json.loads((backup/'rollback.json').read_text())
+    receipt=json.loads(lire(backup/'rollback.json'))
     for rel in receipt['remove']:
         p=checked(target,rel)
         if p.is_file(): p.unlink()

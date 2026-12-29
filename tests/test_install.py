@@ -1,4 +1,5 @@
 import importlib.util,json,os,shutil,subprocess,sys,tempfile,unittest
+from unittest import mock
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('installer',ROOT/'scripts/install.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
@@ -112,4 +113,17 @@ class Migration(unittest.TestCase):
   (bindir/'python').unlink()
   result=subprocess.run([bash,str(hook)],env=env,capture_output=True,text=True)
   self.assertEqual(result.returncode,127);self.assertIn('Python 3.10+ introuvable',result.stderr)
+ def test_accents_preserves_avec_defaut_windows(self):
+  lire,ecrire=Path.read_text,Path.write_text
+  sources={'CLAUDE.md':'# Méthode\nIl a dit “oui”.\n','AGENTS.md':'# Équipe\n','.claude/settings.json':'{"env":{"NOTE":"élève"}}'}
+  for rel,texte in sources.items():
+   p=self.target/rel;p.parent.mkdir(exist_ok=True);p.write_bytes(texte.encode('utf-8'))
+  with mock.patch.object(Path,'read_text',lambda s,encoding=None,errors=None:lire(s,encoding or 'cp1252',errors)),mock.patch.object(Path,'write_text',lambda s,d,encoding=None,errors=None:ecrire(s,d,encoding or 'cp1252',errors)):
+   self.install();self.install()
+  for rel,attendu in (('CLAUDE.md','Méthode'),('CLAUDE.md','“oui”'),('AGENTS.md','Équipe'),('.claude/settings.json','élève')):
+   self.assertIn(attendu,(self.target/rel).read_bytes().decode('utf-8'))
+ def test_fichier_non_utf8_refuse_sans_rien_modifier(self):
+  p=self.target/'CLAUDE.md';p.write_bytes('Méthode'.encode('cp1252'))
+  with self.assertRaisesRegex(ValueError,'Enregistrer ce fichier en UTF-8'):self.install()
+  self.assertEqual(p.read_bytes(),'Méthode'.encode('cp1252'));self.assertFalse((self.target/'.seokb').exists())
 if __name__=='__main__':unittest.main(verbosity=2)

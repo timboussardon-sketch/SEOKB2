@@ -1,5 +1,13 @@
 # Versions
 
+## 2.18.1
+
+Windows : les accents ne sont plus abîmés à la mise à jour. S’ils le sont déjà, les copies d’avant sont dans `_backups/seokb2/`.
+
+L’installateur lisait `CLAUDE.md`, `AGENTS.md` et `.claude/settings.json` avec l’encodage par défaut de Windows, puis les réécrivait en UTF-8 : « Méthode » devenait « MÃ©thode », un peu plus à chaque passage. Avec certains caractères, dont le guillemet `”`, la mise à jour s’arrêtait sur une erreur `charmap` sans rien modifier. Un fichier qui n’est pas en UTF-8 est maintenant refusé avec son chemin : l’enregistrer en UTF-8 puis relancer.
+
+Pour réparer des accents déjà abîmés, recopier à la main `CLAUDE.md`, `AGENTS.md` et `.claude/settings.json` depuis `_backups/seokb2/`, en prenant pour chaque fichier la copie la plus récente aux accents intacts, puis refaire les modifications apportées depuis. Ne pas utiliser `--rollback`, qui annulerait aussi la mise à jour.
+
 ## 2.18.0
 
 Le pré-audit sort maintenant trois pages en tableaux de couleur : le document complet du call, une fiche d’un écran et un tableau à montrer au prospect. Elles remplacent l’ancien document à sections. Copier `modele/exemple.json`, remplacer son contenu, mettre le nom de sa société dans `auteur`, puis lancer `modele/rendre.py`. La collecte et les règles de preuve ne changent pas. La Team Cadrage reprend le relevé des preuves. Les pré-audits déjà écrits restent en place.

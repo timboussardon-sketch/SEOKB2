@@ -35,15 +35,15 @@ def verifier(root, force=False):
     etat = root / '.seokb/derniere-verification'
     if not force and etat.is_file() and time.time() - etat.stat().st_mtime < INTERVALLE:
         return
-    etat.parent.mkdir(parents=True, exist_ok=True); etat.write_text(time.strftime('%Y-%m-%dT%H:%M:%S'))
-    locale = (root / '.seokb/VERSION').read_text().strip()
+    etat.parent.mkdir(parents=True, exist_ok=True); etat.write_text(time.strftime('%Y-%m-%dT%H:%M:%S'), encoding='utf-8')
+    locale = (root / '.seokb/VERSION').read_text(encoding='utf-8').strip()
     try:
         with tempfile.TemporaryDirectory(prefix='seokb2-check-') as temp:
             source = Path(temp) / 'release'
             subprocess.run(['git', 'clone', '--quiet', '--depth', '1', REPOSITORY, str(source)],
                            check=True, timeout=15, capture_output=True)
-            distante = (source / 'VERSION').read_text().strip()
-            changelog = (source / 'CHANGELOG.md').read_text() if (source / 'CHANGELOG.md').is_file() else ''
+            distante = (source / 'VERSION').read_text(encoding='utf-8').strip()
+            changelog = (source / 'CHANGELOG.md').read_text(encoding='utf-8') if (source / 'CHANGELOG.md').is_file() else ''
     except (OSError, subprocess.SubprocessError):
         sortie_hook('SEOKB2 : vérification des mises à jour impossible (connexion GitHub ou invitation au dépôt).',
                     "La vérification SEOKB2 a échoué. Si l'utilisateur parle de mise à jour, lui demander de vérifier `gh auth status` et son invitation au dépôt SEOKB2.")
@@ -71,7 +71,7 @@ def main():
         with tempfile.TemporaryDirectory(prefix='seokb2-update-') as temp:
             source = Path(temp) / 'release'
             subprocess.run(['git', 'clone', '--quiet', '--depth', '1', REPOSITORY, str(source)], check=True, timeout=180)
-            subprocess.run([sys.executable, str(source / 'scripts/install.py'), '--target', str(root)], check=True)
+            subprocess.run([sys.executable, '-X', 'utf8', str(source / 'scripts/install.py'), '--target', str(root)], check=True)
             print('Relancer la session pour charger les skills SEOKB2.')
     except (OSError, subprocess.SubprocessError) as e:
         print('Mise à jour non terminée. Vérifier accès au dépôt SEOKB2 et connexion GitHub. ' + str(e), file=sys.stderr); sys.exit(2)
