@@ -1,0 +1,411 @@
+{
+ "auteur": "Votre société",
+ "prospect": "Jardins Exemple",
+ "slug": "exemple",
+ "contact": "Sacha Modèle",
+ "date": "12/01/2027",
+ "heure": "14 h",
+ "duree": "45 minutes",
+ "lien_visio": "",
+ "ouverture": "« Votre carnet est plein au printemps et creux en hiver. Quels chantiers aimeriez-vous signer pour remplir l'hiver ? »",
+ "demande": [
+  [
+   "Besoin",
+   "Recevoir des demandes de devis en dehors du printemps"
+  ],
+  [
+   "Contrainte",
+   "Personne en interne pour écrire sur le site"
+  ],
+  [
+   "Souhait",
+   "Garder la main sur les photos de chantier"
+  ],
+  [
+   "Ta réponse",
+   "Proposer un premier sujet précis, puis montrer le tableau"
+  ]
+ ],
+ "entreprise": [
+  [
+   "Activité",
+   "Paysagiste fictif, création et entretien de jardins autour de Nantes"
+  ],
+  [
+   "Création",
+   "2011, année inventée"
+  ],
+  [
+   "Sacha Modèle",
+   "Gérance, chiffrage et suivi des chantiers"
+  ],
+  [
+   "Équipe",
+   "Huit personnes, dont deux élagueurs"
+  ],
+  [
+   "Offres",
+   "Création de jardin, entretien à l'année, élagage, arrosage automatique"
+  ],
+  [
+   "Prix affichés",
+   "Entretien : dès 90 € TTC le passage. Création sur devis"
+  ],
+  [
+   "Points forts",
+   {
+    "texte": "Photos avant et après, équipe salariée, garantie de reprise des plantes un an",
+    "couleur": "vert"
+   }
+  ],
+  [
+   "Site",
+   {
+    "texte": "34 pages, dont 12 chantiers illustrés",
+    "couleur": "vert"
+   }
+  ],
+  [
+   "Ce qui manque",
+   {
+    "texte": "Rien pour les copropriétés. Aucun délai de chantier annoncé",
+    "couleur": "rouge"
+   }
+  ]
+ ],
+ "clients": [
+  {
+   "nom": "Propriétaire",
+   "nom_long": "Le propriétaire qui refait son jardin",
+   "tableau": {
+    "Il veut": "Un jardin fini avant l'été",
+    "Il appelle quand": "Maison livrée, terrain en boue",
+    "Ou quand": "Piscine posée, abords à refaire",
+    "Vous lui vendez": "Création clé en main",
+    "Son frein": "Peur du dépassement"
+   },
+   "rapporte": "À demander",
+   "questions_ia": [
+    {
+     "question": "Combien coûte l'aménagement complet d'un jardin de 300 m² ?",
+     "court": "Quel budget pour 300 m² ?",
+     "reponse": "non",
+     "ou": ""
+    },
+    {
+     "question": "Quand faut-il contacter un paysagiste pour un jardin prêt en juin ?",
+     "court": "Quand s'y prendre ?",
+     "reponse": "partie",
+     "ou": "Une ligne sur la page création."
+    },
+    {
+     "question": "Qui peut aménager les abords d'une piscine près de Nantes ?",
+     "court": "Qui fait les abords ?",
+     "reponse": "oui",
+     "ou": "Page abords de piscine."
+    },
+    {
+     "question": "Faut-il une autorisation pour créer une terrasse en bois ?",
+     "court": "Autorisation terrasse ?",
+     "reponse": "non",
+     "ou": ""
+    },
+    {
+     "question": "Que se passe-t-il si les plantes meurent après la plantation ?",
+     "court": "Et si les plantes meurent ?",
+     "reponse": "oui",
+     "ou": "Page garantie."
+    }
+   ]
+  },
+  {
+   "nom": "Syndic",
+   "nom_long": "Le syndic de copropriété",
+   "tableau": {
+    "Il veut": "Zéro plainte des résidents",
+    "Il appelle quand": "Prestataire parti en pleine saison",
+    "Ou quand": "Contrat à voter en assemblée",
+    "Vous lui vendez": "Contrat d'entretien annuel",
+    "Son frein": "Trois devis exigés"
+   },
+   "rapporte": "Dès 90 € le passage",
+   "questions_ia": [
+    {
+     "question": "Quel paysagiste entretient les copropriétés à Nantes ?",
+     "court": "Qui entretient les résidences ?",
+     "reponse": "non",
+     "ou": ""
+    },
+    {
+     "question": "Que doit contenir un contrat d'entretien d'espaces verts ?",
+     "court": "Que mettre au contrat ?",
+     "reponse": "partie",
+     "ou": "Liste des passages, sans modèle."
+    },
+    {
+     "question": "Combien de passages par an pour une résidence de 40 logements ?",
+     "court": "Combien de passages ?",
+     "reponse": "non",
+     "ou": ""
+    },
+    {
+     "question": "Comment remplacer un prestataire d'espaces verts en cours de contrat ?",
+     "court": "Changer en cours d'année ?",
+     "reponse": "non",
+     "ou": ""
+    },
+    {
+     "question": "L'élagage est-il compris dans l'entretien d'une copropriété ?",
+     "court": "L'élagage est compris ?",
+     "reponse": "oui",
+     "ou": "Page élagage."
+    }
+   ]
+  },
+  {
+   "nom": "Hôtelier",
+   "nom_long": "L'hôtelier avec parc ou terrasse",
+   "tableau": {
+    "Il veut": "Un parc beau toute la saison",
+    "Il appelle quand": "Ouverture dans six semaines",
+    "Ou quand": "Avis client qui cite le parc",
+    "Vous lui vendez": "Remise en état, puis entretien",
+    "Son frein": "Bruit devant les clients"
+   },
+   "rapporte": "À demander",
+   "questions_ia": [
+    {
+     "question": "Comment remettre un parc d'hôtel en état avant la saison ?",
+     "court": "Remettre le parc en état ?",
+     "reponse": "partie",
+     "ou": "Un chantier illustré."
+    },
+    {
+     "question": "Un paysagiste peut-il intervenir avant 9 h dans un hôtel ?",
+     "court": "Passer tôt le matin ?",
+     "reponse": "non",
+     "ou": ""
+    },
+    {
+     "question": "Quelles plantes résistent au vent sur une terrasse de restaurant ?",
+     "court": "Quelles plantes au vent ?",
+     "reponse": "oui",
+     "ou": "Fiche plantes de bord de mer."
+    },
+    {
+     "question": "Combien coûte l'entretien d'un parc d'hôtel d'un hectare ?",
+     "court": "Quel prix par hectare ?",
+     "reponse": "non",
+     "ou": ""
+    },
+    {
+     "question": "Quel arrosage installer pour un grand parc ?",
+     "court": "Quel arrosage ?",
+     "reponse": "oui",
+     "ou": "Page arrosage automatique."
+    }
+   ]
+  },
+  {
+   "nom": "Arbre dangereux",
+   "nom_long": "Le particulier qui a un arbre dangereux",
+   "tableau": {
+    "Il veut": "Un arbre retiré sans dégât",
+    "Il appelle quand": "Branche tombée après le vent",
+    "Ou quand": "Courrier du voisin reçu",
+    "Vous lui vendez": "Élagage ou abattage",
+    "Son frein": "Le délai d'intervention"
+   },
+   "rapporte": "À demander",
+   "questions_ia": [
+    {
+     "question": "Mon arbre penche vers la maison, qui appeler ?",
+     "court": "L'arbre penche, qui appeler ?",
+     "reponse": "oui",
+     "ou": "Page élagage."
+    },
+    {
+     "question": "Mon voisin peut-il m'obliger à couper mon arbre ?",
+     "court": "Le voisin peut m'obliger ?",
+     "reponse": "partie",
+     "ou": "Réponse courte dans la FAQ."
+    },
+    {
+     "question": "Combien coûte l'abattage d'un grand pin ?",
+     "court": "Prix pour un grand pin ?",
+     "reponse": "non",
+     "ou": ""
+    },
+    {
+     "question": "L'assurance paie-t-elle l'abattage après une tempête ?",
+     "court": "L'assurance paie ?",
+     "reponse": "non",
+     "ou": ""
+    },
+    {
+     "question": "En combien de temps un élagueur peut-il venir ?",
+     "court": "Sous combien de jours ?",
+     "reponse": "partie",
+     "ou": "« Rapidement », sans délai."
+    }
+   ]
+  }
+ ],
+ "angles": {
+  "noms": [
+   "1. Copropriétés",
+   "2. Hôtels"
+  ],
+  "lignes": [
+   [
+    "Pourquoi",
+    "Contrat à l'année, donc du travail en hiver",
+    "Remise en état à faire avant la saison"
+   ],
+   [
+    "Sur le site",
+    "Le mot copropriété apparaît une seule fois",
+    "Un seul chantier d'hôtel montré"
+   ],
+   [
+    "Page à créer",
+    {
+     "texte": "Entretien d'espaces verts en copropriété",
+     "couleur": "jaune"
+    },
+    {
+     "texte": "Préparer le parc avant l'ouverture",
+     "couleur": "jaune"
+    }
+   ],
+   [
+    "À surveiller",
+    "Les appels d'offres sont souvent annuels",
+    "Peu d'hôtels dans la zone, à compter"
+   ]
+  ],
+  "note": "Si Sacha veut surtout des chantiers de création, commencer par les propriétaires."
+ },
+ "questions_call": [
+  {
+   "sujet": "Objectifs",
+   "questions": [
+    "À quoi ressemblerait un hiver bien rempli pour votre équipe ?",
+    "Quels chantiers aimeriez-vous signer deux fois plus souvent ?",
+    "Combien de contrats annuels votre équipe peut-elle absorber ?"
+   ],
+   "court": [
+    "Un hiver bien rempli ?",
+    "Quels chantiers en double ?",
+    "Combien de contrats ?"
+   ]
+  },
+  {
+   "sujet": "Meilleurs clients",
+   "questions": [
+    "Quel client vous laisse la meilleure marge ?",
+    "Quel type de chantier refusez-vous désormais ?"
+   ],
+   "court": [
+    "Quelle meilleure marge ?",
+    "Quels chantiers refusés ?"
+   ]
+  },
+  {
+   "sujet": "Parcours d'achat",
+   "questions": [
+    "Racontez-moi le dernier contrat signé, depuis le premier message.",
+    "Qui d'autre avait envoyé un devis ?",
+    "Pourquoi le dernier devis perdu a-t-il été perdu ?"
+   ],
+   "court": [
+    "Le dernier contrat signé ?",
+    "Quels autres devis ?",
+    "Le dernier devis perdu ?"
+   ]
+  },
+  {
+   "sujet": "Attentes",
+   "questions": [
+    "Quelle part du travail voulez-vous garder dans l'équipe ?",
+    "Qui valide les textes et les photos ?",
+    "Quelle somme avez-vous prévue cette année ?"
+   ],
+   "court": [
+    "Que gardez-vous ?",
+    "Qui valide ?",
+    "Quelle somme prévue ?"
+   ]
+  },
+  {
+   "sujet": "Preuves",
+   "questions": [
+    "Un syndic accepterait-il d'être cité ?",
+    "Qui a les accès au site et à la Search Console ?"
+   ]
+  }
+ ],
+ "travailler": {
+  "noms": [
+   "Nous écrivons",
+   "Vous écrivez"
+  ],
+  "lignes": [
+   [
+    "Votre société",
+    "Prépare les pages et suit les demandes",
+    "Donne le plan et relit"
+   ],
+   [
+    "Jardins Exemple",
+    "Fournit photos et prix, puis valide",
+    "Rédige à partir du plan"
+   ],
+   [
+    "Pour qui",
+    {
+     "texte": "Équipe sur les chantiers : à proposer d'abord",
+     "couleur": "vert"
+    },
+    "Quelqu'un aime écrire dans l'équipe"
+   ]
+  ]
+ },
+ "objections": [
+  [
+   "« Le bouche-à-oreille suffit »",
+   "Au printemps, oui. Regardons d'où viennent les contrats d'hiver."
+  ],
+  [
+   "« J'ai déjà payé un site »",
+   "On le garde. On ajoute seulement la page qui manque."
+  ],
+  [
+   "« Je n'ai pas le temps »",
+   "Vous envoyez les photos, nous préparons le texte."
+  ],
+  [
+   "« Et si ça ne marche pas ? »",
+   "On commence par une page et on regarde les demandes reçues avant d'en faire une autre."
+  ]
+ ],
+ "conclusion": "« Vous cherchez [type de client] pour remplir [période]. On prépare une première page pour eux, vous la validez, et on fait le point sur les demandes à [date]. »",
+ "a_savoir": [
+  [
+   "Exemple",
+   "Entreprise, personnes, chiffres et prix inventés"
+  ],
+  [
+   "Hypothèses",
+   "Les moments, les freins et les questions restent à confirmer pendant le call"
+  ],
+  [
+   "Pages non lues",
+   "Archives des chantiers d'avant 2020"
+  ],
+  [
+   "Chiffres absents",
+   "Demandes par mois, part des contrats annuels, clics Search Console"
+  ]
+ ]
+}

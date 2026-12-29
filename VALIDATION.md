@@ -1,3 +1,11 @@
+# Vérifications du pré-audit 2.18.0 du 29 décembre 2026
+
+- `tests/test_pre_audit.py` : cinq tests, sur une entreprise inventée. Ils couvrent les trois pages, l’encodage UTF-8 imposé, l’absence des montants privés et des questions commerciales sur la page du prospect, le refus sans `auteur` ou sans preuve, et l’absence de chemin personnel. Six erreurs introduites volontairement dans `rendre.py` sont toutes signalées.
+- Suite complète sur macOS avec Python 3.14 : 334 tests, dont un ignoré, aucun échec. Les 17 tests Node de Chrono passent aussi.
+- Installation neuve et mises à jour de 2.16.0 et 2.17.0 par `update.py`, en local : 1 456 fichiers, aucun écart. Un cadrage commencé garde ses pièces, son accord et sa phase suivante. Un ancien pré-audit et une note témoin sont inchangés.
+- `rendre.py` lancé depuis le coffre mis à jour. Dans Chrome, la fiche du call et la page du prospect tiennent en 1440 × 780.
+- Non testé : Windows réel, un pré-audit complet mené par un agent, l’impression.
+
 # Vérifications du dashboard 2.17.0 du 28 décembre 2026
 
 - 22 tests dans `tests/test_dashboard.py`, `tests/test_icones.py` et `tests/test_suivi_projets.py`, réussis sur macOS avec Python 3.10, 3.11, 3.12, 3.13 et 3.14. Ils couvrent les deux vues, la clé d’écriture propre à chacune, le journal, les réponses du client, le logo et les pages. Les données sont fictives. Le test des pages demande Node ; sans Node, il est ignoré.

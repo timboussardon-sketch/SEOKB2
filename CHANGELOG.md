@@ -1,5 +1,9 @@
 # Versions
 
+## 2.18.0
+
+Le pré-audit sort maintenant trois pages en tableaux de couleur : le document complet du call, une fiche d’un écran et un tableau à montrer au prospect. Elles remplacent l’ancien document à sections. Copier `modele/exemple.json`, remplacer son contenu, mettre le nom de sa société dans `auteur`, puis lancer `modele/rendre.py`. La collecte et les règles de preuve ne changent pas. La Team Cadrage reprend le relevé des preuves. Les pré-audits déjà écrits restent en place.
+
 ## 2.17.0
 
 Le dashboard affiche le logo du site suivi et range le travail en trois colonnes : À traiter en rouge, En cours en gris, Acquis en vert. La période se choisit en un clic et vaut pour toutes les pages. Le client peut répondre depuis sa vue à un point qui lui est confié, et sa réponse reste enregistrée sur l’ordinateur. Une action garde sa clé jusqu’à sa clôture. Pour trouver le logo, le dashboard lit la page d’accueil du site suivi. Après la mise à jour, arrêter le dashboard ouvert puis le relancer.
