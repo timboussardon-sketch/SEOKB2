@@ -72,6 +72,26 @@ class Installee(unittest.TestCase):
         self.assertEqual(len(rapports), 1)
         self.assertTrue(rapports[0].read_text(encoding="utf-8").startswith("---\ntype: source\n"))
 
+    def test_lecture_search_console(self):
+        """Fausse session : pages de 25 000 lignes, puis refus d'accès."""
+        sys.path.insert(0, str(ROOT / "distribution/skills/team-performance/scripts"))
+        import gsc_lecture
+
+        class Session:
+            def __init__(self, lots, code=200):
+                self.lots, self.code, self.departs = lots, code, []
+
+            def post(self, url, json, timeout):
+                self.departs.append(json.get("startRow"))
+                lot = self.lots[len(self.departs) - 1]
+                return type("Reponse", (), dict(status_code=self.code, raise_for_status=lambda s: None, json=lambda s: {"rows": lot}))()
+
+        session = Session([[{}] * 25_000, [{}] * 3])
+        self.assertEqual(len(gsc_lecture.fetch(session, "sc-domain:atelier.test", "2026-10-01", "2026-10-31", ["page"])), 25_003)
+        self.assertEqual(session.departs, [0, 25_000])
+        with self.assertRaises(PermissionError):
+            gsc_lecture.fetch(Session([[]], 403), "sc-domain:atelier.test", "2026-10-01", "2026-10-31", ["page"])
+
     def test_fuseau_absent_explique(self):
         sys.path.insert(0, str(ROOT / "distribution/skills/team-performance/scripts"))
         import storage

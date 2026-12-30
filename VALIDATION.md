@@ -1,3 +1,13 @@
+# Vérifications de la Team Performance 2.19.0 du 30 décembre 2026
+
+- Suite complète sur macOS avec Python 3.14 : 515 tests, dont un ignoré, aucun échec. `tests/team` demande `SEOKB_SEMANTIC_PYTHON` vers un Python qui contient scikit-learn. Les 17 tests Node de Chrono passent aussi.
+- Tests de la Team Performance, des observations GEO, de la page Résultats business et de la team installée : réussis aussi avec Python 3.10 et 3.11. Toutes les données sont inventées.
+- Installation neuve et mises à jour de 2.18.0 et 2.18.1 par leur propre `update.py`, en local : 1 496 fichiers, aucun écart au diagnostic. Une note, le suivi des sites et le registre des équipes sont gardés. L’exemple fictif tourne ensuite dans chaque coffre.
+- Dans un coffre installé : création d’un projet, revue d’un mois, seconde installation. Les données du projet restent identiques et entrent dans la sauvegarde.
+- Windows simulé sur macOS : exemple fictif lancé hors mode UTF-8, verrou essayé avec un faux `msvcrt`, message qui demande `tzdata` quand le fuseau est introuvable.
+- Dans un Chromium à part, page Résultats business des deux vues à 390, 1 440 et 2 580 pixels : aucun débordement, aucune erreur, aucune requête vers l’extérieur. Le client ne voit l’historique qu’après le partage, et ne le voit plus après le retrait.
+- Non testé : Windows réel, Linux, une lecture réelle de Search Console avec un compte de service, un projet réel sur deux mois.
+
 # Vérifications de l’encodage Windows 2.18.1 du 29 décembre 2026
 
 - Windows simulé sur macOS : lectures et écritures de texte en cp1252 hors mode UTF-8. Sur la 2.18.0, la mise à jour abîme les accents de `CLAUDE.md` ; avec un guillemet `”`, elle s’arrête sans rien modifier.
