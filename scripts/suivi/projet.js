@@ -2,6 +2,7 @@
 import {estClient,etatPoint} from "./etats.js";
 import {blocReponse} from "./pilotage.js";
 import {ecart,graphique} from "./resultats.js";
+import {sectionCommerce} from "./commerce.js";
 
 const manques = {
   business: "Les demandes et les ventes attribuables restent à documenter.",
@@ -61,7 +62,7 @@ export function vueProjet(u, nom, render){
  }
  const rows=selection(u,vue),absents=d.points.some(x=>x.rubrique===vue)?"Aucun élément sur cette période.":manques[vue];
  return '<div class="home-title">'+titre(nom, u.adresse)+(rows.length?bouton("Exporter en CSV","siteCsv","btn","download"):"")+'</div>'+
-   (liens(u,rows)||u.vider(absents))+'<div class="actions">'+(u.nav.actions?go("actions","Actions du jour"):"")+(interne?go("sources","Sources et contrôles"):go("accueil","Vue d’ensemble"))+'</div>';
+   (liens(u,rows)||u.vider(absents))+(vue==="business"?sectionCommerce(u):"")+'<div class="actions">'+(u.nav.actions?go("actions","Actions du jour"):"")+(interne?go("sources","Sources et contrôles"):go("accueil","Vue d’ensemble"))+'</div>';
 }
 export function panneauProjet(u,type,k){
  const {d,esc,interne,go,bouton,champs}=u;

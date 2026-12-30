@@ -1,0 +1,6 @@
+{"team":"performance","phases":[
+{"id":"collecte","role":"performance-analyste","titre":"Réconciliation des sources et du périmètre","depend":[],"validation":false},
+{"id":"analyse","role":"performance-analyste","titre":"Mesure et revue des pages","depend":["collecte"],"validation":false},
+{"id":"plan","role":"performance-stratege","titre":"Expériences et capacité du mois suivant","depend":["analyse"],"validation":false},
+{"id":"contradiction","role":"performance-contradicteur","titre":"Contrôle indépendant des décisions","depend":["plan"],"validation":false},
+{"id":"rapport","role":"performance-directeur","titre":"Remise datée des trois vues","depend":["plan"],"validation":false}]}

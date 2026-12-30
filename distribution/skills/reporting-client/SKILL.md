@@ -7,7 +7,7 @@ description: "Reporting client SEO et GEO : Search Console sur 28 jours et trois
 
 ## Quand utiliser ce skill
 
-Reporting client d'une prestation SEO/GEO, en quatre blocs enchaînés : (1) Search Console sur 28 jours et trois mois, courbes et analyse de l'IA générative de Google, (2) stratégie GEO relancée sur la base du constat,
+Reporting client d'une prestation SEO/GEO, en quatre blocs enchaînés : (1) Search Console sur 28 jours et trois mois, courbes et analyse de l'IA générative de Google, (2) stratégie GEO révisée en dernier, sur les constats des trois autres blocs,
 (3) citations IA mesurées par geo-citations, (4) liste des URL publiées avec leur statut réel.
 Chaque chiffre vient de Search Console, d'un relevé daté ou du journal de prestation, jamais
 d'une estimation. Sortie : un rapport markdown et un PDF client (gabarit template/rapport_pdf.py).
@@ -22,7 +22,7 @@ Chaque étape du skill est exécutée telle qu'écrite. Aucun résumé, aucun ra
 Un reporting répond à une question : qu'a produit la prestation, mesuré, et qu'est-ce qu'on fait ensuite.
 Il ne démontre pas que la prestation marche. Quand les données ne tranchent pas, il l'écrit.
 
-Ce skill orchestre. Il ne remplace ni `strategie-geo` ni `geo-citations` : il les lance dans l'ordre et consolide.
+Ce skill orchestre. Il ne remplace ni `strategie-geo` ni `geo-citations` : il les lance dans l'ordre d'exécution ci-dessous et consolide.
 
 ## Avant de commencer
 
@@ -30,6 +30,15 @@ Ce skill orchestre. Il ne remplace ni `strategie-geo` ni `geo-citations` : il le
 2. Lire le journal de prestation du client dans le coffre : date de démarrage, étapes, accès GSC. Si le client a son propre coffre, lire son `AGENTS.md` et ouvrir son tableau de bord (skill `tableau-de-bord-projet`).
 3. Fixer la **date pivot** : démarrage de la prestation, ou date de la première mise en ligne mesurable. Sans date écrite dans le journal, la demander à l'utilisateur. Ne pas la deviner.
 4. Les mots « résumé client », « reporting client », « report client » et « report mensuel » lancent les quatre blocs à la suite, dans une seule exécution. Seuls arrêts : le go sur le coût de `geo-citations` (bloc 3), les validations propres à `strategie-geo` (bloc 2) et une donnée qui manque et que seul l'utilisateur a (date pivot, accès GSC).
+
+## Ordre d'exécution
+
+**Bloc 1, puis bloc 3, puis bloc 4, puis bloc 2.** Les numéros gardent la place de chaque bloc dans le document remis au client. La stratégie se révise en dernier : elle lit la Search Console, le relevé de citations du mois et les pages mises en ligne.
+
+1. Au début, relire les engagements du reporting précédent et leur échéance.
+2. Demander le go sur le coût de `geo-citations` pendant le bloc 1, pour que le relevé arrive avant la révision.
+3. Sans relevé ce mois-ci (go refusé, crédit épuisé, panne, outil absent), réviser quand même avec le reste et écrire « stratégie révisée sans relevé GEO du mois ». Si le relevé arrive avant la remise, reprendre le bloc 2.
+4. Si le client est inscrit dans `team-performance`, lancer sa revue du mois après le bloc 4 et partir de `boucle.md` : engagements, hypothèses jugées, résultats indécidables et priorités à revoir y sont déjà rapprochés. Ne pas tenir un second suivi des actions.
 
 ## Bloc 1 — Search Console à 28 jours, à trois mois et dans l’IA générative
 
@@ -42,7 +51,7 @@ python3 .claude/skills/reporting-client/scripts/gsc_reporting.py <propriété> <
 python3 .claude/skills/reporting-client/template/rapport_gsc.py <dossier-des-données>/gsc-reporting.json <dossier-du-rapport> [--client NOM] [--pdf]
 ```
 
-Le rendu fournit une note Markdown et son dossier `courbes-gsc/`, un HTML local et un PDF en option avec Chrome. Conserver les images à côté de la note Obsidian. Dans le rapport client complet, réutiliser les blocs GSC et ajouter les constats sur les pages et requêtes. La section GSC IA vient avant la révision GEO. L’analyse par moteur du bloc 3 a son propre protocole.
+Le rendu fournit une note Markdown et son dossier `courbes-gsc/`, un HTML local et un PDF en option avec Chrome. Conserver les images à côté de la note Obsidian. Dans le rapport client complet, réutiliser les blocs GSC et ajouter les constats sur les pages et requêtes. L’analyse par moteur du bloc 3 a son propre protocole.
 
 **IA dans Google Search.** Sur les mêmes fenêtres de 28 et 91 jours, mesurer les clics, impressions, CTR et la part du total Web. Reprendre les principales pages et le marché quand les données le permettent. Montrer la courbe d’impressions IA si la série existe. Les Aperçus IA et le Mode IA sont agrégés, avec leurs clics déjà inclus dans le total Web. L’API utilise `type: web` et `scope: generativeAi`. Une demande hors historique (début le 18 mai 2026), une réponse sans ligne ou une erreur d’accès doivent être signalées sans créer de valeurs. Si l’API manque, utiliser les exports datés des rapports Search Console Web et IA avec les mêmes fenêtres. [Rapport IA de Google](https://support.google.com/webmasters/answer/16984139) · [Référence de l’API](https://developers.google.com/webmaster-tools/v1/searchanalytics/query)
 
@@ -79,7 +88,9 @@ Garde-fous :
 
 Lancer `strategie-geo` en mode révision de la stratégie existante (« Améliorer une stratégie GEO existante », cas listé dans son déclenchement). Nommer le skill et son `SKILL.md` au lancement, et distinguer dans le compte rendu méthode lue, workflow local exécuté, outil externe appelé.
 
-Entrée à lui donner : la stratégie précédente du client et le constat du bloc 1. Sortie : ce qui change dans les priorités, avec le constat qui le justifie. Pas de stratégie refaite de zéro si rien dans le bloc 1 ne l'impose.
+Entrée à lui donner : la stratégie précédente du client, le constat du bloc 1, le relevé du bloc 3 et les mises en ligne du bloc 4. Sortie : ce qui change dans les priorités, avec le constat daté qui le justifie. Pas de stratégie refaite de zéro si rien dans ces trois blocs ne l'impose.
+
+Chaque action retenue garde sept champs : état initial, hypothèse, preuve, métrique cible, responsable, date de déploiement, échéance de vérification. Un champ inconnu s'écrit « manquant ». Un résultat qui ne tranche pas s'écrit « indécidable », avec la raison.
 
 `strategie-geo` a ses propres validations de phase : elles s'appliquent. Si aucune stratégie n'existe pour ce client, le dire et proposer de la construire à part, pas de la fabriquer dans un reporting.
 

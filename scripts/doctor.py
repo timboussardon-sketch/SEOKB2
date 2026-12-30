@@ -13,7 +13,7 @@ try:
   result=subprocess.run([sys.executable,'-B','-X','utf8',str(root/pilot),'check','--project',str(root)],capture_output=True,encoding='utf8')
   if result.returncode: editorial['motif']=result.stderr.strip()
   else: editorial=json.loads(result.stdout)
- suivi=['dashboard.py','suivi/journal_actions.py','suivi/apercu.py','suivi/portail.html','suivi/app.js','suivi/icones.py','suivi/ensemble.js','suivi/ensemble.css','suivi/etats.js','suivi/reponses.py']
+ suivi=['dashboard.py','suivi/journal_actions.py','suivi/apercu.py','suivi/portail.html','suivi/app.js','suivi/icones.py','suivi/ensemble.js','suivi/ensemble.css','suivi/etats.js','suivi/reponses.py','suivi/commerce_ia.py','suivi/commerce.js']
  for name in suivi:
   rel='.seokb/runtime/'+name
   if rel not in state['files']:bad.append(rel)

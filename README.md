@@ -29,6 +29,8 @@ python3 -X utf8 .seokb/runtime/dashboard.py --ouvrir
 
 Ouvrir l'adresse localhost imprimée par le serveur. La vue consultant du projet s’affiche. Le lien « Notes du coffre » donne accès au catalogue, au journal, aux sources, à la recherche, à la production et à la base commune. Relancer la session de l'agent après l'installation pour charger les skills.
 
+La Team Performance (`/team-performance`) tient la revue mensuelle d’un client. Elle relie quatre séries sans les confondre : présence dans les réponses des IA, sessions, demandes et ventes. Chaque vente est classée directement attribuable, assistée, déclarative ou non attribuable. D’un mois à l’autre, elle juge les hypothèses des actions mises en ligne et garde les résultats indécidables. Commencer par l’exemple fictif : `python3 -X utf8 .claude/skills/team-performance/scripts/performance.py demo`.
+
 La Team Rédaction (`/team-redaction`) produit un article à la fois. Elle fait valider le brief, la structure Hn, les données sous les Hn, la FAQ et la rédaction, puis vérifie la version finale.
 
 Chrono, une extension Chrome (ancien nom : Temps Web), découpe la journée en tâches d'une heure avec un signal au départ, à dix minutes de la fin et à la fin, puis montre les durées tenues et dépassées. Dire « installe Chrono » à l'agent, puis suivre les étapes de [INSTALLATION.md](INSTALLATION.md).

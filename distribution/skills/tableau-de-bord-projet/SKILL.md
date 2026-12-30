@@ -14,6 +14,8 @@ Le dashboard affiche ce qui est enregistré dans `.seokb/suivi/` :
 
 Une note du coffre n'alimente pas ces pages. Pour qu'un contenu ou un point y figure, l'inscrire dans le relevé avec sa date et sa source. Le partager avec le client seulement par `"public": true`.
 
+La page Résultats business affiche l’historique déposé par `team-performance` : demandes, clients et chiffre d’affaires par origine. Le client ne le voit qu’après le clic « Partager avec le client ».
+
 Le lien « Notes du coffre », réservé au projet principal, donne accès à `wiki/`, `raw/` et `.seokb/base/wiki/`. Garder `wiki/pilotage/recap.md` à jour avec la mission, les preuves, les blocages et la prochaine action : c'est une note de reprise, le dashboard n'en tire pas le suivi.
 
 Le dashboard reste ouvert pendant son usage ; il faut le relancer après son arrêt. Aucun démarrage automatique n'est installé.

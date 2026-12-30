@@ -13,13 +13,14 @@ from urllib.parse import urlsplit, parse_qs, urlencode
 import notes
 from stockage import VUES
 import atelier
+import commerce_ia
 import icones
 import projets
 import reponses
 
 ICI=Path(__file__).resolve().parent
 FICHIERS={'/':ICI/'portail.html',
-          **{'/'+f:ICI/f for f in ('app.js','portail.css','suivi.css','etats.js','pilotage.js','resultats.js','production.js','projet.js','ensemble.js','ensemble.css')}}
+          **{'/'+f:ICI/f for f in ('app.js','portail.css','suivi.css','etats.js','pilotage.js','resultats.js','production.js','projet.js','commerce.js','ensemble.js','ensemble.css')}}
 TYPES={'.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.html':'text/html',
        '.json':'application/json','.txt':'text/plain',
        '.md':'text/markdown','.csv':'text/csv'}
@@ -32,6 +33,7 @@ class EcranProjet(ThreadingHTTPServer):
     daemon_threads = True
     icones = None
     reponses = None
+    commerce = None
 
     def __init__(self, site, role, recette, port):
         self.mandat = site["id"]
@@ -66,6 +68,7 @@ class Portefeuille(ThreadingHTTPServer):
         self.repertoire = repertoire
         self.icones = repertoire.parent / "icones" if repertoire is not None else None
         self.reponses = repertoire.parent / "reponses.sqlite" if repertoire is not None else None
+        self.commerce = repertoire.parent / "commerce-ia" if repertoire is not None else None
         self.chercher = chercher
         self.jeton = secrets.token_urlsafe(32)
         self.verrou = threading.RLock()
@@ -110,7 +113,7 @@ class Portefeuille(ThreadingHTTPServer):
             site = dict(site, ports=ports)
             for ecran, edition in zip(ecrans, editions, strict=True):
                 ecran.preparer(edition, self, ports[1], self.repertoire)
-                ecran.icones, ecran.reponses = self.icones, self.reponses
+                ecran.icones, ecran.reponses, ecran.commerce = self.icones, self.reponses, self.commerce
                 lancer(ecran)
                 pile.callback(ecran.shutdown)
             if nouveau:
@@ -197,8 +200,34 @@ class Apercu(BaseHTTPRequestHandler):
         contenu = dict(reponses.lire(self.server.reponses, d), cle=self.server.jeton)
         return self.reponse(200, json.dumps(contenu, ensure_ascii=False).encode(), ".json")
 
+    def lire_commerce(self, vu=""):
+        """Historique de la Team Performance, ou 204 si la page affiche déjà cette version."""
+        d, dossier = self.server.vues["courant"][1], self.server.commerce
+        if not commerce_ia.suivi(dossier, d):
+            return self.reponse(404)
+        contenu = commerce_ia.lire(dossier, d, vu)
+        return self.reponse(204) if contenu is None else self.reponse(200, json.dumps(contenu, ensure_ascii=False).encode(), ".json")
+
+    def partager_commerce(self):
+        """Montrer l’historique au client, ou le retirer de sa vue."""
+        d, dossier = self.server.vues["courant"][1], self.server.commerce
+        if not commerce_ia.suivi(dossier, d):
+            return self.reponse(404)
+        demande = self.lire_json(256)
+        if not isinstance(demande, dict) or type(demande.get("partage")) is not bool:
+            return self.reponse(400, "Demande illisible.".encode())
+        try:
+            commerce_ia.partager(dossier, d, demande["partage"])
+        except ValueError as err:
+            return self.reponse(422, str(err).encode())
+        except OSError:
+            return self.reponse(503, "Le partage n’a pas pu être enregistré sur ce poste.".encode())
+        return self.lire_commerce()
+
     def do_POST(self):
         srv = self.server
+        if self.path == "/commerce-ia" and srv.prive and not isinstance(srv, Portefeuille):
+            return self.reponse(403) if self.refuse(srv.jeton) else self.partager_commerce()
         cible = re.fullmatch(r"/reponses/([0-9a-f]{16})", self.path)
         if cible and not isinstance(srv, Portefeuille):
             return self.reponse(403) if self.refuse(srv.jeton) else self.repondre(cible[1])
@@ -306,6 +335,8 @@ class Apercu(BaseHTTPRequestHandler):
                 lignes = journal_actions.recentes(registre.repertoire.parent / "journal-actions.sqlite",
                                                   srv.vues["courant"][1]["domaine"], jour)
                 return self.reponse(200, json.dumps(lignes, ensure_ascii=False).encode(), ".json")
+            if chemin == "/commerce-ia" and not isinstance(srv, Portefeuille):
+                return self.lire_commerce(parse_qs(demande.query).get("vu", [""])[0])
             cible = re.fullmatch(r"/reponses/([0-9a-f]{16})", chemin)
             if cible:
                 d = self.edition(cible[1])

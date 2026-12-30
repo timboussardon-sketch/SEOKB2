@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Observation GEO importée",
+  "description": "null = donnée inaccessible. Chaque dimension doit être écrite.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "date",
+    "prompt",
+    "intention",
+    "situation_achat",
+    "url_releve",
+    "moteur",
+    "modele",
+    "surface",
+    "pays",
+    "langue",
+    "recherche_web",
+    "personnalisation",
+    "memoire",
+    "contexte_conversationnel",
+    "tour",
+    "reglages",
+    "statut"
+  ],
+  "properties": {
+    "citations": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "titre": {
+            "type": "string"
+          },
+          "debut": {
+            "type": "integer"
+          },
+          "fin": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "contexte_conversationnel": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "minProperties": 1
+        }
+      ]
+    },
+    "date": {
+      "type": "string",
+      "minLength": 1
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "intention": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "langue": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "memoire": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "minProperties": 1
+        }
+      ]
+    },
+    "modele": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "moteur": {
+      "type": "string",
+      "minLength": 1
+    },
+    "non_resolues": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "panneau": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "titre": {
+            "type": "string"
+          },
+          "debut": {
+            "type": "integer"
+          },
+          "fin": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "passage": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "pays": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "personnalisation": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "minProperties": 1
+        }
+      ]
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recherche_executee": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "recherche_web": {
+      "enum": [
+        "imposee",
+        "laissee_au_modele",
+        "integree",
+        "activee",
+        "desactivee",
+        null
+      ]
+    },
+    "reglages": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "releve": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "const": "geo-observation/1"
+    },
+    "situation_achat": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "statut": {
+      "enum": [
+        "ok",
+        "tronquee",
+        "vide",
+        "refus",
+        "erreur",
+        "non_exploitable"
+      ]
+    },
+    "surface": {
+      "enum": [
+        "interface",
+        "api"
+      ]
+    },
+    "texte": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tour": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "url_releve": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

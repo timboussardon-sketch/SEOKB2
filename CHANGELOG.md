@@ -1,5 +1,20 @@
 # Versions
 
+## 2.19.0
+
+Nouvelle Team Performance (`/team-performance`), la revue mensuelle des pages d’un client. Elle rapproche les réponses des IA, les sessions, les demandes et les ventes. Chaque demande reçoit une seule origine : directement attribuable, assistée, déclarative ou non attribuable. Une citation ou une coïncidence de dates n’attribue jamais une vente.
+
+Chaque mois, elle relit les engagements du mois précédent, juge les hypothèses des actions mises en ligne, garde les résultats indécidables et propose les priorités à revoir. Un enseignement reste propre au client, sauf accord pour le généraliser sans élément identifiant.
+
+- La revue se lance à la main. Aucune tâche planifiée n’est installée.
+- Les données restent dans `.seokb/performance/`, exclues de Git et ajoutées à la sauvegarde du coffre.
+- La page Résultats business du dashboard affiche cet historique. Le client le voit seulement après « Partager avec le client ».
+- Le reporting client exécute les blocs dans l’ordre 1, 3, 4, puis 2 : la stratégie se révise après le relevé de citations du mois. L’ordre du document remis ne change pas.
+- `geo_obs.py` lit et compare des relevés de réponses IA déjà faits, sans appel réseau.
+- Sous Windows, le calendrier de la revue demande `python -m pip install tzdata`.
+
+Pour essayer sans données : `python3 -X utf8 .claude/skills/team-performance/scripts/performance.py demo`. Après la mise à jour, arrêter le dashboard ouvert puis le relancer.
+
 ## 2.18.1
 
 Windows : les accents ne sont plus abîmés à la mise à jour. S’ils le sont déjà, les copies d’avant sont dans `_backups/seokb2/`.

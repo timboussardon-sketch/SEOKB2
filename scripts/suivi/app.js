@@ -41,6 +41,7 @@ import { detailSeo, focusPoint } from "./resultats.js";
 import {aPreciser} from "./etats.js";
 import {vueProjet,panneauProjet,csvProjet} from "./projet.js";
 import {ensemble,journee,panneauSuivi} from "./ensemble.js";
+import {csvCommerce} from "./commerce.js";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const normal = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 // La couleur d’un statut suit la même règle dans toutes les pages : rouge demande une action, vert est acquis, gris suit son cours.
@@ -88,11 +89,11 @@ const params=new URLSearchParams(location.search);
 const noms={accueil:["Vue d’ensemble","home"],actions:["Actions du jour","board"],travail:["Production","document"],historique:["Historique","clock"],business:["Résultats business","case"],
   reporting:["Trafic Google","report"],geo:["Citations IA","spark"],indexation:["Indexation","web"],interventions:["Interventions","check"],
   plan:["Plan d’action","list"],engagements:["Engagements","review"],journal:["Rendez-vous","person"],livrables:["Livrables","folder"],sources:["Sources et contrôles","lock"]};
-const config={resultat:"28",unite:"semaine",groupe:"semaine",categorie:"redaction",genre:"tous",contenu:"",etat:"tous",
+const config={resultat:"28",moisIa:"tous",unite:"semaine",groupe:"semaine",categorie:"redaction",genre:"tous",contenu:"",etat:"tous",
   filtre:"tous",type:"tous",mot:"",tableau:"liste",chantier:"tous",surface:"pages",classe:"toutes",motGoogle:"",indic:"clics",direction:"tous",
   test:"tous",relance:"tous",lettre:"",controle:"tous",motControle:"",index:"tous",pageIndex:"",vueIa:"toutes",brouillons:{},prive:"",fermes:[],recherche:"",archive:"actions",
   datation:"tous",mesure:"",modele:"",colonne:"",moteur:"tous",etatOps:"tous",prodMode:"detail",taille:60,archivesLimite:60,ordre:"recent"};
-let d,s,interne,nav,vue,cle,toast,retour,planche=[],modePanne=false,recentes={actions:[],pages:{}},duJour=[],reponses={avis:{},etats:{}},envoi=false,arrive=false;
+let d,s,interne,nav,vue,cle,toast,retour,planche=[],modePanne=false,recentes={actions:[],pages:{}},duJour=[],reponses={avis:{},etats:{}},commerce={},envoi=false,arrive=false;
 const adresse=()=>d.domaine.endsWith(".localhost")?"Projet interne":d.domaine;
 const sauvegarder = ()=>{try{sessionStorage.setItem(cle,JSON.stringify(s));}catch{message("État conservé en mémoire dans cette page.");}};
 function message(t){clearTimeout(toast);$("#message").textContent=t;toast=setTimeout(()=>$("#message").textContent="",3500);}
@@ -114,7 +115,7 @@ function contexte(){
  const inclut=x=>d.fictif||x>=debut&&x<=fin;
  // Une action du journal plus récente que le dossier prime sur l’attente qu’il indique.
  const repris=c=>{const e=c.etapes.at(-1),jour=recentes.pages[c.url||c.cible];return e?.type==="attente"&&jour>=e.date?jour:"";};
- return {d,s,interne,nav,vue,reponses,fin,debut,inclut,enCours,repris,mesure,aujourdhui:d.fictif?d.au:dateLocale(),adresse:adresse(),esc,normal,ton:interne?ton:tonClient,fmt,delta,date,add,range,titre,ligne,bouton,go,lien,vider,champs,table,valeurs,options,filtre,id,icon,exporter,enregistrer,chemin,ouvrir,message};
+ return {d,s,interne,nav,vue,reponses,commerce,fin,debut,inclut,enCours,repris,mesure,aujourdhui:d.fictif?d.au:dateLocale(),adresse:adresse(),esc,normal,ton:interne?ton:tonClient,fmt,delta,date,add,range,titre,ligne,bouton,go,lien,vider,champs,table,valeurs,options,filtre,id,icon,exporter,enregistrer,chemin,ouvrir,message};
 }
 const chemin=fic=>`/${modePanne?"panne/":""}exports/${s.resultat}/${fic}`;
 const vueActuelle=()=>{const k=new URLSearchParams(location.search).get("vue");return Object.hasOwn(nav,k)?k:"accueil";};
@@ -250,9 +251,19 @@ async function lireReponses(){
  if(JSON.stringify(lues)===JSON.stringify(reponses))return false;
  reponses=lues;return true;
 }
+// Historique de la Team Performance. Même règle.
+async function lireCommerce(){
+ if(d.fictif||d.domaine.endsWith(".localhost"))return false;
+ try{
+  const reponse=await fetch("/commerce-ia?vu="+(commerce.version||""));
+  if(!reponse.ok||reponse.status===204)return false;
+  commerce=await reponse.json();
+ }catch{return false;}
+ return true;
+}
 async function actualiserPage(){
- if(!d||!["accueil","plan","engagements"].includes(vue)||document.hidden||panel.open||envoi)return;
- arrive=(await Promise.all([lireJournal(),lireReponses()])).some(Boolean)||arrive;
+ if(!d||!["accueil","plan","engagements","business"].includes(vue)||document.hidden||panel.open||envoi)return;
+ arrive=(await Promise.all([lireJournal(),lireReponses(),lireCommerce()])).some(Boolean)||arrive;
  // Une saisie en cours passe avant l’actualisation des cartes.
  if(!arrive||panel.open||document.activeElement?.matches?.("input,select,textarea"))return;
  arrive=false;rendu();
@@ -361,7 +372,7 @@ async function charger(){
  d=await reponse.json();interne=d.role==="consultant";
  if(!d.evenements.every(e=>e.mission===d.id))throw Error("Dossier non concordant");
  cle=`suivi-v8:${d.id}:${d.role}`;
- recentes={actions:[],pages:{}};reponses={avis:{},etats:{}};
+ recentes={actions:[],pages:{}};reponses={avis:{},etats:{}};commerce={};
  s=standard();
  // Les éditions archivées et les filtres mémorisés utilisent encore l’ancien libellé.
  for(const contenu of d.contenus){
@@ -374,7 +385,7 @@ async function charger(){
   document.querySelector('[data-act="preview"]').hidden=true;
  }
  vue=vueActuelle();
- await Promise.all([lireJournal(),lireReponses()]);
+ await Promise.all([lireJournal(),lireReponses(),lireCommerce()]);
  const semaine=courante.get("semaine");
  const selection=vue==="travail"&&semaine&&/^\d{4}-\d\d-\d\d$/.test(semaine)&&semaine<=d.au&&semaine>=add(d.debutActivite,-6);
  if(selection)Object.assign(s,{resultat:"tout",categorie:"redaction",unite:"semaine",genre:"tous",etat:"tous",contenu:"",fermes:[]});
@@ -402,17 +413,25 @@ function modifierVue(mode){
  location.assign(url.href);
 }
 // Enregistrer une réponse ou un état. Renvoie le motif d’un échec, sinon une chaîne vide.
-async function enregistrerReponse(sujet,valeur,remarque=""){
- const poster=()=>fetch("/reponses/"+d.identifiant,{method:"POST",headers:{"Content-Type":"application/json","X-Projet":reponses.cle||""},body:JSON.stringify({sujet,valeur,remarque})});
+const enregistrerReponse=(sujet,valeur,remarque="")=>envoyer("/reponses/"+d.identifiant,{sujet,valeur,remarque},lu=>{reponses=lu;});
+async function envoyer(adresse,corps,ranger){
+ const poster=()=>fetch(adresse,{method:"POST",headers:{"Content-Type":"application/json","X-Projet":reponses.cle||""},body:JSON.stringify(corps)});
  envoi=true;
  try{
   let recu=await poster();
   // Le service a redémarré depuis l’ouverture de la page : la clé d’écriture a changé.
   if(recu.status===403){await lireReponses();recu=await poster();}
   if(!recu.ok)return await recu.text()||"L’enregistrement a échoué. Rechargez la page, puis réessayez.";
-  reponses=await recu.json();return "";
+  ranger(await recu.json());return "";
  }catch{return "Le suivi ne répond pas. L’enregistrement n’est pas confirmé.";}
  finally{envoi=false;}
+}
+async function partagerCommerce(){
+ if(envoi)return;
+ const oui=!commerce.partage;
+ const souci=await envoyer("/commerce-ia",{partage:oui},lu=>{commerce=lu;});
+ rendu();$('[data-act="partagerCommerce"]')?.focus({preventScroll:true});
+ message(souci||(oui?"Le client voit maintenant cet historique.":"Cet historique n’est plus dans la vue client."));
 }
 async function repondre(sujet,valeur){
  if(envoi)return;
@@ -436,7 +455,7 @@ const commandes={
  menu:basculerMenu,close:()=>panel.close(),back:()=>{planche.pop();ouvrir(...planche.at(-1),false);},
  search:()=>ouvrir("recherche"),reset:()=>ouvrir("reset"),edition:()=>ouvrir("edition"),preview:()=>ouvrir("preview"),
  confirmer:()=>{try{sessionStorage.removeItem(cle);}catch{}s=standard();if(modePanne)modifierVue(false);else changer("accueil");},
- ouvrirClient,crm:()=>modifierVue(!modePanne),
+ ouvrirClient,partagerCommerce,commerceCsv:()=>csvCommerce(contexte()),crm:()=>modifierVue(!modePanne),
  siteCsv:()=>csvProjet(contexte()),siteHistorique:()=>csvProjet(contexte(),"historique"),siteGoogle:()=>csvProjet(contexte(),"reporting"),
  suite:()=>{s.taille+=100;sauvegarder();rendu();},actCsv:()=>activiteCsv(contexte()),sessionsCsv:()=>activiteCsv(contexte(),true),
  print:()=>{panel.close();window.print();},

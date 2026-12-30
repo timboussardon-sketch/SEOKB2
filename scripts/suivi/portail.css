@@ -63,6 +63,12 @@ footer{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:
 .lecture .section-title{margin-bottom:8px}
 .lecture .source{color:var(--soft)}
 .bande+.outils{margin-top:25px}
+.partage{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:0 0 18px;padding:14px 16px;border-radius:9px;background:var(--paper);font-size:14px}
+.partage p{display:flex;align-items:flex-start;gap:9px;flex:1 1 290px;max-width:74ch;color:#414956}
+.commerce h3{margin-top:30px}
+.commerce td{white-space:normal}
+.commerce td:last-child{min-width:110px}
+.partage svg{margin-top:3px;color:var(--soft)}
 .matrice{overflow:auto;max-width:100%;margin:12px 0 14px;scrollbar-width:thin}
 table td:first-child,th:first-child{text-align:left;min-width:clamp(140px,19vw,265px);white-space:normal;overflow-wrap:anywhere;font-weight:480;padding-inline-start:3px}
 td,th{padding:11px 10px;line-height:1.38}

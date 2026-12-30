@@ -1,0 +1,8 @@
+{
+  "domain": "exemple.test", "domains": [], "offer": null, "audience": null,
+  "country": null, "language": "fr", "timezone": "Europe/Paris", "close_time": "18:00",
+  "properties": {}, "conversion_definitions": {}, "attribution_days": 30, "qualification_days": 30,
+  "capacity_hours": null, "reserved_hours": 0, "execution_budget": {"external_spend": 0},
+  "expected_sources": ["cms","gsc","analytics","crm"], "imports": {},
+  "active": false, "activation_history": []
+}

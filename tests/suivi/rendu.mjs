@@ -26,9 +26,14 @@ const journal=[["bloque","Bloqué",3,"rouge"],["ancien","À faire",15,"rouge"],[
  {cle,statut,col,decision,age:n,jour:jour(n),titre:`JOURNAL <${cle}> & "suite"`,bilan:"Résultat <vérifié>",suite:"Étape suivante",liens:[["Pièce","https://exemple.fr/?a=1&b=2"]]}));
 // Le guide mis en ligne après l’arrêté du dossier ne doit plus attendre de validation.
 const pages={"https://atelier-azur.example/guide-ancien/":"2026-12-26"};
-let muet=false,sourd=false,recues={avis:{},etats:{},cle:"a"},cleServeur="a",envois=[];
+let muet=false,sourd=false,commerce=null,recues={avis:{},etats:{},cle:"a"},cleServeur="a",envois=[];
 const dit=(valeur,remarque="",avant=[])=>({actuelle:valeur?{titre:"Texte",valeur,remarque,quand:jour(0)+"T09:05+08:00"}:null,avant});
 globalThis.fetch=async(url,options)=>{
+ if(String(url).startsWith("/commerce-ia")){
+  if(options)commerce={...commerce,version:"c"+Math.random(),partage:JSON.parse(options.body).partage?jour(0)+"T09:05+08:00":null};
+  else if(commerce&&url==="/commerce-ia?vu="+commerce.version)return {ok:true,status:204};
+  return commerce?{ok:true,status:200,json:async()=>structuredClone(commerce)}:{ok:false,status:404,text:async()=>""};
+ }
  if(String(url).startsWith("/reponses/")){
   assert.equal(url,"/reponses/"+d.identifiant);
   if(sourd)return {ok:false,status:503,text:async()=>"L’enregistrement a échoué sur ce poste. Réessayez."};
@@ -94,12 +99,36 @@ function approfondir(html,visites){
   approfondir(fiche[1],visites);
  }
 }
+// Des réponses IA aux clients : quatre origines, des minimums signalés, et rien chez le client sans partage.
+async function essayerCommerce(){
+ const recu=d.essaiCommerce,moi=d.role==="consultant",nom=[d.id,d.role,"commerce"].join(" "),titre="Des réponses IA aux clients";
+ const page=()=>decode(el("#page").innerHTML),voir=async x=>{commerce=x&&structuredClone(x);await app.charger();app.changer("business");verifier(el("#page").innerHTML,nom);nv++;return page();};
+ assert(!(await voir(null)).includes(titre),nom+" absent");
+ const vide=await voir({version:"c0",releve:null});
+ assert.equal(vide.includes("restent inconnues"),moi,nom+" sans historique");
+ const plein=await voir(recu.plein);
+ for(const mot of [titre,"Directement attribuable","Assistée","Déclarative","Non attribuable","1 montant à vérifier","Non relié à l’IA","Au moins 1","0 à ce stade","Août 2026","/guide","Perplexity","ChatGPT, série 2","Premier achat","Non comparable","Panneau Sources","n’attribuent aucune vente"])assert(plein.includes(mot),nom+" "+mot);
+ assert(/1.200 EUR/.test(plein)&&/3.000 USD/.test(plein),nom+" montants");
+ for(const mot of ["Écarts relevés dans les exports","partagerCommerce"])assert.equal(plein.includes(mot),moi,nom+" "+mot);
+ assert(!/\d{4}-\d\d-\d\d|undefined|NaN|\[object/.test(plein.replace(/<[^>]*>/g," ")),nom+" valeur brute");
+ app.mettreAJour("moisIa","2026-10");verifier(el("#page").innerHTML,nom);
+ const tableau=page().split("Chiffre d’affaires vérifié")[1].split("</tbody>")[0];
+ assert(tableau.includes("Octobre 2026")&&!tableau.includes("Août 2026"),nom+" filtre");
+ app.mettreAJour("moisIa","2026-09");
+ assert(page().includes("Évolutions en septembre 2026")&&page().includes("Non comparable : 1 réponse à déterminer"),nom+" réponse à déterminer");
+ app.mettreAJour("moisIa","tous");
+ const sans=await voir(recu.sans);
+ assert(sans.includes("Non mesuré")&&!sans.includes("EUR"),nom+" sources absentes");
+ if(moi)for(const mot of ["Le client voit cet historique depuis le","Vous seul voyez cet historique"]){cliquer({act:"partagerCommerce"});await attendre();assert(page().includes(mot),nom+" "+mot);}
+ commerce=null;
+}
 try{
 for (d of lire(0)){
  const {id:nom,role,scenario}=d;
  if(!app)app=await import(chargeur);
  else await app.charger();
  assert.equal(app.contexte().interne,role==="consultant");
+ if(d.essaiCommerce){await essayerCommerce();continue;}
  for(const [teinte,mots] of Object.entries({...couleurs,gris:[...couleurs.gris,"Annulé après rédaction"]}))for(const mot of mots)assert.equal(app.contexte().ton(mot),role==="client"&&teinte==="rouge"&&!duClient(mot)?"gris":teinte,mot);
  assert.equal(Object.hasOwn(app.nav,"sources"),role==="consultant");
  const fiche=app.panneau("mission","");

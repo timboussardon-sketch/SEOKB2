@@ -5,8 +5,8 @@ from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
-# Réservé à l'utilisateur du poste : le suivi des sites, puis le registre des équipes.
-PRIVES = ['.seokb/suivi', '.seokb/teams']
+# Réservé à l'utilisateur du poste : le suivi des sites, le registre des équipes, puis les mesures de la Team Performance.
+PRIVES = ['.seokb/suivi', '.seokb/teams', '.seokb/performance']
 # Le manifeste permet à l'installateur de reconnaître les fichiers restaurés d'une version antérieure.
 INCLURE = ['raw', 'wiki', '.claude', '.git', 'CLAUDE.md', 'AGENTS.md', *PRIVES, 'config/editorial.yaml', '.seokb/manifest.json']
 EXCLURE = {'_backups', 'node_modules', '__pycache__', '.DS_Store'}
