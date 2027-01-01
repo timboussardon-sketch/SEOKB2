@@ -1,5 +1,9 @@
 # Versions
 
+## 2.19.2
+
+Les skills `copywriting`, `emails`, `redaction-guide` et `copy-editing` gardent eux aussi les explications, les détails sourcés et les liens entre les faits. La passe destructive y retire toujours les répétitions et les généralités. La 2.19.1 avait appliqué cette règle à la Team Rédaction, à `redaction-anti-ia`, à `redaction-naturelle` et à l’agent `contenu-redaction`, et elle avait oublié ces quatre skills.
+
 ## 2.19.1
 
 La Team Rédaction explique maintenant avec des phrases construites et complètes, et ne laisse rien à deviner au lecteur. La règle est dans `team-redaction/references/phrases-completes.md`. Le pilote la joint au mandat de chaque agent, sauf à celui du lecteur de compréhension. Le vérificateur et le Juge contenu rendent au rédacteur tout passage que le lecteur devrait deviner.

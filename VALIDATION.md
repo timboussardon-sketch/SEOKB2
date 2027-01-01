@@ -1,3 +1,11 @@
+# Vérifications des quatre skills de rédaction 2.19.2 du 1er janvier 2027
+
+- Suite complète sur macOS avec Python 3.14 : 515 tests, dont un ignoré, aucun échec. Les 17 tests Node de Chrono passent aussi.
+- Tests hors de `tests/` : 30 dans `archives/`, 4 de l’analyse sémantique et 87 de `agent-prospect` avec une base PostgreSQL temporaire, tous réussis.
+- Recherche dans toute la distribution : chaque consigne qui demande un texte plus court porte l’exception.
+- Installation neuve et mise à jour depuis la 2.19.1, en local : aucun écart au diagnostic, note témoin identique.
+- Non testé : Windows réel, Linux, un texte rédigé par les agents avec ces skills.
+
 # Vérifications de la règle des phrases complètes 2.19.1 du 1er janvier 2027
 
 - Suite complète sur macOS avec Python 3.14 : 515 tests, dont un ignoré, aucun échec. `tests/team` demande `SEOKB_SEMANTIC_PYTHON` et le moteur de tableurs de Codex. Les 17 tests Node de Chrono passent aussi.
