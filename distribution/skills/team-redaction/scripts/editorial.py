@@ -18,6 +18,8 @@ CONFIG = "config/editorial.yaml"
 ROLES = ("pilote", "recherche", "redacteur", "verificateur", "auditeur-omissions", "juge-contenu")
 READER = "lecteur-comprehension"
 COMPREHENSION = "comprehension"
+# Jointe à chaque mandat, hors empreinte : la modifier ne bloque pas les missions ouvertes.
+SENTENCE_RULE = "phrases-completes.md"
 OPERATIONS = ("creation", "reecriture", "optimisation", "mise-a-jour")
 VERDICTS = ("CONFORME", "À CORRIGER", "CRITIQUE", "INDÉTERMINÉ")
 GATES = ("data", "final")
@@ -297,6 +299,8 @@ def execute(root, folder, action, kw, event):
         require(action == "assign" or role == "pilote", "Le pilote ouvre la mission")
         require(action != "assign" or role != "pilote", "Choisir un agent")
         result.update(role=role, consigne=spec["roles"][role], specifications=rules, controles_requis=strict)
+        if role != READER:
+            result["regle_phrases_completes"] = read(HOME / "references" / SENTENCE_RULE).decode()
         catalogue = rules.get("03-YMYL-references-recours.md")
         if role == "redacteur" and catalogue:
             result["articles_reference"] = reference_articles(code, catalogue)

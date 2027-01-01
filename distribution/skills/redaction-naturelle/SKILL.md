@@ -27,7 +27,9 @@ ou quand il colle un texte réécrit à la main en exemple de ton de voix.
 > autre client. Interdits au grep : « L'idée est simple », « C'est exactement »,
 > « ce qui compte vraiment », « En clair », « Autrement dit », « Il est important
 > de ». Après rédaction, **passe destructive obligatoire** (`redaction-anti-ia`) :
-> le texte doit être plus court, et rien de supprimé n'est réécrit.
+> le texte doit être plus court, et rien de supprimé n'est réécrit. L'exigence de
+> longueur cède quand raccourcir retirerait une explication, un détail sourcé ou
+> un lien entre deux faits (`team-redaction/references/phrases-completes.md`).
 > **Non-complétion (règle absolue).** Produire uniquement ce que les sources
 > permettent d'écrire. Un trou est préférable à une phrase générique : laisser la
 > section courte ou poser `[MATIÈRE MANQUANTE]`. Ne jamais compléter pour une

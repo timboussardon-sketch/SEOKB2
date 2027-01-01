@@ -184,6 +184,12 @@ Après la passe, le texte doit être **plus court**. Un rapport de passe
 destructive qui annonce un volume stable ou en hausse est un rapport de passe
 ratée.
 
+**Exception.** L'exigence d'un texte plus court cède quand raccourcir retirerait
+une explication, un détail sourcé ou un lien entre deux faits. Garder alors la
+version longue et le noter dans le suivi. Les répétitions, les généralités et
+les conclusions de section partent quand même. Règle complète :
+`.claude/skills/team-redaction/references/phrases-completes.md`.
+
 Le texte a le droit d'être irrégulier en sortie : une section de deux
 paragraphes à côté d'une section de six, des phrases très courtes, deux
 paragraphes qui s'enchaînent sans liant. L'irrégularité est le résultat attendu,
@@ -541,7 +547,8 @@ deux corrections est une faute, et il le dira.
 - [ ] Compté les occurrences du pattern avant de corriger, pas seulement traité
       la phrase signalée ?
 - [ ] **Passe destructive faite avant toute réécriture, et le texte est plus
-      court en sortie ?** (donner le nombre de signes avant / après)
+      court en sortie ?** (donner le nombre de signes avant / après ; s'il n'est
+      pas plus court, nommer l'explication, le détail sourcé ou le lien gardé)
 - [ ] Aucun passage supprimé n'a été remplacé par une reformulation ?
 - [ ] Zéro conclusion de section qui explique ce qu'on vient de lire
       (`C'est ce qui`, `C'est aussi`, `C'est exactement`, `C'est pour ça`) ?

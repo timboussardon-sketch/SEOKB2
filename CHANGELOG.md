@@ -1,5 +1,13 @@
 # Versions
 
+## 2.19.1
+
+La Team Rédaction explique maintenant avec des phrases construites et complètes, et ne laisse rien à deviner au lecteur. La règle est dans `team-redaction/references/phrases-completes.md`. Le pilote la joint au mandat de chaque agent, sauf à celui du lecteur de compréhension. Le vérificateur et le Juge contenu rendent au rédacteur tout passage que le lecteur devrait deviner.
+
+La passe destructive retire toujours les répétitions, les généralités et les conclusions de section. Elle garde les explications, les détails sourcés et les liens entre les faits, même si le texte n’est pas plus court. `redaction-anti-ia`, `redaction-naturelle` et l’agent `contenu-redaction` suivent cette règle.
+
+Les missions ouvertes reprennent sans changement.
+
 ## 2.19.0
 
 Nouvelle Team Performance (`/team-performance`), la revue mensuelle des pages d’un client. Elle rapproche les réponses des IA, les sessions, les demandes et les ventes. Chaque demande reçoit une seule origine : directement attribuable, assistée, déclarative ou non attribuable. Une citation ou une coïncidence de dates n’attribue jamais une vente.

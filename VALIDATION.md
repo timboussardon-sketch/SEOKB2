@@ -1,3 +1,12 @@
+# Vérifications de la règle des phrases complètes 2.19.1 du 1er janvier 2027
+
+- Suite complète sur macOS avec Python 3.14 : 515 tests, dont un ignoré, aucun échec. `tests/team` demande `SEOKB_SEMANTIC_PYTHON` et le moteur de tableurs de Codex. Les 17 tests Node de Chrono passent aussi.
+- Tests hors de `tests/` : 30 dans `archives/`, 4 de l’analyse sémantique et 87 de `agent-prospect` avec une base PostgreSQL temporaire, tous réussis.
+- Pilote éditorial : la règle arrive dans le mandat de chaque rôle, dans les deux profils. Le lecteur de compréhension ne la reçoit pas.
+- Installation neuve et mise à jour depuis la 2.19.0, en local : 1 497 fichiers, aucun écart au diagnostic. La note témoin et la configuration éditoriale sont identiques.
+- Mission ouverte en 2.19.0 puis reprise en 2.19.1, profils `standard` et `ymyl_juridique` : l’état est inchangé, la mission reprend et les nouveaux mandats contiennent la règle.
+- Non testé : Windows réel, Linux, un article rédigé par les agents avec cette règle.
+
 # Vérifications de la Team Performance 2.19.0 du 30 décembre 2026
 
 - Suite complète sur macOS avec Python 3.14 : 515 tests, dont un ignoré, aucun échec. `tests/team` demande `SEOKB_SEMANTIC_PYTHON` vers un Python qui contient scikit-learn. Les 17 tests Node de Chrono passent aussi.

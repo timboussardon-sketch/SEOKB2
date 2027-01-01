@@ -17,6 +17,10 @@ Pour les deux profils, exiger le succès de `validate --stage data` avant valida
 
 Pour le profil juridique, suivre aussi `references/couverture.md` avant le brief, avant l’accord sur les données et sur le texte final. Les scripts portables sont dans `scripts/couverture/`. Désigner un vérificateur indépendant pour chaque contrôle juridique et joindre les preuves datées. Contrôler aussi la compréhension du rendu avec un lecteur indépendant.
 
+## Aucun sous-entendu, des phrases construites et complètes
+
+Le rédacteur explique toujours avec des phrases construites et complètes, et ne laisse rien à deviner au lecteur. Lire `references/phrases-completes.md` avant d’écrire. Le script `assign` joint cette règle au mandat de chaque agent, sauf à celui du lecteur de compréhension. La passe destructive ne retire ni une explication, ni un détail sourcé, ni le lien entre deux faits. Le vérificateur et le Juge contenu rendent au rédacteur tout passage que le lecteur devrait deviner.
+
 ## Workflow obligatoire pour toute rédaction et correction (règle du 2026-11-06)
 
 Toujours appliquer **brief → structure Hn → data dans les Hn → FAQ → rédaction**, avec validation explicite de chaque phase avant la suivante. Cela s'applique aussi à une réécriture, à une correction de wording et à une passe anti-IA sur un article ou une page de contenu. La longueur, l'urgence et le caractère mineur de la correction ne permettent pas de sortir du workflow.

@@ -27,7 +27,7 @@ Dossier de la page : `<DOSSIER>/pages/<slug-page>/` (ou `etudes/<slug>/`). Un fi
 - **hn** : `seo-structure-hn-v2`. Hn seuls, sans prose. Page d'étude : les 12 blocs de `geo-research` §6.
 - **data** : chiffres, sources, verbatims, cas rangés sous chaque Hn. La matière se cherche (coffre, web autorisé) ; un trou se dit ici, il sera omis à la rédaction.
 - **faq** : `seo-faq-query`, 5 à 7 questions, réponses reliées à la data validée.
-- **redaction** : à partir de la seule data et de la seule FAQ validées. Voix : le fichier de voix de la marque que le brief nomme ; sinon `ton-de-voix` si la page sort sous le nom de l'utilisateur. Page d'étude : `seo-page-etude-originale`. Puis `reecriture-francais`, `redaction-anti-ia` (passe destructive : le texte raccourcit), et `node .claude/skills/redaction-anti-ia/slop.mjs 05-page.md` jusqu'à zéro alerte (sans Node.js, le dire dans BLOQUÉ). Donne le nombre de mots dans ton retour.
+- **redaction** : à partir de la seule data et de la seule FAQ validées. Voix : le fichier de voix de la marque que le brief nomme ; sinon `ton-de-voix` si la page sort sous le nom de l'utilisateur. Page d'étude : `seo-page-etude-originale`. Puis `reecriture-francais`, `redaction-anti-ia` (passe destructive : le texte raccourcit, sauf si cela retire une explication, un détail sourcé ou un lien entre deux faits ; lire `.claude/skills/team-redaction/references/phrases-completes.md` avant d’écrire), et `node .claude/skills/redaction-anti-ia/slop.mjs 05-page.md` jusqu'à zéro alerte (sans Node.js, le dire dans BLOQUÉ). Donne le nombre de mots dans ton retour.
 
 Aucune phrase de transition, d'introduction ou de conclusion sans fait. Test : « d'où vient cette phrase ? ». Sans réponse, elle part.
 

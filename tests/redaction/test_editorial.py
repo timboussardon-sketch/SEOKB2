@@ -43,7 +43,9 @@ class ProfileTest(unittest.TestCase):
         self.assertEqual(len(articles), 5)
         for name, content in articles.items():
             self.assertEqual(content, (ROOT / "references/profiles/ymyl_juridique" / name).read_text())
-        self.assertNotIn("articles_reference", self.reader())
+        task = self.reader()
+        self.assertNotIn("articles_reference", task)
+        self.assertNotIn("regle_phrases_completes", task)
 
     def audit(self, **kw):
         return self.call("assign", role="auditeur-omissions", agent="O", stage="omissions",
@@ -103,7 +105,9 @@ class ProfileTest(unittest.TestCase):
     def test_standard(self):
         self.set_profile("standard")
         self.assertEqual(self.start()["specifications"],{})
-        self.assertFalse(self.author()["controles_requis"])
+        packet = self.author()
+        self.assertFalse(packet["controles_requis"])
+        self.assertIn("Aucun sous-entendu", packet["regle_phrases_completes"])
         self.check("data")
         self.check()
 
@@ -171,6 +175,7 @@ class ProfileTest(unittest.TestCase):
                 msg=e.run(self.p,op,"assign",role=role,agent=str(i))
                 self.assertEqual(msg["specifications"],m["specifications"])
                 self.assertTrue(msg["consigne"])
+                self.assertIn("Aucun sous-entendu", msg["regle_phrases_completes"])
         self.assertEqual(self.call_other("creation")["operation"],"creation")
 
     def call_other(self,m):
