@@ -1,5 +1,19 @@
 # Versions
 
+## 2.20.0
+
+Les études originales suivent maintenant une méthode de recherche en douze phases, de l’exploration du sujet jusqu’aux livrables reproductibles. `seo-page-etude-originale` la contient en entier. Les agents de la Team Stratégie Contenu l’appliquent dans les neuf phases d’état déjà connues, avec un accord de l’utilisateur à chaque phase.
+
+- Avant la collecte : les études existantes, une matrice de faisabilité et un protocole daté, dont une copie figée est soumise à l’accord.
+- Avant la rédaction : des calculs par scripts, des tests de robustesse et une relecture critique. Un problème critique ou majeur non corrigé bloque la page.
+- Avec la page : un registre qui relie chaque affirmation à sa preuve, les données diffusables, les limites et les pistes des prochaines études.
+- `geo-research` garde le choix des études, la citation par les IA, la diffusion et le suivi.
+- Un guide appuyé par une mesure reprend les règles de calcul, de données et d’anonymisation, sans ouvrir les douze phases.
+
+Les études ouvertes gardent leur état, leur protocole et leurs accords. Si les résultats sont validés et la page pas encore rédigée, l’agent ajoute d’abord les tests de robustesse et la relecture critique. Une étude déjà contrôlée n’est pas reprise.
+
+Aucune étude réelle n’a encore suivi cette méthode. Certaines analyses demandent `pandas`, `scipy`, `statsmodels` ou `matplotlib`, que SEOKB2 n’installe pas.
+
 ## 2.19.2
 
 Les skills `copywriting`, `emails`, `redaction-guide` et `copy-editing` gardent eux aussi les explications, les détails sourcés et les liens entre les faits. La passe destructive y retire toujours les répétitions et les généralités. La 2.19.1 avait appliqué cette règle à la Team Rédaction, à `redaction-anti-ia`, à `redaction-naturelle` et à l’agent `contenu-redaction`, et elle avait oublié ces quatre skills.

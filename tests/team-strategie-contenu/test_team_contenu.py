@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Team Stratégie Contenu : installation (skill, sept agents, skills dépendants), phases projet/page/étude
-chargées par etat.py, ordre et accords, compteur de mots, portabilité des fichiers ajoutés."""
-import json, subprocess, sys, tempfile, unittest
+chargées par etat.py, ordre et accords, méthode des études en douze phases, reprise des études ouvertes avant elle,
+compteur de mots, portabilité des fichiers ajoutés."""
+import json, re, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2]
@@ -11,6 +12,15 @@ DEPENDANCES = ('strategie-autorite', 'geo-research', 'directory-data', 'strategi
                'seo-page-etude-originale', 'seo-faq-query', 'seo-structure-hn-v2', 'seo-workflow-article',
                'seo-brief-contenu', 'reecriture-francais', 'redaction-anti-ia', 'juge-contenu', 'ton-de-voix',
                'redaction-guide', 'geo-citations', 'team-strategie')
+PHASES_ETUDE = ('protocole', 'collecte', 'resultats', 'brief', 'hn', 'data', 'faq', 'redaction', 'controle')
+# Titres enregistrés dans l'état des études ouvertes avant la 2.20.0.
+TITRES_AVANT_2_20 = {
+    'protocole': 'Protocole (geo-research §4) et coût',
+    'collecte': 'Collecte, données brutes conservées, provenance',
+    'resultats': 'Analyse par scripts reproductibles, chiffres vérifiés',
+    'hn': 'Structure Hn (12 blocs de geo-research §6)',
+    'redaction': 'Rédaction (seo-page-etude-originale), réécriture, anti-IA, slop',
+    'controle': 'Contrôle final : chiffres refaits depuis les scripts, juge-contenu'}
 
 
 def lance(script, *args, ok=True):
@@ -112,6 +122,56 @@ class Installe(unittest.TestCase):
         lance(self.etat, 'valide', d, 'protocole', '--message', 'go, 40 € max')
         self.assertIn('go, 40 € max', lance(self.etat, 'pret', d, 'collecte').stdout)
 
+    def test_etudes_ouvertes_avant_la_methode_reprises_sans_changement(self):
+        """Trois stades : avant les résultats, résultats validés sans relecture critique, étude contrôlée."""
+        for nom, faites in (('avant-resultats', 1), ('sans-relecture', 3), ('controlee', 9)):
+            d = self.init('contenu-etude', 'ancienne-' + nom)
+            etat = d / '.team' / 'etat.json'
+            contenu = json.loads(etat.read_text(encoding='utf-8'))
+            for p in contenu['phases']:
+                p['titre'] = TITRES_AVANT_2_20.get(p['id'], p['titre'])
+            etat.write_text(json.dumps(contenu, ensure_ascii=False, indent=2), encoding='utf-8')
+            for pid in PHASES_ETUDE[:faites]:
+                self.livre(d, pid)
+            avant = {f.relative_to(d): f.read_bytes() for f in d.rglob('*') if f.is_file()}
+            lance(RACINE / 'scripts' / 'install.py', '--target', self.coffre)
+            self.assertEqual(avant, {f.relative_to(d): f.read_bytes() for f in d.rglob('*') if f.is_file()}, nom)
+            self.assertIn(TITRES_AVANT_2_20['protocole'], lance(self.etat, 'status', d).stdout, nom)
+            suite = lance(self.etat, 'suivante', d).stdout
+            if faites == 9:
+                self.assertIn('Toutes les phases sont terminées', suite)
+                continue
+            self.assertIn(f'PRÊTE : {PHASES_ETUDE[faites]}', suite)
+            self.livre(d, PHASES_ETUDE[faites])
+
+    def test_resultats_rouverts_apres_une_relecture_ajoutee(self):
+        d = self.init('contenu-etude', 'relecture-ajoutee')
+        for pid in PHASES_ETUDE[:5]:
+            self.livre(d, pid)
+        lance(self.etat, 'corrige', d, 'resultats', '--message', 'la relecture critique change le taux principal')
+        statuts = {p['id']: p['statut'] for p in self.phases(d)}
+        self.assertEqual([statuts[p] for p in PHASES_ETUDE[:5]], ['valide', 'valide', 'corriger', 'a-revoir', 'a-revoir'])
+
+    def test_copie_figee_du_protocole_verifiable(self):
+        """La commande donnée à contenu-qualite : une modification de protocole.md passe, celle de la copie figée se voit."""
+        agent = (self.coffre / '.claude/agents/contenu-qualite.md').read_text(encoding='utf-8')
+        code = re.search(r'`python -B -X utf8 -c "([^"]+)" <dossier-étude>`', agent)[1]
+        d = self.init('contenu-etude', 'protocole-fige')
+        for nom in ('protocole.md', 'protocole-v1.md'):
+            (d / nom).write_text('question, échantillon, analyses', encoding='utf-8')
+        lance(self.etat, 'demarre', d, 'protocole')
+        lance(self.etat, 'livre', d, 'protocole', d / 'protocole-v1.md')
+        lance(self.etat, 'valide', d, 'protocole', '--message', 'ok pour le protocole')
+
+        def intacte():
+            r = subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', code, str(d)], cwd=self.coffre, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return r.stdout.strip()
+        (d / 'protocole.md').write_text('question, échantillon, analyses\nmodifié, avec sa raison', encoding='utf-8')
+        self.assertEqual(intacte(), 'True')
+        (d / 'protocole-v1.md').write_text('autre question', encoding='utf-8')
+        self.assertEqual(intacte(), 'False')
+
     def test_compteur_ne_compte_que_les_pages_controlees(self):
         projet = self.coffre / 'wiki' / 'contenu' / 'team-compteur'
         a, b = projet / 'pages' / 'guide-a', projet / 'pages' / 'guide-b'
@@ -125,13 +185,54 @@ class Installe(unittest.TestCase):
         self.assertIn('En cours, non comptés : 5 mots', sortie)
 
 
+class MethodeEtude(unittest.TestCase):
+    """La méthode en douze phases, son raccord aux neuf phases d'état et le responsable de chaque fichier."""
+    SKILL = RACINE / 'distribution/skills/seo-page-etude-originale/SKILL.md'
+    PHASES = RACINE / 'distribution/skills/team-strategie-contenu/phases-etude.json'
+
+    def test_douze_phases_et_controle_final(self):
+        texte = self.SKILL.read_text(encoding='utf-8')
+        self.assertEqual([int(n) for n in re.findall(r'^## PHASE (\d+) — ', texte, flags=re.M)], list(range(1, 13)))
+        self.assertLess(texte.index('## PHASE 12 — '), texte.index('## CONTRÔLE FINAL OBLIGATOIRE'))
+        self.assertIn('Exécute les étapes réalisables de la phase en cours.', texte)
+
+    def test_neuf_identifiants_dans_le_meme_ordre(self):
+        phases = json.loads(self.PHASES.read_text(encoding='utf-8'))['phases']
+        self.assertEqual(tuple(p['id'] for p in phases), PHASES_ETUDE)
+        self.assertEqual([p['depend'] for p in phases], [[]] + [[p] for p in PHASES_ETUDE[:-1]])
+        self.assertTrue(all(p['validation'] for p in phases))
+
+    def test_chaque_fichier_attendu_a_un_responsable(self):
+        vues = []
+        lignes = re.findall(r'^\| [^|]+ \| ([^|]+) \| `(contenu-[a-z]+)` \| ([^|]+) \|$', self.SKILL.read_text(encoding='utf-8'), flags=re.M)
+        self.assertEqual(len(lignes), 5)
+        for ids, agent, fichiers in lignes:
+            vues += ids.split(', ')
+            fiche = (RACINE / 'distribution/agents' / f'{agent}.md').read_text(encoding='utf-8')
+            for nom in re.findall(r'`([^`]+)`', fichiers):
+                self.assertIn(nom, fiche, agent)
+        self.assertEqual(tuple(vues), PHASES_ETUDE)
+
+    def test_skills_et_agents_cites_sont_distribues(self):
+        connus = {p.name for p in (RACINE / 'distribution/skills').iterdir()} | {p.stem for p in (RACINE / 'distribution/agents').glob('*.md')}
+        cites = set(re.findall(r'`([a-z]+(?:-[a-z0-9]+)+)`', self.SKILL.read_text(encoding='utf-8')))
+        self.assertIn('geo-research', cites)
+        self.assertEqual(cites - connus, set())
+
+    def test_aucune_trace_personnelle(self):
+        motif = re.compile(r'\bTim\b|[Oo]rganikk|[Ff]usionn|BigQuery|\b\d{2}/\d{2}/20\d\d\b|20\d\d-\d{2}-\d{2}')
+        for f in (self.SKILL, self.PHASES):
+            self.assertEqual(motif.findall(f.read_text(encoding='utf-8')), [], f.name)
+
+
 class Portabilite(unittest.TestCase):
     """Aucun chemin ni outil du poste de l’auteur dans ce que la Team Stratégie Contenu installe."""
     MOTIFS = ('/Users/', '~/Code', '~/.claude', 'seo-kb', 'organikk-next', '$HOME', 'launchd',
               'verificateur-livrable', 'ton-de-voix-tim', 'team-site', 'preuves-feedback', '_teams/etat.py')
 
     def test_aucun_motif_du_poste(self):
-        dossiers = [RACINE / 'distribution/skills' / n for n in ('team-strategie-contenu', 'strategie-autorite', 'geo-research', 'directory-data')]
+        dossiers = [RACINE / 'distribution/skills' / n for n in ('team-strategie-contenu', 'strategie-autorite', 'geo-research', 'directory-data',
+                                                              'seo-page-etude-originale')]
         fichiers = [f for d in dossiers for f in d.rglob('*') if f.is_file()]
         fichiers += [RACINE / 'distribution/agents' / f'{a}.md' for a in AGENTS]
         fautes = []

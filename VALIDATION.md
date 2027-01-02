@@ -1,3 +1,14 @@
+# Vérifications de la méthode des études 2.20.0 du 2 janvier 2027
+
+- **Aucune étude réelle n’a encore suivi cette méthode.** L’étude fictive sur données inventées, menée par les agents jusqu’à la relecture critique de la phase 9, n’a pas été faite non plus. Les essais portent sur les fichiers, l’installation et le suivi d’état, pas sur la qualité d’une étude.
+- Suite complète sur macOS avec Python 3.14 : 523 tests, dont un ignoré, aucun échec. `tests/team` demande `SEOKB_SEMANTIC_PYTHON`. Les 17 tests Node de Chrono passent aussi.
+- `tests/team-strategie-contenu` : 17 tests, dont 8 nouveaux, réussis aussi avec Python 3.11. Ils couvrent les douze phases, les neuf identifiants dans le même ordre, un responsable pour chaque fichier attendu, les skills et agents cités, l’absence de trace personnelle, la copie figée du protocole et la reprise des études ouvertes avant cette version.
+- Les mêmes tests, lancés sur la 2.19.2, échouent six fois sur dix-sept. Le test de portabilité y signale un chemin du poste de l’auteur dans `seo-page-etude-originale`, un dossier qu’il ne contrôlait pas jusqu’ici.
+- Installation neuve et mise à jour depuis la 2.19.2 par son propre `update.py`, en local : diagnostic sans écart, 9 fichiers remplacés par la mise à jour. La note témoin, le registre et l’état de trois études sont identiques, octet pour octet.
+- Reprise de ces trois études : avant les résultats, la collecte démarre ; résultats validés sans relecture critique, le brief démarre et `corrige` rouvre les résultats ; étude contrôlée, rien n’est relancé. `etat.py` ne bloque pas une page sans relecture critique. Ce blocage dépend de la consigne donnée à `contenu-redaction`.
+- Tests hors de `tests/` : 30 dans `archives/` et 4 de l’analyse sémantique, réussis. Les 87 tests de `agent-prospect`, que ce lot ne modifie pas, n’ont pas été relancés.
+- Non testé : Windows réel, Linux, Codex, une étude ou une page produite par les agents.
+
 # Vérifications des quatre skills de rédaction 2.19.2 du 1er janvier 2027
 
 - Suite complète sur macOS avec Python 3.14 : 515 tests, dont un ignoré, aucun échec. Les 17 tests Node de Chrono passent aussi.

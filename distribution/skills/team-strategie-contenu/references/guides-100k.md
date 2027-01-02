@@ -10,7 +10,7 @@ Demande de Tim du 05/12/2026 : « rédiger 100K mots au total, et rédiger des g
 
 ## Guide généraliste
 
-Un guide couvre un sujet entier du marché du client : la trame d'un guide complet (quoi, comment, quoi faire), et sous chaque partie une donnée propre au client qui l'appuie. Correction de Tim du 26/11/2026 sur un guide : pas un article informationnel (« tu dois non pas faire un article informationnel, mais une vrai étude, analyse »), pas une étude pure (« tu fais un guide + appuyer par de la data »). La recherche web sert de contexte et de contre-analyse, jamais de corps. Pour les parties adossées à une mesure, appliquer `seo-page-etude-originale`. Le guide renvoie vers la page référence, les études et les pages d'offre.
+Un guide couvre un sujet entier du marché du client : la trame d'un guide complet (quoi, comment, quoi faire), et sous chaque partie une donnée propre au client qui l'appuie. Ce n'est ni un article informationnel, ni une étude pure : c'est un guide appuyé par des données. La recherche web sert de contexte et de contre-analyse, jamais de corps. Pour les parties adossées à une mesure, appliquer les règles de calcul, de données et d'anonymisation de `seo-page-etude-originale`, sans ouvrir ses douze phases. Une mesure qui demande un protocole devient une étude du registre. Le guide renvoie vers la page référence, les études et les pages d'offre.
 
 ## Plan à livrer (phase de team)
 

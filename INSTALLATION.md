@@ -35,7 +35,7 @@ python3 .seokb/runtime/doctor.py
 python3 -X utf8 .seokb/runtime/dashboard.py --ouvrir
 ```
 
-Le diagnostic doit indiquer `2.19.2`, le dépôt `timboussardon-sketch/SEOKB2` et une liste vide `modified_or_missing`. Le dashboard ouvre la vue consultant du projet. Le lien « Notes du coffre » donne accès aux notes et à la base commune. Relancer l'agent pour charger les skills.
+Le diagnostic doit indiquer `2.20.0`, le dépôt `timboussardon-sketch/SEOKB2` et une liste vide `modified_or_missing`. Le dashboard ouvre la vue consultant du projet. Le lien « Notes du coffre » donne accès aux notes et à la base commune. Relancer l'agent pour charger les skills.
 
 ## Texte à donner à l'agent de l'élève
 

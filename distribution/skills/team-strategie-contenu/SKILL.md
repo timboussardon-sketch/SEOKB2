@@ -48,7 +48,7 @@ Tu es le pilote. Tu cadres, tu lances les agents, tu lis leurs livrables, tu les
 | 3. Page trust pour les IA | page-trust | `contenu-base-publique` | `references/page-trust.md` | oui |
 | 4. Page référence sur le mot-clé principal | page-reference | `contenu-redaction` | `references/page-reference.md` | oui |
 | 5. Directories data | directories | `contenu-directories` | `references/directories-data.md`, `directory-data` | oui |
-| 6. Études originales | etudes | `contenu-etudes` | `geo-research` §3 à §9, `seo-page-etude-originale` | oui |
+| 6. Études originales | etudes | `contenu-etudes` | `seo-page-etude-originale` (douze phases), `geo-research` §7 à §9 pour la citation, la diffusion et le suivi | oui |
 | 7. Guides généralistes, 100 000 mots au total | guides | `contenu-redaction` | `references/guides-100k.md` | oui |
 | 7 bis. Big FAQ questions/réponses | faq | `contenu-redaction` | `references/big-faq.md` | oui |
 | 8. Help doc « comment passer de X à Y » | help-doc | `contenu-redaction` | `references/help-doc.md` | oui |
@@ -61,7 +61,7 @@ Les agents sont installés dans `.claude/agents/` du coffre. Tu les lances avec 
 ## Deux niveaux d'accord
 
 1. **La phase de team** livre un plan : quelles pages, pour quelle question, avec quelle matière. L'utilisateur valide ce plan.
-2. **Chaque page** du plan devient un projet de page, avec ses six phases (`phases-page.json`) : brief → Hn → data → FAQ → rédaction → contrôle. Les études ont neuf phases (`phases-etude.json`) : protocole → collecte → résultats, puis les six phases de page. Une phase par réponse, accord de l'utilisateur à chaque phase.
+2. **Chaque page** du plan devient un projet de page, avec ses six phases (`phases-page.json`) : brief → Hn → data → FAQ → rédaction → contrôle. Les études ont neuf phases (`phases-etude.json`) : protocole → collecte → résultats, puis les six phases de page. Une phase par réponse, accord de l'utilisateur à chaque phase. Pour une étude, les fichiers à livrer et la reprise des études déjà ouvertes sont dans la section « Exécution dans SEOKB2 » de `seo-page-etude-originale`.
 
 Valider un plan ne valide aucune page. Valider une page ne valide pas sa publication.
 
